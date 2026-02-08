@@ -177,8 +177,8 @@ function Header({ onClick }) {
         });
 
         document.querySelector(`.${cx('hidden-xs')}`).textContent = state.account && state.account.employee.name;
-        if (state.account && state.account.employee.image != '')
-            document.querySelector(`.${cx('img-circle')}`).src = document.querySelector(`.${cx('user-image')}`).src = state.account.employee.image;
+        // if (state?.account && state?.account?.employee?.image != '')
+        //     document.querySelector(`.${cx('img-circle')}`).src = document.querySelector(`.${cx('user-image')}`).src = state.account.employee.image;
 
         const menu = document.querySelector(`.${cx('jquery-accordion-menu')}`);
         const nav = document.querySelector(`.${cx('nav-wrapper')}`);

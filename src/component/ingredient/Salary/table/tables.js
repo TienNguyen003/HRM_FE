@@ -176,7 +176,7 @@ export default function Salary() {
                         <meta name="viewport" content="width=device-width, initial-scale=1.0">
                         <style>
                             body {
-                                font-family: Arial, sans-serif;
+                                font-family: 'Roboto Slab';
                                 background-color: #f4f4f4;
                                 margin: 0;
                                 padding: 0;

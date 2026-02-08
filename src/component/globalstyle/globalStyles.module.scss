@@ -39,12 +39,12 @@ html *::-webkit-scrollbar-track {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: Cambria, Cochin, Georgia, Times, 'Times New Roman', serif;
+    font-family: 'Roboto Slab';
 }
 
 body {
     user-select: none;
-    font-family: var(--font-family-system);
+    font-family: 'Roboto Slab';
     font-size: 1.6rem;
     line-height: 1.5;
     text-rendering: optimizeSpeed;

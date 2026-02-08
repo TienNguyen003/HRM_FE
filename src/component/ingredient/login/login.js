@@ -34,6 +34,7 @@ function Login() {
         });
 
         const data = await response.json();
+        console.log(data)
         if (data.code === 303) {
             login(data.result);
         } else {

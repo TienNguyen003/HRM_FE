@@ -2,7 +2,7 @@ import SockJS from 'sockjs-client';
 import { Stomp } from '@stomp/stompjs';
 
 export function WebSocketService({ urlWs, callback }) {
-    const socket = new SockJS('http://localhost:8083/ws');
+    const socket = new SockJS(`${window.location.protocol}//${window.location.host}/ws`);
     const stompClient = Stomp.over(socket);
 
     stompClient.connect({}, () => {
