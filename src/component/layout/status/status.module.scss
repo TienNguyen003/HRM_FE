@@ -1,6 +1,7 @@
 .onoffswitch {
     position: relative;
-    width:100%;
+    width: 100%;
+    max-width: 76px;
 }
 .onoffswitch-checkbox {
     position: absolute;
@@ -11,8 +12,9 @@
     display: block;
     overflow: hidden;
     cursor: pointer;
-    border: 2px solid #999999;
-    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.08);
 }
 .onoffswitch-inner {
     display: block;
@@ -30,22 +32,22 @@
     line-height: 30px;
     font-size: 14px;
     color: white;
-    font-family: 'Roboto Slab';
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     font-weight: bold;
     box-sizing: border-box;
 }
 .onoffswitch-inner:before {
     content: 'ON';
     padding-left: 10px;
-    background-color: #34a7c1;
+    background-color: #15803d;
     color: #ffffff;
     text-align: left;
 }
 .onoffswitch-inner:after {
     content: 'OFF';
     padding-right: 10px;
-    background-color: #eeeeee;
-    color: #999999;
+    background-color: #f1f5f9;
+    color: #64748b;
     text-align: right;
 }
 .onoffswitch-switch {
@@ -56,8 +58,9 @@
     background: #ffffff;
     position: absolute;
     right: 70%;
-    border: 2px solid #999999;
-    border-radius: 20px;
+    border: 1px solid #cbd5e1;
+    border-radius: 999px;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2);
     transition: all 0.3s ease-in 0s;
 }
 .onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {

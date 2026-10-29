@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useReducer } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useReducer } from 'react';
 import { introspect, getMyInfo, refreshToken } from '../component/globalstyle/checkToken';
 import { toast } from 'react-toastify';
 import Load from '../component/globalstyle/Loading/load';
@@ -31,9 +31,9 @@ export const AuthProvider = ({ children }) => {
         loading: true,
     });
 
-    const redirectLogin = () => {
+    const redirectLogin = useCallback(() => {
         return (window.location.href = '/login');
-    };
+    }, []);
 
     const login = async (user) => {
         localStorage.setItem('authorizationData', user.token);
@@ -42,12 +42,12 @@ export const AuthProvider = ({ children }) => {
         window.location.href = '/';
     };
 
-    const logout = () => {
+    const logout = useCallback(() => {
         localStorage.removeItem('authorizationData');
         dispatch({ type: 'SET_LOADING', payload: true });
         dispatch({ type: 'LOGOUT' });
         redirectLogin();
-    };
+    }, [redirectLogin]);
 
     const refresh = async (token) => {
         const newToken = await refreshToken(token);
@@ -73,7 +73,7 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const checkRole = (token, permission, isCheck) => {
+    const checkRole = useCallback((token, permission, isCheck) => {
         if (token == null) redirectLogin();
 
         if (!Array.isArray(token)) {
@@ -86,15 +86,15 @@ export const AuthProvider = ({ children }) => {
             window.location.href = window.location.href + '/404';
         }
         return flag;
-    };
+    }, [redirectLogin]);
 
-    const checkRolePermission = (token, permission) => {
+    const checkRolePermission = useCallback((token, permission) => {
         if (token === null) redirectLogin();
         let flag = false;
         if (permission === '') return true;
         else flag = token.some((item) => permission.includes(item.name));
         return flag;
-    };
+    }, [redirectLogin]);
 
     useEffect(() => {
         const token = localStorage.getItem('authorizationData');

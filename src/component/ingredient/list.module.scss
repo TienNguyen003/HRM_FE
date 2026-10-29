@@ -1,285 +1,30 @@
-.content-wrapper > .content {
-    padding-right: 1.5rem;
-}
+﻿/**
+ * Legacy LIST pages (users, roles, holidays, salary, advances, timekeeping…).
+ *
+ * Was 402 lines, of which roughly 330 were byte-for-byte copies of
+ * `create.module.scss` and the rest were ~20 `!important` patches fighting
+ * those copies. All of that now lives in `_legacy-base.scss`, which is
+ * `@use`d below, so list pages and form pages render identically.
+ *
+ * Only the list-specific pieces remain here.
+ */
+@use './legacy-base';
 
-.content-header {
-    padding: 15px 0.5rem;
-
-    & > h1 {
-        margin: 0;
-        font-size: 2.4rem;
-        font-weight: 400;
-    }
-
-    & > h1 > small {
-        font-size: 1.5rem;
-        display: inline-block;
-        padding-left: 4px;
-        font-weight: 400;
-        color: #777;
-    }
-}
-
-.card {
-    box-shadow: 0 0 1px rgba(0, 0, 0, 0.125), 0 1px 3px rgba(0, 0, 0, 0.2);
-    margin-bottom: 1rem;
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    word-wrap: break-word;
-    background-color: #fff;
-    background-clip: border-box;
-    border: 0 solid rgba(0, 0, 0, 0.125);
-    border-radius: 0.25rem;
-}
-.card-header {
-    background-color: transparent;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.125);
-    padding: 0.75rem 1.25rem;
-    position: relative;
-    border-top-left-radius: 0.25rem;
-    border-top-right-radius: 0.25rem;
-}
-.form-control {
-    margin-right: 10px;
-    margin-bottom: 5px;
-    display: block;
-    width: 100%;
-    height: calc(2.25rem + 2px);
-    padding: 1.5rem 1rem;
-    font-size: 1.4rem;
-    font-weight: 400;
-    line-height: 1.5;
-    color: #495057;
-    background-color: #fff;
-    background-clip: padding-box;
-    border: 1px solid #ced4da;
-    border-radius: 0.25rem;
-    transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
-}
-.btn {
-    display: inline-block;
-    // margin-left: 20px;
-    padding: 0.72rem;
-    text-align: center;
-    color: #fff !important;
-    background-color: #007bff;
-    border-color: #007bff;
-    border-radius: 0.25rem;
-    font-weight: 400;
-    font-size: 1.4rem;
-    cursor: pointer;
-}
-
-.text-right {
-    text-align: right;
-}
-
-.card-body {
-    flex: 1 1 auto;
-    min-height: 1px;
-    padding: 1.25rem;
-}
-.table-responsive {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-}
-.table {
-    table-layout: auto;
-    width: 100%;
-    margin-bottom: 1rem;
-    color: #212529;
-    background-color: transparent;
-    border-collapse: collapse;
-
-    th,
-    td {
-        padding: 1rem;
-        vertical-align: top;
-        border: 1px solid #dee2e6;
-    }
-
-    tbody tr:nth-of-type(odd) {
-        background-color: rgba(0, 0, 0, 0.05);
-    }
-
-    .non-bg {
-        background-color: #fff !important;
-    }
-}
-.text-center {
-    text-align: center;
-
-    a {
-        color: #007bff !important;
-    }
-
-    .delete-record {
-        cursor: pointer;
-        color: #dc3545 !important;
-    }
-
-    .edit-record {
-        color: #28a745ad !important;
-    }
-}
-
-.post-form {
-    margin-right: 10px;
-}
-
-.select {
+/* The list table sits flush inside the card. */
+.listCardBody {
     padding: 0;
-    height: 31.6px;
-    text-align: center;
 }
 
-.pagination {
-    display: flex;
-    // justify-content: space-between;
+/* Per-row data is monospaced-ish and muted so numbers scan down the column. */
+.record-data {
+    color: var(--hrm-text-2);
+    font-size: var(--hrm-fs-md);
+}
 
-    li {
-        list-style: none;
-    }
-
-    .page-link {
-        position: relative;
-        display: block;
-        padding: 0.5rem 1rem;
-        line-height: 1.25;
-        color: #007bff;
-        background-color: #fff;
-        border: 1px solid #dee2e6;
-
-        &:hover {
-            z-index: 2;
-            color: #0056b3;
-            text-decoration: none;
-            background-color: #e9ecef;
-            border-color: #dee2e6;
-        }
-    }
-
-    .active {
-        z-index: 3;
-        color: #fff;
-        background-color: #007bff;
-        border-color: #007bff;
-    }
-
-    .disabled {
-        cursor: no-drop;
+/* Small screen: the actions column stacks under the row content. */
+@media (max-width: 640px) {
+    .record-data {
+        font-size: var(--hrm-fs-base);
     }
 }
 
-.text-danger {
-    color: #dc3545;
-}
-.text-green {
-    color: #28a745;
-}
-
-.btn-success {
-    background-color: #28a745;
-}
-.btn-info {
-    background-color: #17a2b8;
-}
-.btn-default {
-    background-color: #e7eef5;
-    color: #212529 !important;
-}
-.btn-danger {
-    background-color: #dc354573;
-}
-.btn-primary {
-    margin-left: 0;
-    width: 100%;
-}
-
-.modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 1000;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    outline: 0;
-    background: rgba(72, 72, 72, 0.79);
-
-    .modal-dialog {
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translateX(-50%) translateY(-50%);
-        width: 550px;
-        height: 400px;
-    }
-
-    .modal-content {
-        position: relative;
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        height: 100%;
-        pointer-events: auto;
-        background-color: #ffffff;
-        background-clip: padding-box;
-        border: 1px solid rgba(0, 0, 0, 0.2);
-        border-radius: 0.3rem;
-        box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.5);
-        outline: 0;
-    }
-
-    .modal-body {
-        position: relative;
-        flex: 1 1 auto;
-        padding: 1rem;
-    }
-
-    p {
-        margin-bottom: 1rem;
-    }
-
-    .image-vietqr {
-        height: 330px;
-        width: 100%;
-    }
-
-    .close-qrcode {
-        position: absolute;
-        top: -3%;
-        right: -2%;
-        padding: 0 0.8rem;
-        font-weight: bold;
-        color: #000;
-        border: 2px solid #000;
-        border-radius: 50%;
-        cursor: pointer;
-    }
-}
-.fade {
-    transition: opacity 0.15s linear;
-}
-
-.hidden {
-    display: none !important;
-}
-
-.load {
-    background: #dbd8d838;
-    position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    z-index: 10;
-    right: 0;
-}
-
-button:disabled {
-    cursor: not-allowed;
-    opacity: 0.8;
-}

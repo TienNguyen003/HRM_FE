@@ -24,6 +24,16 @@ import {
 import { Holidays, DayOff, CreateDayOff, CreateHolidays } from '../component/ingredient/Holidays/index';
 import { Office, Structures, Setups, CreateOffice, CreateStruct } from '../component/ingredient/Office/index';
 import { CheckCV, ListCV } from '../component/ingredient/CheckCV/index';
+import EmployeeDirectory from '../component/hrm/employee/EmployeeDirectory';
+import EmployeeProfile from '../component/hrm/employee/EmployeeProfile';
+import Recruitment from '../component/hrm/recruitment/Recruitment';
+import Performance from '../component/hrm/performance/Performance';
+import NotificationCenter from '../component/hrm/notifications/NotificationCenter';
+import Organization from '../component/hrm/organization/Organization';
+import Dashboard from '../component/hrm/dashboard/Dashboard';
+import Reports from '../component/hrm/reports/Reports';
+import Attendance from '../component/hrm/attendance/Attendance';
+import LeaveManagement from '../component/hrm/leave/LeaveManagement';
 
 // public routes
 const publicRoutes = [
@@ -35,6 +45,8 @@ const publicRoutes = [
     { path: routesConfig.roleEdit, component: CreateRole },
 
     { path: routesConfig.user, component: User },
+    { path: routesConfig.userDirectory, component: EmployeeDirectory },
+    { path: routesConfig.employeeProfile, component: EmployeeProfile },
     { path: routesConfig.userCreate, component: CreateUser },
     { path: routesConfig.userEdit, component: CreateUser },
     { path: routesConfig.userRsPass, component: RsPass },
@@ -97,6 +109,15 @@ const publicRoutes = [
 
     { path: routesConfig.checkcv, component: CheckCV },
     { path: routesConfig.listcv, component: ListCV },
+    { path: routesConfig.organization, component: Organization },
+    { path: routesConfig.recruitment, component: Recruitment },
+    { path: routesConfig.performance, component: Performance },
+    { path: routesConfig.notifications, component: NotificationCenter },
+
+    { path: routesConfig.reports, component: Reports },
+    { path: routesConfig.dashboard, component: Dashboard },
+    { path: routesConfig.attendance, component: Attendance },
+    { path: routesConfig.leaveManagement, component: LeaveManagement },
 ];
 const privateRoutes = [];
 

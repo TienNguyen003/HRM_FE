@@ -5,7 +5,6 @@ import { ScheduleComponent, Day, Week, Month, Inject, ViewsDirective, ViewDirect
 
 import routesConfig from '../../../config/routes';
 import styles from './home.module.scss';
-import '../../globalstyle/LibaralyLayout/grid.css';
 import Status from '../../globalstyle/Status/status';
 import routes from '../../../config/routes';
 import { BASE_URL } from '../../../config/config';
@@ -119,6 +118,19 @@ function Home() {
     return (
         <>
             <div className={cx('content-wrapper', 'grid')}>
+                <div className={cx('welcome')}>
+                    <div>
+                        <p className={cx('welcome-eyebrow')}>HR Command Center</p>
+                        <h1 className={cx('welcome-title')}>
+                            {t('common.Greeting')}, {state.account?.employee?.name || state.account?.username || 'Admin'}
+                        </h1>
+                        <p className={cx('welcome-sub')}>{t('common.Dashboard Sub')}</p>
+                    </div>
+                    <div className={cx('welcome-date')}>
+                        <i className="far fa-calendar"></i>
+                        <span>{date.toLocaleDateString('vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })}</span>
+                    </div>
+                </div>
                 <section className={cx('content')}>
                     <div className={cx('container-fluid')}>
                         <div className={cx('row', 'dashboard', 'no-gutters')}>

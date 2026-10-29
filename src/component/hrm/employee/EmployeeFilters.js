@@ -1,0 +1,129 @@
+import classNames from 'classnames/bind';
+
+import { Avatar, EmptyState, SearchField, SortableHeader, StatusBadge } from '../common/ui';
+import styles from '../hrm-pages.module.scss';
+
+const cx = classNames.bind(styles);
+
+/**
+ * Toolbar for the employee directory: free-text search, filter selects and the
+ * primary action. Extracted from the 524-line page component so it can be
+ * reasoned about (and reused) on its own.
+ */
+export default function EmployeeFilters({
+    filters,
+    onFilterChange,
+    onReset,
+    activeCount,
+    showAdvanced,
+    onToggleAdvanced,
+    options,
+    canCreate,
+    onCreate,
+    children,
+}) {
+    return (
+        <>
+            <div className={cx('toolbar')}>
+                <SearchField
+                    value={filters.search}
+                    onChange={(value) => onFilterChange('search', value)}
+                    placeholder="Search by name, email or ID"
+                    label="Search employees"
+                />
+
+                <label className={cx('selectField')}>
+                    <span>Department</span>
+                    <select value={filters.department} onChange={(event) => onFilterChange('department', event.target.value)}>
+                        <option value="">All departments</option>
+                        {options.departments.map((option) => (
+                            <option key={option} value={option}>
+                                {option}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+
+                <label className={cx('selectField')}>
+                    <span>Status</span>
+                    <select value={filters.status} onChange={(event) => onFilterChange('status', event.target.value)}>
+                        <option value="">All statuses</option>
+                        {options.statuses.map((option) => (
+                            <option key={option} value={option}>
+                                {option}
+                            </option>
+                        ))}
+                    </select>
+                </label>
+
+                <div className={cx('toolbarActions')}>
+                    <button
+                        type="button"
+                        className={cx('btnSecondary')}
+                        onClick={onToggleAdvanced}
+                        aria-expanded={showAdvanced}
+                        aria-controls="employee-advanced-filters"
+                    >
+                        <i className="fas fa-sliders" aria-hidden="true" />
+                        More filters
+                        {activeCount > 0 && <span className={cx('filterCount')}>{activeCount}</span>}
+                    </button>
+
+                    {activeCount > 0 && (
+                        <button type="button" className={cx('btnGhost')} onClick={onReset}>
+                            <i className="fas fa-rotate-left" aria-hidden="true" /> Reset
+                        </button>
+                    )}
+
+                    {children}
+
+                    {canCreate && (
+                        <button type="button" className={cx('btnPrimary')} onClick={onCreate}>
+                            <i className="fas fa-user-plus" aria-hidden="true" /> Add employee
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {showAdvanced && (
+                <div className={cx('advancedFilters')} id="employee-advanced-filters">
+                    <label className={cx('selectField')}>
+                        <span>Position</span>
+                        <select value={filters.position} onChange={(event) => onFilterChange('position', event.target.value)}>
+                            <option value="">All positions</option>
+                            {options.positions.map((option) => (
+                                <option key={option} value={option}>
+                                    {option}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label className={cx('selectField')}>
+                        <span>Employment type</span>
+                        <select value={filters.employmentType} onChange={(event) => onFilterChange('employmentType', event.target.value)}>
+                            <option value="">All types</option>
+                            {options.employmentTypes.map((option) => (
+                                <option key={option} value={option}>
+                                    {option}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+
+                    <label className={cx('selectField')}>
+                        <span>Work location</span>
+                        <select value={filters.location} onChange={(event) => onFilterChange('location', event.target.value)}>
+                            <option value="">All locations</option>
+                            {options.locations.map((option) => (
+                                <option key={option} value={option}>
+                                    {option}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                </div>
+            )}
+        </>
+    );
+}

@@ -7,6 +7,8 @@ const routes = {
     roleEdit: '/roles/edit/:name',
 
     user: '/users',
+    userDirectory: '/people/directory',
+    employeeProfile: '/people/directory/:id',
     userCreate: '/users/create',
     userEdit: '/users/edit/:name',
     userRsPass: '/users/reset-password/:name',
@@ -68,7 +70,17 @@ const routes = {
     officeSetup: '/offices/setup',
 
     checkcv: '/check-cv',
-    listcv: '/list-cv'
+    listcv: '/list-cv',
+
+    organization: '/organization',
+    recruitment: '/recruitment',
+    performance: '/performance',
+    notifications: '/notifications',
+
+    reports: '/reports',
+    dashboard: '/dashboard',
+    attendance: '/attendance',
+    leaveManagement: '/leave-management',
 };
 
 export default routes;

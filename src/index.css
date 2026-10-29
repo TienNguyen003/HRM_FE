@@ -1,10 +1,403 @@
-body {
-  margin: 0;
-  font-family: 'Roboto Slab';
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/**
+ * ============================================================================
+ * HRM DESIGN TOKENS — SINGLE SOURCE OF TRUTH
+ * ----------------------------------------------------------------------------
+ * Every colour, radius, shadow, spacing step, font size and z-index used by the
+ * HRM frontend is declared here exactly once.
+ *
+ * These tokens used to be duplicated in `src/index.css` and
+ * `src/component/globalstyle/globalStyles.module.scss` with conflicting values
+ * (body font-size 1.4rem vs 1.6rem). That duplication is removed.
+ *
+ * IMPORT RULE: this file must be the FIRST stylesheet in the app
+ * (see `src/index.js`). Modules consume these, they do not redefine them.
+ *
+ * REM SCALE: `html { font-size: 62.5% }` is kept intentionally, so
+ *             1rem === 10px and the type scale below maps 1:1 to pixels.
+ * ============================================================================
+ */
+
+:root {
+    /* ---------------------------- 1. COLOR — brand ------------------- */
+    --hrm-primary: #1d4ed8;
+    --hrm-primary-hover: #1e40af;
+    --hrm-primary-active: #1e3a8a;
+    --hrm-primary-soft: #eff6ff;
+    --hrm-primary-soft-2: #dbeafe;
+    --hrm-primary-border: #bfdbfe;
+    --hrm-on-primary: #ffffff;
+
+    /* ------------------------- 2. COLOR — semantic status ------------ */
+    --hrm-success: #15803d;
+    --hrm-success-hover: #166534;
+    --hrm-success-soft: #f0fdf4;
+    --hrm-success-border: #bbf7d0;
+    --hrm-success-text: #14532d;
+
+    --hrm-warning: #b45309;
+    --hrm-warning-hover: #92400e;
+    --hrm-warning-soft: #fffbeb;
+    --hrm-warning-border: #fde68a;
+    --hrm-warning-text: #78350f;
+
+    --hrm-danger: #dc2626;
+    --hrm-danger-hover: #b91c1c;
+    --hrm-danger-soft: #fef2f2;
+    --hrm-danger-border: #fecaca;
+    --hrm-danger-text: #7f1d1d;
+
+    --hrm-info: #0284c7;
+    --hrm-info-hover: #0369a1;
+    --hrm-info-soft: #f0f9ff;
+    --hrm-info-border: #bae6fd;
+    --hrm-info-text: #075985;
+
+    --hrm-neutral: #475569;
+    --hrm-neutral-soft: #f1f5f9;
+    --hrm-neutral-border: #e2e8f0;
+    --hrm-neutral-text: #1e293b;
+
+    /* --------------------- 3. COLOR — surfaces & text ----------------- */
+    --hrm-bg: #f4f6fa;
+    --hrm-surface: #ffffff;
+    --hrm-surface-2: #f8fafc;
+    --hrm-surface-3: #fcfdff;
+    --hrm-hover: #f1f5f9;
+    --hrm-selected: #eff6ff;
+    --hrm-border: #e2e8f0;
+    --hrm-border-soft: #eef2f7;
+    --hrm-border-strong: #cbd5e1;
+    --hrm-text: #0f172a;
+    --hrm-text-2: #334155;
+    --hrm-text-3: #475569;
+    --hrm-muted: #64748b;
+    --hrm-muted-2: #94a3b8;
+
+    /* --------------------- 4. COLOR — app shell (sidebar/topbar) ------ */
+    --hrm-shell-bg: #0f1e33;
+    --hrm-shell-bg-2: #14273f;
+    --hrm-shell-text: #cbd5e1;
+    --hrm-shell-text-dim: #93a4bd;
+    --hrm-shell-border: rgba(255, 255, 255, 0.08);
+    --hrm-shell-hover: rgba(255, 255, 255, 0.07);
+    --hrm-shell-raised: rgba(255, 255, 255, 0.09);
+    --hrm-shell-active: rgba(37, 99, 235, 0.28);
+
+    /* --------------------- 5. COLOR — form control states ------------- */
+    --hrm-control-bg: #ffffff;
+    --hrm-control-border: #cbd5e1;
+    --hrm-control-border-hover: #94a3b8;
+    --hrm-ring: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    --hrm-ring-danger: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    --hrm-control-disabled-bg: #f1f5f9;
+    --hrm-control-disabled-text: #94a3b8;
+
+    /* ------------------ 6. BORDER RADIUS (was 11 distinct) ----------- */
+    --hrm-r-sm: 6px;
+    --hrm-r-md: 8px;
+    --hrm-r-lg: 12px;
+    --hrm-r-xl: 16px;
+    --hrm-r-pill: 999px;
+
+    /* ----------------------------- 7. ELEVATION ---------------------- */
+    --hrm-sh-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+    --hrm-sh-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.06);
+    --hrm-sh-md: 0 4px 12px rgba(16, 24, 40, 0.08);
+    --hrm-sh-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
+    --hrm-sh-xl: 0 20px 50px rgba(15, 23, 42, 0.2);
+
+
+    /* --------------------- 8. SPACING — 4/8/12/16/20/24/32/40/48 ------- */
+    --hrm-sp-1: 4px;
+    --hrm-sp-2: 8px;
+    --hrm-sp-3: 12px;
+    --hrm-sp-4: 16px;
+    --hrm-sp-5: 20px;
+    --hrm-sp-6: 24px;
+    --hrm-sp-8: 32px;
+    --hrm-sp-10: 40px;
+    --hrm-sp-12: 48px;
+
+    /* --------------------------- 9. TYPOGRAPHY ------------------------ */
+    --hrm-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --hrm-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+    /* 1rem = 10px, so these read as exact pixel sizes */
+    --hrm-fs-2xs: 1.05rem; /* uppercase eyebrow  */
+    --hrm-fs-xs: 1.15rem; /* caption / meta     */
+    --hrm-fs-sm: 1.25rem; /* label / dense cell */
+    --hrm-fs-md: 1.3rem; /* table body        */
+    --hrm-fs-base: 1.4rem; /* body              */
+    --hrm-fs-lg: 1.5rem; /* lead description  */
+    --hrm-fs-xl: 1.6rem; /* card title        */
+    --hrm-fs-2xl: 1.9rem; /* section title     */
+    --hrm-fs-3xl: 2.2rem; /* page title mobile */
+    --hrm-fs-4xl: 2.6rem; /* page title desktop*/
+    --hrm-fs-5xl: 3.2rem; /* display metric    */
+
+    --hrm-fw-normal: 400;
+    --hrm-fw-medium: 500;
+    --hrm-fw-semibold: 600;
+    --hrm-fw-bold: 700;
+    --hrm-fw-extrabold: 800;
+
+    --hrm-lh-tight: 1.2;
+    --hrm-lh-snug: 1.4;
+    --hrm-lh-base: 1.55;
+    --hrm-lh-loose: 1.7;
+
+    --hrm-ls-tight: -0.02em;
+    --hrm-ls-wide: 0.06em;
+    --hrm-ls-wider: 0.08em;
+
+    /* ------------------------ 10. CONTROL SIZES ----------------------- */
+    --hrm-header-h: 64px;
+    --hrm-sidebar-w: 268px;
+    --hrm-sidebar-w-collapsed: 76px;
+    --hrm-sidebar-w-drawer: 280px;
+    --hrm-control-h-sm: 32px;
+    --hrm-control-h: 40px;
+    --hrm-control-h-lg: 44px;
+    --hrm-content-max: 1560px;
+
+
+/* ============================================================================
+ * GLOBAL BASE LAYER
+ * ----------------------------------------------------------------------------
+ * Replaces the old `globalStyles.module.scss` body/`*` rules. That file also
+ * declared a duplicate `:root` block and an invalid `line-height: 220x`; both
+ * are gone. Only Tippy-specific overrides remain in that module.
+ * ============================================================================
+ */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
 }
 
-code {
-  font-family: 'Roboto Slab';
+html {
+    /* 1rem === 10px — required by the rem-based type scale above. */
+    font-size: 62.5%;
+    -webkit-text-size-adjust: 100%;
+    -moz-text-size-adjust: 100%;
+    text-size-adjust: 100%;
 }
+
+html,
+body,
+#root {
+    height: 100%;
+}
+
+body {
+    margin: 0;
+    /* REMOVED: `user-select: none` — it made employee names, emails and
+       table data unselectable, which is unacceptable in a data product. */
+    font-family: var(--hrm-font-sans);
+    font-size: var(--hrm-fs-base);
+    line-height: var(--hrm-lh-base);
+    font-weight: var(--hrm-fw-normal);
+    color: var(--hrm-text);
+    background: var(--hrm-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+}
+
+/* Prevent the page itself from ever scrolling sideways. Individual components
+   that need horizontal scroll (tables, pipelines, calendars) opt in with
+   `overflow-x: auto` on their own wrapper. */
+html,
+body {
+    overflow-x: hidden;
+    max-width: 100%;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin: 0;
+    font-weight: var(--hrm-fw-bold);
+    line-height: var(--hrm-lh-tight);
+    color: var(--hrm-text);
+}
+
+p { margin: 0; }
+ul, ol { margin: 0; padding: 0; }
+
+a[href] {
+    color: inherit;
+    text-decoration: none;
+}
+
+img,
+svg {
+    max-width: 100%;
+}
+
+code,
+pre,
+kbd {
+    font-family: var(--hrm-font-mono);
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 0;
+}
+
+button:disabled {
+    cursor: not-allowed;
+}
+
+input,
+select,
+textarea {
+    background: none;
+    border: none;
+}
+
+textarea { resize: vertical; }
+
+/* Placeholder colour is consistent across every control in the product. */
+::placeholder {
+    color: var(--hrm-muted-2);
+    opacity: 1;
+}
+
+/* Disabled native controls */
+input:disabled,
+select:disabled,
+textarea:disabled {
+    background: var(--hrm-control-disabled-bg);
+    color: var(--hrm-control-disabled-text);
+    cursor: not-allowed;
+}
+
+/* --------------------------- focus visibility ---------------------------
+ * Keyboard users must always see where they are. `:focus-visible` keeps the
+ * ring off mouse clicks, which is the correct modern behaviour.
+ * -------------------------------------------------------------------------- */
+:focus-visible {
+    outline: 2px solid var(--hrm-primary);
+    outline-offset: 2px;
+    border-radius: var(--hrm-r-sm);
+}
+
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* -------------------------------- scrollbars ------------------------------ */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--hrm-border-strong) transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--hrm-border-strong);
+    border: 2px solid transparent;
+    background-clip: content-box;
+    border-radius: var(--hrm-r-pill);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--hrm-muted-2);
+    background-clip: content-box;
+}
+
+/* --------------------------- selection colour --------------------------- */
+::selection {
+    background: var(--hrm-primary-soft-2);
+    color: var(--hrm-primary-active);
+}
+
+/* Lock background scroll while a modal / mobile drawer is open. */
+body.hrm-scroll-locked {
+    overflow: hidden;
+}
+
+/* ---------------------------- react-toastify -----------------------------
+ * Unified notification look. The `colored` theme is no longer used because it
+ * renders saturated rainbow toasts, which do not match the product palette.
+ * -------------------------------------------------------------------------- */
+.Toastify__toast-container {
+    z-index: var(--hrm-z-toast);
+    padding: var(--hrm-sp-4);
+    font-family: var(--hrm-font-sans);
+}
+
+.Toastify__toast {
+    border-radius: var(--hrm-r-lg);
+    border: 1px solid var(--hrm-border);
+    box-shadow: var(--hrm-sh-md);
+    font-size: var(--hrm-fs-base);
+    padding: 12px 16px;
+}
+
+.Toastify__toast--success { background: var(--hrm-success-soft); color: var(--hrm-success-text); border-color: var(--hrm-success-border); }
+.Toastify__toast--error   { background: var(--hrm-danger-soft);  color: var(--hrm-danger-text);  border-color: var(--hrm-danger-border); }
+.Toastify__toast--warning { background: var(--hrm-warning-soft); color: var(--hrm-warning-text); border-color: var(--hrm-warning-border); }
+.Toastify__toast--info    { background: var(--hrm-info-soft);    color: var(--hrm-info-text);    border-color: var(--hrm-info-border); }
+
+.Toastify__progress-bar { background: currentColor; }
+
+/* -------------------------------- reduced motion -------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms;
+        animation-iteration-count: 1;
+        transition-duration: 0.01ms;
+        scroll-behavior: auto;
+    }
+}
+
+    /* --------------------------- 11. Z-INDEX -------------------------- */
+    --hrm-z-sidebar: 40;
+    --hrm-z-header: 50;
+    --hrm-z-overlay: 60;
+    --hrm-z-dropdown: 70;
+    --hrm-z-modal: 80;
+    --hrm-z-toast: 90;
+
+    /* --------------------------- 12. MOTION -------------------------- */
+    --hrm-dur-fast: 120ms;
+    --hrm-dur-base: 180ms;
+    --hrm-dur-slow: 260ms;
+    --hrm-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ----------------------------------------------------------------------------
+ * BREAKPOINT LADDER — the ONLY ladder used across the app.
+ * Previously 5 ad-hoc values (740 / 900 / 1024 / 1200 / 1280) were mixed.
+ * Media queries still need literals, so these are documented here as the
+ * canonical reference for every module.
+ *
+ *   xs   480px   single column, condensed toolbars, stacked actions
+ *   sm   640px   2-up metric grids
+ *   md   768px   stacked form grids, mobile table -> card list
+ *   lg   1024px  sidebar collapses to icon rail
+ *   xl   1280px  full desktop
+ *   2xl  1440px+ wide desktop
+ * -------------------------------------------------------------------------- */
+

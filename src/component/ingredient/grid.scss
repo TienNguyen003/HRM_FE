@@ -1,0 +1,92 @@
+/**
+ * 12-column layout grid, scoped per CSS module.
+ *
+ * ORIGIN: these classes used to live in the GLOBAL
+ * `component/globalstyle/LibaralyLayout/grid.css`. Pages reference them through
+ * `cx()`, and CSS Modules return an empty string for names they do not own —
+ * so `cx('pc-7')` produced `""` and the grid silently did nothing everywhere.
+ * The old file is deleted; the grid now lives in the module scope where it
+ * actually applies, and both the legacy list/form modules and the home page
+ * `@use` this single definition.
+ *
+ * Ladder (see the canonical list in `src/index.css`):
+ *   desktop  `.pc-1 … .pc-12`   full width
+ *   ≤1024px  `.t-*`             tablet spans
+ *   ≤768px   `.m-*`             mobile spans
+ *   ≤640px   everything stacks to 100%
+ */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0 calc(var(--hrm-sp-2) * -1);
+}
+
+.row.no-gutters {
+    margin: 0;
+}
+
+.col {
+    padding: 0 var(--hrm-sp-2);
+}
+
+.row.no-gutters .col {
+    padding: 0;
+}
+
+@for $i from 1 through 12 {
+    .pc-#{$i} {
+        flex: 0 0 percentage($i / 12);
+        max-width: percentage($i / 12);
+    }
+}
+
+@for $i from 1 through 12 {
+    .t-#{$i} {
+        flex: 0 0 percentage($i / 12);
+        max-width: percentage($i / 12);
+    }
+}
+
+@for $i from 1 through 12 {
+    .m-#{$i} {
+        flex: 0 0 percentage($i / 12);
+        max-width: percentage($i / 12);
+    }
+}
+
+@for $i from 0 through 11 {
+    .pc-o-#{$i} {
+        margin-left: percentage($i / 12);
+    }
+
+    .m-o-#{$i} {
+        margin-left: percentage($i / 12);
+    }
+}
+
+/* "hidden on mobile" */
+.m-0 {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    .m-0 {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .row > * {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-left: 0;
+    }
+
+    .row.no-gutters > * {
+        padding: 0;
+    }
+
+    .row > * + * {
+        margin-top: var(--hrm-sp-3);
+    }
+}

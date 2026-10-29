@@ -1,0 +1,141 @@
+﻿/**
+ * Chart primitives.
+ *
+ * SVG text cannot use CSS-module classes for font sizing reliably across
+ * browsers when the values are set as attributes, so the font stack is
+ * declared once on the root `.chart` selector and inherited by every label.
+ */
+.chart {
+    margin: 0;
+    font-family: var(--hrm-font-sans);
+}
+
+.chartEmpty {
+    margin: 0;
+    padding: var(--hrm-sp-6) var(--hrm-sp-3);
+    color: var(--hrm-muted-2);
+    font-size: var(--hrm-fs-md);
+    text-align: center;
+}
+
+/* ------------------------------------------------------------ trend line -- */
+.trendChart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.chartGridLine {
+    stroke: var(--hrm-border-soft);
+    stroke-width: 1;
+}
+
+.chartAxisText {
+    fill: var(--hrm-muted-2);
+    font-size: 11px;
+}
+
+.chartValueText {
+    fill: var(--hrm-text);
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* -------------------------------------------------------------- bar list -- */
+.barList {
+    display: grid;
+    gap: var(--hrm-sp-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.barRow { display: grid; gap: 6px; }
+
+.barLabel {
+    display: flex;
+    align-items: center;
+    gap: var(--hrm-sp-2);
+    color: var(--hrm-text-3);
+    font-size: var(--hrm-fs-md);
+}
+
+.barLabel span:nth-child(2) { flex: 1; }
+.barLabel strong { color: var(--hrm-text); font-size: var(--hrm-fs-sm); }
+
+.barDot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.barTrack {
+    height: 9px;
+    overflow: hidden;
+    border-radius: var(--hrm-r-pill);
+    background: var(--hrm-border-soft);
+}
+
+.barFill {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    transition: width 400ms var(--hrm-ease);
+}
+
+/* ------------------------------------------------------------ donut chart -- */
+.donutChart {
+    display: flex;
+    align-items: center;
+    gap: var(--hrm-sp-5);
+    flex-wrap: wrap;
+}
+
+.donutChart svg { flex: none; }
+
+.donutTotal {
+    fill: var(--hrm-text);
+    font-size: 30px;
+    font-weight: 800;
+}
+
+.donutLabel {
+    fill: var(--hrm-muted-2);
+    font-size: 12px;
+}
+
+.donutLegend {
+    display: grid;
+    gap: var(--hrm-sp-2);
+    flex: 1;
+    min-width: 160px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.donutLegend li {
+    display: flex;
+    align-items: center;
+    gap: var(--hrm-sp-2);
+    color: var(--hrm-text-3);
+    font-size: var(--hrm-fs-sm);
+}
+
+.donutLegend span:nth-child(2) { flex: 1; }
+.donutLegend strong { color: var(--hrm-text); }
+
+/* --- ≤480px: the donut needs the full width before its legend ------------ */
+@media (max-width: 480px) {
+    .donutChart {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .donutChart svg {
+        align-self: center;
+    }
+}
+

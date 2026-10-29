@@ -1,0 +1,490 @@
+/**
+ * ============================================================================
+ * LEGACY UI FOUNDATION  (shared by list.module.scss + create.module.scss)
+ * ----------------------------------------------------------------------------
+ * WHY THIS FILE EXISTS
+ * `list.module.scss` and `create.module.scss` were 402 and 428 lines and ~90%
+ * identical: the same 22 class names declared twice with slightly different
+ * values, then patched again at the bottom of each file with ~109 `!important`
+ * overrides. Whichever file loaded last won, which is why buttons, tables and
+ * cards drifted between the list pages and the form pages.
+ *
+ * The shared surface now lives here ONCE. Both module files `@use` it and add
+ * only their own additions, so every legacy page picks up identical styling
+ * from a single source of truth, with zero changes to the page components.
+ *
+ * The class names are preserved exactly (`.card`, `.table`, `.btn-success`, …)
+ * so the ~40 existing pages keep working untouched.
+ *
+ * The 12-column grid is a separate partial because several modules need it
+ * without the rest of this file. `@use` must be the first rule in a file.
+ * ============================================================================
+ */
+@use './grid';
+
+/* ------------------------------------------------------------ page frame -- */
+.content-wrapper {
+    > .content {
+        padding-right: var(--hrm-sp-4);
+    }
+}
+
+.content-header {
+    padding: 0 0 var(--hrm-sp-4);
+
+    & > h1 {
+        margin: 0;
+        color: var(--hrm-text);
+        font-size: var(--hrm-fs-3xl);
+        font-weight: var(--hrm-fw-bold);
+        letter-spacing: var(--hrm-ls-tight);
+        line-height: var(--hrm-lh-tight);
+    }
+
+    & > h1 > small {
+        display: block;
+        padding-top: 5px;
+        color: var(--hrm-muted);
+        font-size: var(--hrm-fs-base);
+        font-weight: var(--hrm-fw-normal);
+    }
+}
+
+/* ------------------------------------------------------------------ card -- */
+.card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin-bottom: var(--hrm-sp-4);
+    overflow: hidden;
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-lg);
+    background: var(--hrm-surface);
+    box-shadow: var(--hrm-sh-xs);
+    word-break: break-word;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: var(--hrm-sp-4) var(--hrm-sp-5);
+    border-bottom: 1px solid var(--hrm-border-soft);
+    background: var(--hrm-surface);
+}
+
+.card-title {
+    color: var(--hrm-text);
+    font-size: var(--hrm-fs-lg);
+    font-weight: var(--hrm-fw-bold);
+}
+
+/* List pages render the table flush to the card edges; form pages pad. */
+.card-body {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.card-body-padded {
+    padding: var(--hrm-sp-5);
+}
+
+/* -------------------------------------------------------------- controls -- */
+.form-control,
+.select {
+    display: block;
+    width: 100%;
+    min-height: var(--hrm-control-h);
+    margin-bottom: 5px;
+    padding: 10px var(--hrm-sp-3);
+    border: 1px solid var(--hrm-control-border);
+    border-radius: var(--hrm-r-md);
+    color: var(--hrm-text);
+    background: var(--hrm-control-bg);
+    font-size: var(--hrm-fs-base);
+    font-weight: var(--hrm-fw-normal);
+    line-height: var(--hrm-lh-base);
+    transition: border-color var(--hrm-dur-fast) var(--hrm-ease), box-shadow var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.form-control:hover,
+.select:hover {
+    border-color: var(--hrm-control-border-hover);
+}
+
+.form-control:focus,
+.select:focus {
+    border-color: var(--hrm-primary);
+    box-shadow: var(--hrm-ring);
+}
+
+.select {
+    padding: 0 var(--hrm-sp-3);
+    text-align: left;
+}
+
+.message,
+textarea {
+    height: auto;
+    resize: vertical;
+}
+
+.input-group-text {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--hrm-control-border);
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-surface-2);
+    color: var(--hrm-muted);
+}
+
+.control-label,
+label.control-label {
+    color: var(--hrm-text);
+    font-size: var(--hrm-fs-md);
+    font-weight: var(--hrm-fw-semibold);
+}
+
+.form-group {
+    margin-bottom: var(--hrm-sp-4);
+    padding: var(--hrm-sp-3);
+    border: 1px solid var(--hrm-border-soft);
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-surface);
+}
+
+.post-form {
+    margin-right: 10px;
+}
+
+/* --------------------------------------------------------------- buttons --
+ * The legacy pages use Bootstrap-style modifier names on a shared `.btn`
+ * base. The primary/success alias maps to the product primary colour so the
+ * whole app now reads as one product instead of Bootstrap-blue + AdminLTE-grey.
+ * ------------------------------------------------------------------------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--hrm-sp-2);
+    min-height: var(--hrm-control-h);
+    padding: 0 var(--hrm-sp-4);
+    border: 1px solid transparent;
+    border-radius: var(--hrm-r-md);
+    color: var(--hrm-on-primary);
+    background: var(--hrm-primary);
+    font-size: var(--hrm-fs-md);
+    font-weight: var(--hrm-fw-semibold);
+    line-height: var(--hrm-lh-base);
+    text-align: center;
+    cursor: pointer;
+    transition: background var(--hrm-dur-fast) var(--hrm-ease), border-color var(--hrm-dur-fast) var(--hrm-ease), color var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.btn:hover { background: var(--hrm-primary-hover); }
+.btn:active { background: var(--hrm-primary-active); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+.btn-success { background: var(--hrm-primary); border-color: var(--hrm-primary); }
+.btn-success:hover { background: var(--hrm-primary-hover); }
+
+.btn-info {
+    color: var(--hrm-on-primary);
+    background: var(--hrm-info);
+    border-color: var(--hrm-info);
+}
+.btn-info:hover { background: var(--hrm-info-hover); }
+
+.btn-danger {
+    color: var(--hrm-on-primary);
+    background: var(--hrm-danger);
+    border-color: var(--hrm-danger);
+}
+.btn-danger:hover { background: var(--hrm-danger-hover); }
+
+.btn-default {
+    color: var(--hrm-text-2);
+    background: var(--hrm-surface);
+    border-color: var(--hrm-control-border);
+}
+.btn-default:hover { background: var(--hrm-surface-2); border-color: var(--hrm-control-border-hover); }
+
+.btn-primary {
+    width: 100%;
+    margin-left: 0;
+}
+
+/* ---------------------------------------------------------------- tables --
+ * Shared table presentation. `.table-responsive` is the horizontal-scroll
+ * container; below 768px the wrapper gets a visible scroll affordance so users
+ * know there is more to the right.
+ * ------------------------------------------------------------------------- */
+.table-responsive {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table {
+    width: 100%;
+    margin-bottom: var(--hrm-sp-4);
+    border-collapse: collapse;
+    color: var(--hrm-text-2);
+    background: transparent;
+
+    th,
+    td {
+        padding: var(--hrm-sp-3) var(--hrm-sp-4);
+        border-bottom: 1px solid var(--hrm-border-soft);
+        vertical-align: middle;
+    }
+
+    thead th {
+        padding: var(--hrm-sp-3) var(--hrm-sp-4);
+        border-bottom: 1px solid var(--hrm-border-strong);
+        background: var(--hrm-surface-2);
+        color: var(--hrm-muted);
+        font-size: var(--hrm-fs-xs);
+        font-weight: var(--hrm-fw-bold);
+        letter-spacing: var(--hrm-ls-wide);
+        text-align: left;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    td {
+        color: var(--hrm-text-2);
+        font-size: var(--hrm-fs-md);
+    }
+
+    tbody tr {
+        transition: background var(--hrm-dur-fast) var(--hrm-ease);
+    }
+
+    tbody tr:nth-of-type(odd) {
+        background: transparent;
+    }
+
+    tbody tr:hover {
+        background: var(--hrm-surface-2);
+    }
+
+    tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .non-bg {
+        background: var(--hrm-surface);
+    }
+}
+
+.text-center {
+    text-align: center;
+
+    a {
+        color: var(--hrm-primary);
+        font-weight: var(--hrm-fw-semibold);
+    }
+}
+
+.text-right { text-align: right; }
+
+.text-danger { color: var(--hrm-danger); }
+.text-green { color: var(--hrm-success); }
+
+.delete-record {
+    color: var(--hrm-danger);
+    cursor: pointer;
+}
+
+.edit-record {
+    color: var(--hrm-success);
+}
+
+.edit-record i,
+.delete-record i {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-sm);
+    background: var(--hrm-surface);
+    transition: background var(--hrm-dur-fast) var(--hrm-ease), border-color var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.edit-record:hover i { background: var(--hrm-primary-soft); border-color: var(--hrm-primary-border); }
+.delete-record:hover i { background: var(--hrm-danger-soft); border-color: var(--hrm-danger-border); }
+
+/* ============================================================================
+ * 12-COLUMN GRID
+ * ----------------------------------------------------------------------------
+ * BUG FIXED: every legacy page marks up `cx('row')` + `cx('pc-7')` etc., but
+ * those class names were only defined in the GLOBAL `LibaralyLayout/grid.css`.
+ * CSS Modules return an empty string for class names they do not own, so
+ * `cx('pc-7')` produced `""` and the entire grid silently did nothing across
+ * ~40 pages — children fell back to plain block flow.
+ *
+ * The grid now lives in `grid.scss`, in the module scope, and is shared by
+ * every legacy module. See that file for the breakpoint ladder.
+ * ========================================================================== */
+
+.container-fluid {
+    width: 100%;
+    padding: 0 var(--hrm-sp-5) var(--hrm-sp-6);
+}
+
+@media (max-width: 640px) {
+    .container-fluid {
+        padding: 0 var(--hrm-sp-3) var(--hrm-sp-5);
+    }
+}
+
+/* ------------------------------------------------------------ pagination --
+ * Replaces the inline-styled rsuite wrapper. The component still renders
+ * rsuite's `Pagination`; this only frames it consistently.
+ * ------------------------------------------------------------------------- */
+.pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--hrm-sp-3);
+    padding: var(--hrm-sp-3) var(--hrm-sp-4);
+    border-top: 1px solid var(--hrm-border-soft);
+
+    p {
+        margin: 0;
+        color: var(--hrm-muted);
+        font-size: var(--hrm-fs-md);
+    }
+
+    b {
+        color: var(--hrm-text-2);
+        font-weight: var(--hrm-fw-semibold);
+    }
+
+    /* The `Page` component receives an inline `float:right`; this class wins
+       on layout without needing an `!important` war. */
+    > div:last-child {
+        display: flex;
+        justify-content: flex-end;
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+}
+
+/* ---------------------------------------------------------------- alerts -- */
+.alert {
+    display: none;
+    margin-bottom: var(--hrm-sp-4);
+    padding: 10px 0;
+    border: 1px solid transparent;
+    border-radius: var(--hrm-r-md);
+}
+
+.alert ul {
+    margin-left: var(--hrm-sp-5);
+    color: inherit;
+    list-style: none;
+}
+
+.alert-danger {
+    background: var(--hrm-danger-soft);
+    border-color: var(--hrm-danger-border);
+    color: var(--hrm-danger-text);
+}
+
+.alert-success {
+    background: var(--hrm-success-soft);
+    border-color: var(--hrm-success-border);
+    color: var(--hrm-success-text);
+}
+
+.alert-warning {
+    background: var(--hrm-warning-soft);
+    border-color: var(--hrm-warning-border);
+    color: var(--hrm-warning-text);
+}
+
+/* ------------------------------------------------------- password meter --- */
+.strong-pass { margin-top: 6px; }
+.result { font-size: var(--hrm-fs-sm); }
+.text-red { color: var(--hrm-danger); }
+.text-orange { color: var(--hrm-warning); }
+.text-grey { color: var(--hrm-muted); }
+.text-blue { color: var(--hrm-info); }
+.text-green { color: var(--hrm-success); }
+
+/* ----------------------------------------------------------------- misc --- */
+.load {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    background: rgba(219, 216, 232, 0.22);
+}
+
+/* `.hidden` is a display toggle that must win over any component `display`
+   rule, so the `!important` is intentional here. */
+.hidden { display: none !important; }
+
+.fade { transition: opacity 0.15s linear; }
+
+.title {
+    margin: var(--hrm-sp-3) 0;
+    font-size: var(--hrm-fs-2xl);
+    font-weight: var(--hrm-fw-bold);
+}
+
+.mb-3,
+.my-3 { margin-bottom: var(--hrm-sp-4) !important; }
+.mt-1 { margin-top: 5px !important; }
+.p-12 { padding: var(--hrm-sp-4); }
+/* =========================================================== responsive === */
+@media (max-width: 768px) {
+    .content-header > h1 { font-size: var(--hrm-fs-2xl); }
+    .card-body-padded { padding: var(--hrm-sp-4); }
+    .form-group { padding: 10px; }
+    .btn { width: 100%; }
+
+    .table th,
+    .table td {
+        padding: 10px var(--hrm-sp-3);
+    }
+
+    /* Dense tables stay scrollable rather than squashing text. */
+    .table-responsive {
+        /* A subtle edge shadow signals that content continues offscreen. */
+        background:
+            linear-gradient(to right, var(--hrm-surface) 30%, rgba(255, 255, 255, 0)),
+            linear-gradient(to left, var(--hrm-surface) 30%, rgba(255, 255, 255, 0)) 100% 0,
+            radial-gradient(farthest-side at 0 50%, rgba(15, 23, 42, 0.1), rgba(15, 23, 42, 0)),
+            radial-gradient(farthest-side at 100% 50%, rgba(15, 23, 42, 0.1), rgba(15, 23, 42, 0)) 100% 0;
+        background-repeat: no-repeat;
+        background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%;
+        background-attachment: local, local, scroll, scroll;
+    }
+
+    .pagination {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pagination > div:last-child {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .content-header > h1 { font-size: var(--hrm-fs-xl); }
+    .card-header { padding: var(--hrm-sp-3) !important; }
+    .card-body-padded { padding: var(--hrm-sp-3); }
+    .form-control,
+    .select { font-size: var(--hrm-fs-base); }
+}
+

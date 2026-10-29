@@ -218,9 +218,9 @@ function Contract() {
                                                         )}
                                                         {checkRole(state.account.role.permissions, 'CONT_DELETE') && (
                                                             <td className={cx('text-center')}>
-                                                                <a className={cx('delete-record')} onClick={(e) => clickDelete(e, item.id)}>
-                                                                    <i className={cx('far fa-trash-alt text-red')}></i>
-                                                                </a>
+                                                                <button type="button" className={cx('delete-record')} onClick={(e) => clickDelete(e, item.id)}>
+    <i className="fas fa-trash" aria-hidden="true"></i>
+</button>
                                                             </td>
                                                         )}
                                                     </tr>

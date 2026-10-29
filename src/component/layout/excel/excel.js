@@ -1,4 +1,4 @@
-import * as XLSX from 'xlsx/xlsx.mjs'
+import * as XLSX from 'xlsx';
 const getBase64 = (file) => {
     return new Promise((resolve, reject) => {
         const reader = new FileReader();

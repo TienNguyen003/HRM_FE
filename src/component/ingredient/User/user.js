@@ -16,11 +16,15 @@ const cx = classNames.bind(styles);
 function User() {
     const { state, redirectLogin, checkRole } = useAuth();
     const { t } = useTranslation();
-    const [tableData, setTableData] = useState([]);
     const [structures, setStructures] = useState([]);
     const [roles, setRoles] = useState([]);
     const [user, setUsers] = useState([]);
-    const [pages, setPages] = useState([]);
+    const [pages, setPages] = useState({});
+    // Filter values live in React state. They used to be pushed straight into
+    // the DOM via `document.querySelector('#name').value = …`, which fought
+    // React and THREW a TypeError whenever a <select> had no matching
+    // <option> (e.g. a stale bookmark or a role the user can no longer see).
+    const [filters, setFilters] = useState({ name: '', username: '', role: '', department: '' });
     const location = useLocation();
 
     //lấy thông tin user
@@ -37,13 +41,11 @@ function User() {
         if (department !== '') {
             parts = department.split(' - ');
             departmentName = parts[0].trim();
-            addressName = parts[1].trim();
+            addressName = parts[1] ? parts[1].trim() : '';
         }
 
-        document.querySelector('#name').value = name;
-        document.querySelector('#username').value = username;
-        document.querySelector('#role_id').querySelector('option[value="' + role + '"]').selected = true;
-        document.querySelector('#structure_id').querySelector('option[value="' + department + '"]').selected = true;
+        // Seed the controlled filter inputs from the query string.
+        setFilters({ name, username, role, department });
 
         try {
             const response = await fetch(
@@ -58,7 +60,7 @@ function User() {
             );
 
             if (!response.ok) {
-                throw new Error('Failed to fetch roles');
+                throw new Error('Failed to fetch users');
             }
 
             const data = await response.json();
@@ -66,8 +68,8 @@ function User() {
                 setPages(data.page);
                 setUsers(data.result);
             }
-        } catch (error) {
-            console.error('Error fetching roles:', error.message);
+        } catch (fetchError) {
+            console.error('Error fetching users:', fetchError.message);
         }
     };
 
@@ -80,7 +82,7 @@ function User() {
             await new Promise((resolve) => setTimeout(resolve, 1));
             await fetchData();
         })();
-    }, [tableData, state.isAuthenticated, state.loading, location]);
+    }, [user, state.isAuthenticated, state.loading, location]);
 
     // sự kiện xóa người dùng
     const clickDelete = async (event, name) => {
@@ -102,9 +104,9 @@ function User() {
 
             const data = await response.json();
 
-            if (data.code === 303) if (data.code === 303) setTableData((prevData) => prevData.filter((item) => item.name !== name));
-        } catch (error) {
-            console.error('Error fetching roles:', error.message);
+            if (data.code === 303) await fetchData();
+        } catch (deleteError) {
+            console.error('Error deleting user:', deleteError.message);
         }
     };
 
@@ -147,26 +149,36 @@ function User() {
                                                     <form>
                                                         <input type="hidden" name="search" value="1" />
                                                         <div className={cx('row', 'no-gutters', 'form-group')}>
-                                                            <div className={cx('pc-3', 'm-5', 'post-form')}>
+                                                            <div className={cx('pc-3', 'm-6', 'post-form')}>
                                                                 <input
                                                                     type="text"
                                                                     id="name"
-                                                                    className={cx('form-control', 'form-control-sm')}
+                                                                    className={cx('form-control')}
                                                                     placeholder={t('common.Name')}
                                                                     name="name"
+                                                                    value={filters.name}
+                                                                    onChange={(event) => setFilters((c) => ({ ...c, name: event.target.value }))}
                                                                 />
                                                             </div>
-                                                            <div className={cx('pc-3', 'm-5', 'post-form')}>
+                                                            <div className={cx('pc-3', 'm-6', 'post-form')}>
                                                                 <input
                                                                     type="text"
                                                                     id="username"
-                                                                    className={cx('form-control', 'form-control-sm')}
+                                                                    className={cx('form-control')}
                                                                     placeholder={t('common.username')}
                                                                     name="username"
+                                                                    value={filters.username}
+                                                                    onChange={(event) => setFilters((c) => ({ ...c, username: event.target.value }))}
                                                                 />
                                                             </div>
-                                                            <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <select id="structure_id" name="department" className={cx('form-control', 'select')}>
+                                                            <div className={cx('pc-3', 'm-6', 'post-form')}>
+                                                                <select
+                                                                    id="structure_id"
+                                                                    name="department"
+                                                                    className={cx('form-control', 'select')}
+                                                                    value={filters.department}
+                                                                    onChange={(event) => setFilters((c) => ({ ...c, department: event.target.value }))}
+                                                                >
                                                                     <option value="">-- {t('common.Department')} --</option>
                                                                     {structures.map((item, index) => (
                                                                         <option key={index} value={item.name + ' - ' + item.officeI.name}>
@@ -175,8 +187,14 @@ function User() {
                                                                     ))}
                                                                 </select>
                                                             </div>
-                                                            <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <select id="role_id" name="role" className={cx('form-control', 'select')}>
+                                                            <div className={cx('pc-3', 'm-6', 'post-form')}>
+                                                                <select
+                                                                    id="role_id"
+                                                                    name="role"
+                                                                    className={cx('form-control', 'select')}
+                                                                    value={filters.role}
+                                                                    onChange={(event) => setFilters((c) => ({ ...c, role: event.target.value }))}
+                                                                >
                                                                     <option value="">-- {t('common.Decentralization')} --</option>
                                                                     {roles.map((item) => (
                                                                         <option key={item.name} value={item.name}>
@@ -185,9 +203,9 @@ function User() {
                                                                     ))}
                                                                 </select>
                                                             </div>
-                                                            <div className={cx('pc-2')} style={{ height: '36.6px' }}>
+                                                            <div className={cx('pc-12', 'm-12', 'post-form')}>
                                                                 <button type="submit" className={cx('btn')}>
-                                                                    <i className={cx('fa fa-search')}></i> {t('common.Search')}
+                                                                    <i className="fas fa-magnifying-glass" aria-hidden="true"></i> {t('common.Search')}
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -241,9 +259,9 @@ function User() {
                                                             </a>
                                                         </td>
                                                         <td className={cx('text-center')}>
-                                                            <a className={cx('delete-record')} onClick={(e) => clickDelete(e, item.id)}>
-                                                                <i className={cx('far fa-trash-alt text-red')}></i>
-                                                            </a>
+                                                            <button type="button" className={cx('delete-record')} onClick={(e) => clickDelete(e, item.id)}>
+    <i className="fas fa-trash" aria-hidden="true"></i>
+</button>
                                                         </td>
                                                     </tr>
                                                 ))}

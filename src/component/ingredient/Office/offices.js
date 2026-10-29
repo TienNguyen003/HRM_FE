@@ -182,9 +182,9 @@ function Offices() {
                                                             </a>
                                                         </td>
                                                         <td className={cx('text-center')}>
-                                                            <a className={cx('delete-record')} onClick={() => clickDelete(item.id)}>
-                                                                <i className={cx('far fa-trash-alt text-red')}></i>
-                                                            </a>
+                                                            <button type="button" className={cx('delete-record')} onClick={() => clickDelete(item.id)}>
+    <i className="fas fa-trash" aria-hidden="true"></i>
+</button>
                                                         </td>
                                                     </tr>
                                                 ))}

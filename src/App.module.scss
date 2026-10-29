@@ -1,23 +1,23 @@
-.app{
-    margin: 60px 0 0 280px;
-    transition: margin .3s ease-in-out;
-    z-index: -1;
-    font-family: 'Roboto Slab';
+/**
+ * Root application styles.
+ *
+ * The previous version of this file hardcoded `margin: 64px 0 0 268px` while
+ * `header.module.scss` independently forced the sidebar to 76px at ≤1024px and
+ * 0px at ≤740px. The content offset therefore never matched the actual sidebar
+ * width, which is what produced the broken 1024–741px layout.
+ *
+ * Sidebar/topbar offsets are now owned by `layout/shell/shell.module.scss`
+ * through the `--sidebar-current` custom property, so there is exactly one
+ * source of truth. This file only styles the wrapper.
+ */
+.appRoot {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: var(--hrm-bg);
+    color: var(--hrm-text);
 }
 
-.header-clicked{
-    margin-left: 80px;
-    transition: margin .3s ease-in-out;
-}
-
-@media (max-width: 740px) {
-    .app {
-       margin-left: 80px;
-    }
-}
-
-@media (max-width: 740px) {
-    .app {
-       margin-left: 80px;
-    }
+/* Full-bleed routes (login) must not inherit any shell spacing. */
+.appRoot > :first-child {
+    min-height: 100%;
 }

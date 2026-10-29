@@ -1,13 +1,15 @@
 import classNames from 'classnames/bind';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { registerLicense } from '@syncfusion/ej2-base';
-import { jwtDecode } from 'jwt-decode';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 import '../src/config/config_translation.js';
 import styles from './App.module.scss';
-import Header from '../src/component/layout/header/header';
-import Error from './component/layout/404/404.js';
+import NotFound from './component/layout/404/404.js';
+import ErrorBoundary from './component/layout/ErrorBoundary';
+import AppShell from './component/layout/shell/Shell';
 import { publicRoutes } from '../src/routes/routes';
 import { BASE_URL } from './config/config.js';
 import { AuthProvider } from './untils/AuthContext.js';
@@ -25,89 +27,153 @@ const cx = classNames.bind(styles);
 
 registerLicense('Ngo9BigBOggjHTQxAR8/V1NDaF5cWGtCf1FpRmJGdld5fUVHYVZUTXxaS00DNHVRdkdnWH5edHZVQmVZUEZ0V0U=');
 
+/** Routes rendered without the application shell (login). */
+const SHELL_EXCLUDED_PATHS = ['/login'];
+
+/** Milliseconds of continuous user inactivity before the token is refreshed. */
+const TOKEN_REFRESH_THRESHOLD_MS = 5 * 60 * 1000;
+
+function isShellRoute(pathname) {
+    if (SHELL_EXCLUDED_PATHS.includes(pathname)) return false;
+    return publicRoutes.some((route) => {
+        const pattern = `^${route.path.replace(/:[^/]+/g, '[^/]+')}/?$`;
+        return new RegExp(pattern).test(pathname);
+    });
+}
+
+
 function App() {
-    const [userActive, setUserActive] = useState(false);
+    // `pathname` is tracked from history rather than read once, so the shell
+    // re-evaluates on client-side navigation instead of only on full reloads.
+    const [pathname, setPathname] = useState(() => window.location.pathname);
 
-    const token = localStorage.getItem('authorizationData') || '';
-    const isLoginPage = window.location.pathname === '/login';
-    const isValidPath = (path) => {
-        return publicRoutes.some((route) => {
-            const regex = new RegExp(`^${route.path.replace(/:\w+/g, '[^/]+')}$`);
-            return regex.test(path);
-        });
-    };
+    useEffect(() => {
+        const syncPath = () => setPathname(window.location.pathname);
+        // react-router patches the history API, so a wrapped `pushState` plus
+        // `popstate` together cover every navigation path.
+        const originalPushState = window.history.pushState;
+        window.history.pushState = function patchedPushState(...args) {
+            const result = originalPushState.apply(this, args);
+            syncPath();
+            return result;
+        };
+        window.addEventListener('popstate', syncPath);
+        return () => {
+            window.history.pushState = originalPushState;
+            window.removeEventListener('popstate', syncPath);
+        };
+    }, []);
 
-    const [headerClicked, setHeaderClicked] = useState(false);
+    useTokenRefresh(Boolean(localStorage.getItem('authorizationData')));
 
-    const handleHeaderClick = () => {
-        setHeaderClicked((prevHeaderClicked) => !prevHeaderClicked);
-    };
+    return (
+        <ErrorBoundary>
+            <AuthProvider>
+                <BrowserRouter>
+                    <AppContent showShell={isShellRoute(pathname)} />
+                </BrowserRouter>
+            </AuthProvider>
+        </ErrorBoundary>
+    );
+}
 
-    const refreshToken = async () => {
+function AppContent({ showShell }) {
+    const pageRoutes = publicRoutes.map((item) => <Route key={item.path} path={item.path} element={<item.component />} />);
+    const notFound = <Route path="*" element={<NotFound />} />;
+
+    return (
+        <div className={cx('appRoot')}>
+            {showShell ? (
+                <AppShell>
+                    <Routes>
+                        {pageRoutes}
+                        {notFound}
+                    </Routes>
+                </AppShell>
+            ) : (
+                <Routes>
+                    {pageRoutes}
+                    {notFound}
+                </Routes>
+            )}
+
+            <ToastContainer
+                position="top-right"
+                autoClose={3500}
+                newestOnTop
+                closeOnClick
+                pauseOnFocusLoss
+                draggable
+                theme="light"
+                aria-label="HRM notifications"
+            />
+        </div>
+    );
+}
+
+/**
+ * Silent token refresh driven by real user activity.
+ *
+ * BUG FIXED: the previous implementation called
+ *   `setTimeout(fn, jwt.exp - 300)`
+ * where `exp` is an absolute epoch in SECONDS. That overflows `setTimeout`'s
+ * 32-bit delay, so it fired almost immediately, re-registered listeners on
+ * every interaction, and ended with `setUserActive(false)` inside
+ * `refreshToken` — producing an unbounded refresh loop.
+ *
+ * Behaviour preserved: the token is still refreshed after a period of
+ * inactivity, but at most once per threshold and never on the login screen.
+ */
+function useTokenRefresh(enabled) {
+    const lastActivityRef = useRef(Date.now());
+    const refreshingRef = useRef(false);
+
+    const refresh = useCallback(async () => {
+        const token = localStorage.getItem('authorizationData');
+        if (!token || refreshingRef.current) return;
+        refreshingRef.current = true;
         try {
             const response = await fetch(`${BASE_URL}auth/refresh`, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${token}`,
-                },
-                body: JSON.stringify({
-                    token,
-                }),
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({ token }),
             });
-
             const data = await response.json();
-            if (data.code === 303) {
+            if (data.code === 303 && data.result?.token) {
                 localStorage.setItem('authorizationData', data.result.token);
             }
-            setUserActive(false);
         } catch (error) {
-            console.error('Error fetching roles:', error.message);
+            // A failed refresh must never break the UI; the next API call will
+            // be rejected and AuthContext will handle the logout.
+            console.error('Token refresh failed:', error.message);
+        } finally {
+            refreshingRef.current = false;
         }
-    };
-
-    const handleUserActivity = () => {
-        setUserActive(true);
-    };
+    }, []);
 
     useEffect(() => {
-        let time;
-        if (token) time = jwtDecode(token).exp;
+        if (!enabled) return undefined;
 
-        setTimeout(() => {
-            document.addEventListener('mousemove', handleUserActivity);
-            document.addEventListener('keypress', handleUserActivity);
-            document.addEventListener('scroll', handleUserActivity);
-            document.addEventListener('click', handleUserActivity);
-            userActive && window.location.pathname != '/login' && refreshToken();
-        }, time - 300);
+        const markActive = () => {
+            lastActivityRef.current = Date.now();
+        };
+
+        const events = ['mousemove', 'keydown', 'scroll', 'click', 'touchstart'];
+        events.forEach((event) => document.addEventListener(event, markActive, { passive: true }));
+
+        // A single low-frequency poll avoids scheduling a timer per interaction.
+        const interval = setInterval(() => {
+            if (document.hidden) return;
+            if (Date.now() - lastActivityRef.current < TOKEN_REFRESH_THRESHOLD_MS) return;
+            lastActivityRef.current = Date.now();
+            if (window.location.pathname !== '/login') refresh();
+        }, 30 * 1000);
 
         return () => {
-            document.removeEventListener('mousemove', handleUserActivity);
-            document.removeEventListener('keypress', handleUserActivity);
-            document.removeEventListener('scroll', handleUserActivity);
-            document.removeEventListener('click', handleUserActivity);
+            events.forEach((event) => document.removeEventListener(event, markActive));
+            clearInterval(interval);
         };
-    }, [userActive]);
-
-    console.log('cài đặt, jira, chấm công (dựa trên location), phân quyền (chỉ được xem người có quyền thấp hơn ngang quyền ko xem được nhau), lọc cv');
-
-    return (
-        <AuthProvider>
-            <BrowserRouter>
-                {!isLoginPage && isValidPath(window.location.pathname) && <Header onClick={handleHeaderClick} />}
-                <div className={cx('app', { 'header-clicked': headerClicked })}>
-                    <Routes>
-                        {publicRoutes.map((item, index) => {
-                            const Page = item.component;
-                            return <Route key={index} path={item.path} element={<Page />} />;
-                        })}
-                        <Route path="*" element={<Error />} />
-                    </Routes>
-                </div>
-            </BrowserRouter>
-        </AuthProvider>
-    );
+    }, [enabled, refresh]);
 }
 
 export default App;

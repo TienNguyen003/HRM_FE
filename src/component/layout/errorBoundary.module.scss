@@ -1,0 +1,91 @@
+.wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: var(--hrm-sp-6);
+    background: var(--hrm-bg);
+}
+
+.card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: min(480px, 100%);
+    padding: var(--hrm-sp-8) var(--hrm-sp-6);
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-xl);
+    background: var(--hrm-surface);
+    box-shadow: var(--hrm-sh-md);
+    text-align: center;
+}
+
+.icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: var(--hrm-sp-4);
+    border-radius: var(--hrm-r-lg);
+    background: var(--hrm-danger-soft);
+    color: var(--hrm-danger);
+    font-size: var(--hrm-fs-3xl);
+}
+
+.card h1 {
+    margin-bottom: var(--hrm-sp-2);
+    font-size: var(--hrm-fs-3xl);
+}
+
+.card p {
+    max-width: 38ch;
+    margin-bottom: var(--hrm-sp-6);
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-base);
+    line-height: var(--hrm-lh-loose);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--hrm-sp-3);
+    width: 100%;
+}
+
+.actions button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--hrm-sp-2);
+    flex: 1 1 180px;
+    min-height: var(--hrm-control-h-lg);
+    padding: 0 var(--hrm-sp-4);
+    border: 1px solid transparent;
+    border-radius: var(--hrm-r-md);
+    font-size: var(--hrm-fs-md);
+    font-weight: var(--hrm-fw-semibold);
+    transition: background var(--hrm-dur-fast) var(--hrm-ease), border-color var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.primary {
+    background: var(--hrm-primary);
+    color: var(--hrm-on-primary);
+}
+
+.primary:hover {
+    background: var(--hrm-primary-hover);
+}
+
+.secondary {
+    border-color: var(--hrm-control-border);
+    background: var(--hrm-surface);
+    color: var(--hrm-text-2);
+}
+
+.secondary:hover {
+    background: var(--hrm-surface-2);
+    border-color: var(--hrm-control-border-hover);
+}
