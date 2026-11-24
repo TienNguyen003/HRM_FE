@@ -1,0 +1,51 @@
+{
+    "eyebrow": "Payroll",
+    "title": "Payroll runs",
+    "description": "Create and track monthly payroll runs.",
+    "metrics": {
+        "totalRuns": "Total runs",
+        "totalRunsDetail": "All payroll runs"
+    },
+    "searchPlaceholder": "Search payroll runs",
+    "filters": {
+        "status": "Status",
+        "allStatuses": "All statuses"
+    },
+    "statuses": {
+        "draft": "Draft",
+        "completed": "Completed"
+    },
+    "states": {
+        "emptyTitle": "No payroll runs",
+        "emptyDescription": "Create your first payroll run.",
+        "errorTitle": "Unable to load payroll runs"
+    },
+    "errors": {
+        "load": "Unable to load payroll runs."
+    },
+    "toasts": {
+        "created": "Payroll run created.",
+        "createFailed": "Unable to create payroll run."
+    },
+    "columns": {
+        "month": "Month",
+        "department": "Department",
+        "totalAmount": "Total amount",
+        "status": "Status",
+        "created": "Created"
+    },
+    "modal": {
+        "title": "New payroll run"
+    },
+    "form": {
+        "month": "Month",
+        "department": "Department",
+        "totalAmount": "Total amount",
+        "status": "Status"
+    },
+    "actions": {
+        "newRun": "New run",
+        "cancel": "Cancel",
+        "create": "Create"
+    }
+}

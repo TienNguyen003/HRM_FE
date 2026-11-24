@@ -1,0 +1,91 @@
+{
+    "eyebrow": "Báo cáo & phân tích",
+    "title": "Báo cáo & phân tích nhân sự",
+    "titleBrief": "Báo cáo nhân sự",
+    "description": "Bức tranh tổng thể về tình hình nhân sự, chấm công, nghỉ phép, tuyển dụng và hiệu suất làm việc.",
+    "descriptionBrief": "Thống kê nhân sự toàn diện về nhân viên, chấm công, nghỉ phép và tuyển dụng.",
+    "metrics": {
+        "totalEmployees": "Tổng số nhân viên",
+        "totalEmployeesDetail": "Tất cả bản ghi",
+        "active": "Đang làm việc",
+        "activeDetail": "Hiện đang làm việc",
+        "onLeave": "Đang nghỉ phép",
+        "onLeaveDetail": "Hiện đang vắng mặt",
+        "inactive": "Ngừng làm việc",
+        "inactiveDetail": "Không còn làm việc",
+        "openPositions": "Vị trí đang tuyển",
+        "openPositionsDetail": "Đang tuyển dụng",
+        "candidates": "Ứng viên",
+        "hiredCount": "Đã tuyển {{count}}",
+        "pendingLeave": "Đơn nghỉ chờ duyệt",
+        "approvedDaysCount": "Đã duyệt {{count}} ngày",
+        "pendingReviews": "Đánh giá chờ duyệt",
+        "goalsDoneCount": "Hoàn thành {{count}} mục tiêu"
+    },
+    "sections": {
+        "headcountTrend": {
+            "title": "Xu hướng nhân sự",
+            "description": "Tăng trưởng nhân viên theo tháng.",
+            "ariaLabel": "Xu hướng tăng trưởng nhân viên"
+        },
+        "byDepartment": {
+            "title": "Theo phòng ban",
+            "description": "Phân bổ nhân sự.",
+            "ariaLabel": "Nhân sự theo phòng ban"
+        },
+        "byLocation": {
+            "title": "Theo địa điểm",
+            "description": "Nhân sự theo văn phòng.",
+            "ariaLabel": "Nhân sự theo địa điểm"
+        },
+        "employmentType": {
+            "title": "Loại hình làm việc",
+            "description": "Cơ cấu hợp đồng.",
+            "ariaLabel": "Phân bố loại hình làm việc"
+        },
+        "attendance": {
+            "title": "Chấm công",
+            "description": "Phân theo trạng thái.",
+            "ariaLabel": "Phân tích trạng thái chấm công"
+        },
+        "leave": {
+            "title": "Nghỉ phép",
+            "description": "Trạng thái đơn nghỉ phép.",
+            "ariaLabel": "Phân tích trạng thái nghỉ phép"
+        },
+        "hiringPipeline": {
+            "title": "Quy trình tuyển dụng",
+            "description": "Ứng viên theo giai đoạn.",
+            "ariaLabel": "Quy trình tuyển dụng"
+        },
+        "performanceGoals": {
+            "title": "Mục tiêu hiệu suất",
+            "description": "Trạng thái mục tiêu.",
+            "ariaLabel": "Phân bố trạng thái mục tiêu"
+        },
+        "reviews": {
+            "title": "Đánh giá",
+            "description": "Trạng thái đánh giá.",
+            "ariaLabel": "Phân bố trạng thái đánh giá"
+        },
+        "kpis": {
+            "title": "KPI",
+            "description": "Trạng thái KPI.",
+            "ariaLabel": "Phân bố trạng thái KPI"
+        },
+        "lateArrivals": {
+            "title": "Đi muộn theo phòng ban",
+            "description": "Rủi ro chấm công.",
+            "ariaLabel": "Đi muộn theo phòng ban"
+        }
+    },
+    "states": {
+        "errorTitle": "Không thể tải báo cáo"
+    },
+    "errors": {
+        "load": "Không thể tải báo cáo. Vui lòng thử lại."
+    },
+    "actions": {
+        "refresh": "Làm mới"
+    }
+}

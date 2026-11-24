@@ -1,0 +1,51 @@
+{
+    "eyebrow": "Tính lương",
+    "title": "Kỳ lương",
+    "description": "Tạo và theo dõi các kỳ lương hằng tháng.",
+    "metrics": {
+        "totalRuns": "Tổng số kỳ lương",
+        "totalRunsDetail": "Tất cả kỳ lương"
+    },
+    "searchPlaceholder": "Tìm kiếm kỳ lương",
+    "filters": {
+        "status": "Trạng thái",
+        "allStatuses": "Tất cả trạng thái"
+    },
+    "statuses": {
+        "draft": "Nháp",
+        "completed": "Hoàn thành"
+    },
+    "states": {
+        "emptyTitle": "Chưa có kỳ lương",
+        "emptyDescription": "Hãy tạo kỳ lương đầu tiên của bạn.",
+        "errorTitle": "Không thể tải kỳ lương"
+    },
+    "errors": {
+        "load": "Không thể tải danh sách kỳ lương."
+    },
+    "toasts": {
+        "created": "Đã tạo kỳ lương.",
+        "createFailed": "Không thể tạo kỳ lương."
+    },
+    "columns": {
+        "month": "Tháng",
+        "department": "Phòng ban",
+        "totalAmount": "Tổng số tiền",
+        "status": "Trạng thái",
+        "created": "Ngày tạo"
+    },
+    "modal": {
+        "title": "Kỳ lương mới"
+    },
+    "form": {
+        "month": "Tháng",
+        "department": "Phòng ban",
+        "totalAmount": "Tổng số tiền",
+        "status": "Trạng thái"
+    },
+    "actions": {
+        "newRun": "Tạo kỳ lương",
+        "cancel": "Hủy",
+        "create": "Thêm mới"
+    }
+}

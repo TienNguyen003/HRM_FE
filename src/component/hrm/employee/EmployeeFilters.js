@@ -1,7 +1,9 @@
 import classNames from 'classnames/bind';
 
-import { Avatar, EmptyState, SearchField, SortableHeader, StatusBadge } from '../common/ui';
+import { SearchField } from '../common/ui';
 import styles from '../hrm-pages.module.scss';
+import { useTranslation } from 'react-i18next';
+import LibrarySelect from '../common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -22,38 +24,39 @@ export default function EmployeeFilters({
     onCreate,
     children,
 }) {
+    const { t } = useTranslation(['employeeFilters', 'translation']);
     return (
         <>
             <div className={cx('toolbar')}>
                 <SearchField
                     value={filters.search}
                     onChange={(value) => onFilterChange('search', value)}
-                    placeholder="Search by name, email or ID"
-                    label="Search employees"
+                    placeholder={t('searchPlaceholder')}
+                    label={t('searchLabel')}
                 />
 
                 <label className={cx('selectField')}>
-                    <span>Department</span>
-                    <select value={filters.department} onChange={(event) => onFilterChange('department', event.target.value)}>
+                    <span>{t('departmentLabel')}</span>
+                    <LibrarySelect value={filters.department} onChange={(event) => onFilterChange('department', event.target.value)}>
                         <option value="">All departments</option>
-                        {options.departments.map((option) => (
+                        {(options.departments || []).map((option) => (
                             <option key={option} value={option}>
                                 {option}
                             </option>
                         ))}
-                    </select>
+                    </LibrarySelect>
                 </label>
 
                 <label className={cx('selectField')}>
-                    <span>Status</span>
-                    <select value={filters.status} onChange={(event) => onFilterChange('status', event.target.value)}>
+                    <span>{t('statusLabel')}</span>
+                    <LibrarySelect value={filters.status} onChange={(event) => onFilterChange('status', event.target.value)}>
                         <option value="">All statuses</option>
-                        {options.statuses.map((option) => (
+                        {(options.statuses || []).map((option) => (
                             <option key={option} value={option}>
                                 {option}
                             </option>
                         ))}
-                    </select>
+                    </LibrarySelect>
                 </label>
 
                 <div className={cx('toolbarActions')}>
@@ -65,13 +68,13 @@ export default function EmployeeFilters({
                         aria-controls="employee-advanced-filters"
                     >
                         <i className="fas fa-sliders" aria-hidden="true" />
-                        More filters
+                        {t('moreFilters')}
                         {activeCount > 0 && <span className={cx('filterCount')}>{activeCount}</span>}
                     </button>
 
                     {activeCount > 0 && (
                         <button type="button" className={cx('btnGhost')} onClick={onReset}>
-                            <i className="fas fa-rotate-left" aria-hidden="true" /> Reset
+                            <i className="fas fa-rotate-left" aria-hidden="true" /> {t('reset')}
                         </button>
                     )}
 
@@ -79,7 +82,7 @@ export default function EmployeeFilters({
 
                     {canCreate && (
                         <button type="button" className={cx('btnPrimary')} onClick={onCreate}>
-                            <i className="fas fa-user-plus" aria-hidden="true" /> Add employee
+                            <i className="fas fa-user-plus" aria-hidden="true" /> {t('addEmployee')}
                         </button>
                     )}
                 </div>
@@ -88,39 +91,39 @@ export default function EmployeeFilters({
             {showAdvanced && (
                 <div className={cx('advancedFilters')} id="employee-advanced-filters">
                     <label className={cx('selectField')}>
-                        <span>Position</span>
-                        <select value={filters.position} onChange={(event) => onFilterChange('position', event.target.value)}>
+                        <span>{t('positionLabel')}</span>
+                        <LibrarySelect value={filters.position} onChange={(event) => onFilterChange('position', event.target.value)}>
                             <option value="">All positions</option>
-                            {options.positions.map((option) => (
+                            {(options.positions || []).map((option) => (
                                 <option key={option} value={option}>
                                     {option}
                                 </option>
                             ))}
-                        </select>
+                        </LibrarySelect>
                     </label>
 
                     <label className={cx('selectField')}>
-                        <span>Employment type</span>
-                        <select value={filters.employmentType} onChange={(event) => onFilterChange('employmentType', event.target.value)}>
+                        <span>{t('employmentTypeLabel')}</span>
+                        <LibrarySelect value={filters.employmentType} onChange={(event) => onFilterChange('employmentType', event.target.value)}>
                             <option value="">All types</option>
-                            {options.employmentTypes.map((option) => (
+                            {(options.employmentTypes || []).map((option) => (
                                 <option key={option} value={option}>
                                     {option}
                                 </option>
                             ))}
-                        </select>
+                        </LibrarySelect>
                     </label>
 
                     <label className={cx('selectField')}>
-                        <span>Work location</span>
-                        <select value={filters.location} onChange={(event) => onFilterChange('location', event.target.value)}>
+                        <span>{t('workLocationLabel')}</span>
+                        <LibrarySelect value={filters.location} onChange={(event) => onFilterChange('location', event.target.value)}>
                             <option value="">All locations</option>
-                            {options.locations.map((option) => (
+                            {(options.locations || []).map((option) => (
                                 <option key={option} value={option}>
                                     {option}
                                 </option>
                             ))}
-                        </select>
+                        </LibrarySelect>
                     </label>
                 </div>
             )}

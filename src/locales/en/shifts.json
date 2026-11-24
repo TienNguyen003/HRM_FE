@@ -1,0 +1,43 @@
+{
+  "eyebrow": "Time",
+  "title": "Shift scheduling",
+  "description": "Manage work shifts and rosters.",
+  "metrics": {
+    "total": { "label": "Total shifts", "detail": "Configured shifts" }
+  },
+  "columns": {
+    "name": "Name",
+    "start": "Start",
+    "end": "End",
+    "days": "Days",
+    "department": "Department",
+    "status": "Status"
+  },
+  "cards": {
+    "hours": "Hours",
+    "days": "Days"
+  },
+  "actions": {
+    "newShift": "New shift",
+    "cancel": "Cancel",
+    "create": "Create"
+  },
+  "states": {
+    "loadError": "Unable to load shift schedules.",
+    "loadErrorTitle": "Unable to load shift schedules",
+    "emptyTitle": "No shift schedules",
+    "emptyDescription": "Create shifts to plan rosters."
+  },
+  "toasts": {
+    "created": "Shift schedule created.",
+    "createError": "Unable to create shift schedule."
+  },
+  "form": {
+    "title": "New shift schedule",
+    "name": "Name",
+    "startTime": "Start time",
+    "endTime": "End time",
+    "days": "Days",
+    "department": "Department"
+  }
+}

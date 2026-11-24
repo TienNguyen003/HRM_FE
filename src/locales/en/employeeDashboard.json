@@ -1,0 +1,126 @@
+{
+    "eyebrow": "My workspace",
+    "title": "My workspace",
+    "description": "Your personal HR information.",
+    "loadingDescription": "Fetching your personal HR information.",
+    "welcome": "Welcome to your workspace",
+    "greeting": {
+        "morning": "Good morning",
+        "afternoon": "Good afternoon",
+        "evening": "Good evening"
+    },
+    "employee": "Employee",
+    "status": "Status",
+    "checkedInSuccessfully": "Checked in successfully.",
+    "unableToCheckIn": "Unable to check in right now.",
+    "checkedOutSuccessfully": "Checked out successfully.",
+    "unableToCheckOut": "Unable to check out right now.",
+    "requestLeave": "Request leave",
+    "myAttendance": "My attendance",
+    "mySalary": "My salary",
+    "myProfile": "My profile",
+    "changePassword": "Change password",
+    "notifications": "Notifications",
+    "actions": {
+        "checkIn": "Check in",
+        "checkOut": "Check out",
+        "requestLeave": "Request leave",
+        "myAttendance": "My attendance",
+        "mySalary": "My salary",
+        "myProfile": "My profile",
+        "changePassword": "Change password",
+        "notifications": "Notifications",
+        "newRequest": "New request",
+        "view": "View",
+        "edit": "Edit",
+        "viewAll": "View all",
+        "openSalary": "Open salary"
+    },
+    "today": {
+        "attendance": "Attendance today",
+        "noRecordTitle": "No attendance record yet",
+        "noRecordDesc": "You have not checked in today. Use the actions below to record your attendance.",
+        "status": "Status",
+        "checkIn": "Check-in",
+        "checkOut": "Check-out",
+        "workingHours": "Working hours",
+        "noCheckIn": "No check-in recorded yet"
+    },
+    "leaveBalance": {
+        "label": "Leave balance",
+        "detail": "{{used}} used · {{pending}} pending",
+        "total": "Total annual leave",
+        "used": "Used",
+        "pending": "Pending",
+        "remaining": "Remaining"
+    },
+    "pendingRequests": {
+        "label": "Pending requests",
+        "detail": "Leave requests awaiting approval"
+    },
+    "unreadNotifications": {
+        "label": "Unread notifications",
+        "detail": "Messages from HR and the company"
+    },
+    "myWorkToday": {
+        "title": "My work today",
+        "subtitle": "Check in or out and review today's attendance record."
+    },
+    "quickActions": {
+        "title": "Quick actions",
+        "subtitle": "Shortcuts to the tasks you use most often."
+    },
+    "myInformation": {
+        "title": "My information",
+        "subtitle": "Personal and employment details from your HR record.",
+        "name": "Name",
+        "position": "Position",
+        "department": "Department",
+        "manager": "Manager",
+        "employmentType": "Employment type",
+        "location": "Location",
+        "joinedDate": "Joined date",
+        "email": "Email",
+        "phone": "Phone",
+        "noProfileTitle": "No profile data",
+        "noProfileDesc": "Your employee profile is not available yet.",
+        "edit": "Edit"
+    },
+    "myLeave": {
+        "title": "My leave",
+        "subtitle": "Balance and recent requests.",
+        "newRequest": "New request",
+        "total": "Total annual leave",
+        "used": "Used",
+        "pending": "Pending",
+        "remaining": "Remaining",
+        "noRequestsTitle": "No leave requests",
+        "noRequestsDesc": "You have not submitted any leave requests yet."
+    },
+    "mySalary": {
+        "title": "My salary",
+        "subtitle": "Salary and payroll information available to you.",
+        "view": "View",
+        "emptyTitle": "Payroll details live in the salary module",
+        "emptyDesc": "Open the salary module to view your fixed salary and monthly payroll records when your account has access.",
+        "openSalary": "Open salary"
+    },
+    "notificationsSection": {
+        "title": "Notifications",
+        "subtitle": "Recent messages from HR and the company.",
+        "viewAll": "View all",
+        "emptyTitle": "No notifications",
+        "emptyDesc": "You are all caught up.",
+        "fallbackTitle": "Notification"
+    },
+    "errors": {
+        "loadTitle": "Unable to load your workspace",
+        "load": "Unable to load your workspace. Please try again."
+    },
+    "toasts": {
+        "checkedIn": "Checked in successfully.",
+        "checkInError": "Unable to check in right now.",
+        "checkedOut": "Checked out successfully.",
+        "checkOutError": "Unable to check out right now."
+    }
+}

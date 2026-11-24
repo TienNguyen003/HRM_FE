@@ -1,0 +1,143 @@
+{
+  "eyebrow": "Absence management",
+  "title": "Leave management",
+  "description": "Track leave balances, review requests and keep the approval workflow moving.",
+  "metrics": {
+    "pending": { "label": "Pending approval", "detail": "Needs manager review" },
+    "approved": { "label": "Approved", "detail": "Confirmed leave" },
+    "rejected": { "label": "Rejected", "detail": "Declined requests" },
+    "onLeaveToday": { "label": "On leave today", "detail": "Currently away" }
+  },
+  "tabs": {
+    "requests": "Requests",
+    "approvals": "Approvals",
+    "history": "History",
+    "balances": "Balances"
+  },
+  "workspace": {
+    "title": "Leave workspace",
+    "pendingCount_one": "{{count}} request waiting for a decision.",
+    "pendingCount_other": "{{count}} requests waiting for a decision.",
+    "noneWaiting": "No requests are waiting for approval.",
+    "tabsLabel": "Leave sections"
+  },
+  "leaveTypes": {
+    "annual": "Annual Leave",
+    "sick": "Sick Leave",
+    "unpaid": "Unpaid Leave",
+    "maternity": "Maternity Leave",
+    "marriage": "Marriage Leave"
+  },
+  "statusOptions": {
+    "pending": "Pending",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "cancelled": "Cancelled"
+  },
+  "filters": {
+    "searchPlaceholder": "Search requests...",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "leaveType": "Leave type",
+    "allTypes": "All types"
+  },
+  "columns": {
+    "employee": "Employee",
+    "type": "Type",
+    "period": "Period",
+    "days": "Days",
+    "approver": "Approver",
+    "status": "Status",
+    "actions": "Actions"
+  },
+  "actions": {
+    "refresh": "Refresh",
+    "newRequest": "New request",
+    "clearFilters": "Clear filters",
+    "createRequest": "Create request",
+    "view": "View",
+    "approve": "Approve",
+    "reject": "Reject",
+    "cancel": "Cancel",
+    "submitRequest": "Submit request"
+  },
+  "states": {
+    "loadError": "Unable to load leave data. Please try again.",
+    "loadErrorTitle": "Unable to load leave requests",
+    "noApprovalsTitle": "No pending approvals",
+    "noApprovalsDescription": "All requests have been reviewed.",
+    "emptyTitle": "No leave requests found",
+    "emptyDescription": "Adjust your filters or create a new request."
+  },
+  "validation": {
+    "selectEmployee": "Select an employee.",
+    "startDateRequired": "Start date is required.",
+    "endDateRequired": "End date is required.",
+    "endDateAfterStart": "End date must be after the start date.",
+    "daysMinimum": "Days must be at least 1."
+  },
+  "toasts": {
+    "submitted": "Leave request submitted successfully.",
+    "submitError": "Unable to submit leave request.",
+    "detailError": "Unable to load the leave request.",
+    "approved": "Leave request approved.",
+    "rejected": "Leave request rejected.",
+    "decisionError": "Unable to update the leave request."
+  },
+  "modal": {
+    "title": "Create leave request",
+    "description": "Requests are routed to the employee's manager for approval.",
+    "employee": "Employee *",
+    "selectEmployee": "Select an employee",
+    "leaveType": "Leave type",
+    "days": "Days *",
+    "startDate": "Start date *",
+    "endDate": "End date *",
+    "reason": "Reason",
+    "reasonPlaceholder": "Briefly explain the reason for this request"
+  },
+  "confirm": {
+    "approveTitle": "Approve leave request",
+    "rejectTitle": "Reject leave request",
+    "message": "{{name}} requested {{days}} day(s) of {{type}} from {{start}} to {{end}}.",
+    "approveLabel": "Approve request",
+    "rejectLabel": "Reject request"
+  },
+  "aria": {
+    "viewRequest": "View leave request for {{name}}",
+    "approve": "Approve leave for {{name}}",
+    "reject": "Reject leave for {{name}}"
+  },
+  "table": {
+    "noReason": "No reason given",
+    "viewRequestTitle": "View request",
+    "approveTitle": "Approve",
+    "rejectTitle": "Reject"
+  },
+  "detail": {
+    "title": "Leave request",
+    "titleWithId": "Leave request {{id}}",
+    "subtitle": "{{name}} · {{type}}",
+    "loading": "Loading request details",
+    "employee": "Employee",
+    "leaveType": "Leave type",
+    "period": "Period",
+    "days": "Days",
+    "approver": "Approver",
+    "submitted": "Submitted",
+    "reasonTitle": "Reason",
+    "noReason": "No reason was provided for this request.",
+    "workflowTitle": "Approval workflow"
+  },
+  "balance": {
+    "emptyTitle": "No leave balances",
+    "emptyDescription": "Balances appear once employees are added.",
+    "daysLeft": "{{count}} days left",
+    "annualUsedLabel": "Annual leave used",
+    "annualUsed": "Annual used",
+    "pending": "Pending",
+    "sickUsed": "Sick used",
+    "unpaidUsed": "Unpaid used",
+    "days": "{{count}} days"
+  }
+}

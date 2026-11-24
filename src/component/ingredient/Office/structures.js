@@ -1,5 +1,6 @@
 import React from 'react';
 import classNames from 'classnames/bind';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
@@ -9,11 +10,13 @@ import { BASE_URL } from '../../../config/config';
 import { Page } from '../../layout/pagination/pagination';
 import { Status } from '../../layout/status/status';
 import { useAuth } from '../../../untils/AuthContext';
+import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
 function Structures() {
     const { state, redirectLogin, checkRole } = useAuth();
+    const { t } = useTranslation(['offices', 'translation']);
     const [tableData, setTableData] = useState([]);
     const [structures, setStructures] = useState([]);
     const [page, setPage] = useState([]);
@@ -59,7 +62,7 @@ function Structures() {
     }, [tableData, state.isAuthenticated, state.loading, location]);
 
     const clickDelete = async (id) => {
-        const result = window.confirm('Bạn có chắc chắn muốn xóa?');
+        const result = window.confirm(t('common.confirmDelete'));
         if (result) handleClickDelete(id);
     };
 
@@ -106,7 +109,7 @@ function Structures() {
                     <div className={cx('container-fluid')}>
                         <section className={cx('content-header')}>
                             <h1>
-                                Phòng ban <small>Danh sách</small>
+                                {t('structures.title')} <small>{t('structures.list')}</small>
                             </h1>
                         </section>
                         <div className={cx('row', 'no-gutters')}>
@@ -124,7 +127,7 @@ function Structures() {
                                                                     className={cx('form-control')}
                                                                     name="name"
                                                                     id="name"
-                                                                    placeholder="Tên phòng"
+                                                                    placeholder={t('structures.namePlaceholder')}
                                                                 />
                                                             </div>
                                                             <div className={cx('pc-3', 'm-5', 'post-form')}>
@@ -133,19 +136,19 @@ function Structures() {
                                                                     className={cx('form-control')}
                                                                     name="shortName"
                                                                     id="shortName"
-                                                                    placeholder="Tên ngắn"
+                                                                    placeholder={t('structures.shortNamePlaceholder')}
                                                                 />
                                                             </div>
                                                             <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <select className={cx('form-control', 'select')} name="status" id="status">
-                                                                    <option value="">-- Trạng thái --</option>
-                                                                    <option value="1">Hoạt động</option>
-                                                                    <option value="0">Không hoạt động</option>
-                                                                </select>
+                                                                <LibrarySelect className={cx('form-control', 'select')} name="status" id="status">
+                                                                    <option value="">{t('common.allStatuses')}</option>
+                                                                    <option value="1">{t('common.active')}</option>
+                                                                    <option value="0">{t('common.inactive')}</option>
+                                                                </LibrarySelect>
                                                             </div>
-                                                            <div className={cx('pc-2', 'm-5', 'post-form')} style={{ height: '36.6px' }}>
+                                                            <div className={cx('pc-2', 'm-5', 'post-form')}>
                                                                 <button type="submit" className={cx('btn')}>
-                                                                    <i className={cx('fa fa-search')}></i> Tìm kiếm
+                                                                    <i className={cx('fa fa-search')}></i> {t('common.search')}
                                                                 </button>
                                                             </div>
                                                         </div>
@@ -154,7 +157,7 @@ function Structures() {
                                             </div>
                                             <div className={cx('pc-2', 'text-right')}>
                                                 <a href={routes.officeStructuresCreate} className={cx('btn')}>
-                                                    <i className={cx('fa fa-plus')}></i> Thêm mới
+                                                    <i className={cx('fa fa-plus')}></i> {t('common.create')}
                                                 </a>
                                             </div>
                                         </div>
@@ -162,28 +165,26 @@ function Structures() {
 
                                     <div className={cx('card-body')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center')}>Tên    phòng</th>
-                                                    <th className={cx('text-center', 'm-0')}>Tên ngắn</th>
-                                                    <th className={cx('text-center')}>Thuộc cấp cha</th>
-                                                    <th className={cx('text-center')}>Trạng thái</th>
-                                                    <th className={cx('text-center')}>Sửa</th>
-                                                    <th className={cx('text-center')}>Xóa</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('structures.columns.no')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('structures.columns.name')}</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>{t('structures.columns.shortName')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('structures.columns.parent')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('structures.columns.status')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('structures.columns.edit')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('structures.columns.delete')}</th>
                                                 </tr>
+                                            </thead>
+                                            <tbody>
                                                 {structures.map((item, index) => (
                                                     <tr key={index}>
                                                         <td className={cx('text-center')}>{(+page.currentPage - 1) * 30 + index + 1}</td>
                                                         <td className={cx('text-center')}>{item.name}</td>
                                                         <td className={cx('text-center', 'm-0')}>{item.shortName}</td>
                                                         <td className={cx('text-center')}>{item.officeI.name}</td>
-                                                        <td
-                                                            style={{
-                                                                width: '120px',
-                                                            }}
-                                                        >
-                                                            <Status id={item.id} isStatus={item.status} handleChange={(e) => changeStatus(e)} />
+                                                        <td className={cx('statusCol')}>
+                                                            <Status id={item.id} isStatus={item.status} handleChange={(e) => changeStatus(e)} label={t('common.toggleStatus')} />
                                                         </td>
                                                         <td className={cx('text-center')}>
                                                             <a href={routes.officeStructuresEdit.replace(':name', item.id)} className={cx('edit-record')}>
@@ -202,11 +203,11 @@ function Structures() {
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
                                                 <p>
-                                                    Hiển thị <b>{page.totalItemsPerPage}</b> / <b>{page.totalItems}</b> dòng
+                                                    {t('common.showing')} <b>{page.totalItemsPerPage}</b> / <b>{page.totalItems}</b> {t('common.records')}
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page style={{ float: 'right' }} page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
+                                                <Page page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
                                             </div>
                                         </div>
                                     </div>

@@ -1,71 +1,73 @@
+/**
+ * Employee active/inactive switch used in the admin tables.
+ * A single-knob switch with an accessible `role="switch"` input; colour comes
+ * exclusively from semantic tokens (success when on, neutral when off).
+ */
 .onoffswitch {
     position: relative;
-    width: 100%;
-    max-width: 76px;
+    display: inline-flex;
+    width: 52px;
+    height: 28px;
 }
+
 .onoffswitch-checkbox {
     position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
     opacity: 0;
-    pointer-events: none;
-}
-.onoffswitch-label {
-    display: block;
-    overflow: hidden;
     cursor: pointer;
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
-    box-shadow: inset 0 1px 2px rgba(16, 24, 40, 0.08);
+    z-index: 1;
+
+    &:focus-visible + .onoffswitch-label {
+        box-shadow: var(--hrm-ring);
+        border-color: var(--hrm-primary);
+    }
 }
-.onoffswitch-inner {
+
+.onoffswitch-label {
+    position: relative;
     display: block;
-    width: 200%;
-    margin-left: -100%;
-    transition: margin 0.3s ease-in 0s;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    border: 1px solid var(--hrm-neutral-border);
+    border-radius: var(--hrm-r-pill);
+    background: var(--hrm-neutral-soft);
+    transition: background var(--hrm-dur-base) var(--hrm-ease), border-color var(--hrm-dur-base) var(--hrm-ease);
 }
-.onoffswitch-inner:before,
-.onoffswitch-inner:after {
-    display: block;
-    float: left;
-    width: 50%;
-    height: 30px;
-    padding: 0;
-    line-height: 30px;
-    font-size: 14px;
-    color: white;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    font-weight: bold;
-    box-sizing: border-box;
-}
-.onoffswitch-inner:before {
-    content: 'ON';
-    padding-left: 10px;
-    background-color: #15803d;
-    color: #ffffff;
-    text-align: left;
-}
-.onoffswitch-inner:after {
-    content: 'OFF';
-    padding-right: 10px;
-    background-color: #f1f5f9;
-    color: #64748b;
-    text-align: right;
-}
+
+/* Left/right knob — travels via transform, not layout. */
 .onoffswitch-switch {
-    display: block;
-    width: 18px;
-    height: 18px;
-    margin: 6px;
-    background: #ffffff;
     position: absolute;
-    right: 70%;
-    border: 1px solid #cbd5e1;
-    border-radius: 999px;
-    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.2);
-    transition: all 0.3s ease-in 0s;
+    top: 50%;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: var(--hrm-r-pill);
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(16, 24, 40, 0.25), 0 0 0 1px rgba(16, 24, 40, 0.04);
+    transform: translateY(-50%);
+    transition: transform var(--hrm-dur-base) var(--hrm-ease);
 }
-.onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-inner {
-    margin-left: 0;
+
+/* ON state */
+.onoffswitch-checkbox:checked + .onoffswitch-label {
+    background: var(--hrm-success);
+    border-color: var(--hrm-success);
 }
+
 .onoffswitch-checkbox:checked + .onoffswitch-label .onoffswitch-switch {
-    right: 0%;
+    transform: translate(24px, -50%);
+}
+
+.onoffswitch-checkbox:disabled + .onoffswitch-label {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Hidden text kept for backwards compatibility with the old markup. */
+.onoffswitch-inner {
+    display: none;
 }

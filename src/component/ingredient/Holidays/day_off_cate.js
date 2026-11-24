@@ -10,6 +10,7 @@ import { BASE_URL } from '../../../config/config';
 import { Page } from '../../layout/pagination/pagination';
 import { Status } from '../../layout/status/status';
 import { useAuth } from '../../../untils/AuthContext';
+import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -106,13 +107,13 @@ function Holidays() {
                                                                 />
                                                             </div>
                                                             <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <select className={cx('form-control', 'select')} name="status" id="status">
+                                                                <LibrarySelect className={cx('form-control', 'select')} name="status" id="status">
                                                                     <option value="">-- {t('common.Status')} --</option>
                                                                     <option value="0">{t('common.No Active')}</option>
                                                                     <option value="1">{t('common.Active')}</option>
-                                                                </select>
+                                                                </LibrarySelect>
                                                             </div>
-                                                            <div className={cx('pc-2', 'post-form')} style={{ height: '36.6px' }}>
+                                                            <div className={cx('pc-2', 'post-form')}>
                                                                 <button type="submit" className={cx('btn')}>
                                                                     <i className={cx('fa fa-search')}></i> {t('common.Search')}
                                                                 </button>
@@ -131,21 +132,23 @@ function Holidays() {
 
                                     <div className={cx('card-body')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.name')} {t('common.Holiday Categories')}
                                                     </th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.Total')} {t('common.Time')}
                                                     </th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.Time')} {t('common.Update')}
                                                     </th>
-                                                    <th className={cx('text-center')}>{t('common.Status')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Edit')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Status')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
                                                 </tr>
+                                            </thead>
+                                            <tbody>
                                                 {holiday.map((item, index) => (
                                                     <tr key={index}>
                                                         <td className={cx('text-center')}>{(+page.currentPage - 1) * 30 + index + 1}</td>
@@ -154,11 +157,7 @@ function Holidays() {
                                                         <td className={cx('text-center')}>
                                                             {item.timeUpdate.slice(0, 10)} {item.timeUpdate.slice(11, 16)}
                                                         </td>
-                                                        <td
-                                                            style={{
-                                                                width: '120px',
-                                                            }}
-                                                        >
+                                                        <td className={cx('statusCol')}>
                                                             <Status id={item.id} isStatus={item.status} handleChange={(e) => changeStatus(e)} />
                                                         </td>
                                                         <td className={cx('text-center')}>
@@ -173,11 +172,11 @@ function Holidays() {
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
                                                 <p>
-                                                    {t('common.Show')} <b>{page.totalItemsPerPage}</b> / <b>{page.totalItems}</b> {t('common.Row')}
+                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page style={{ float: 'right' }} page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
+                                                <Page page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
                                             </div>
                                         </div>
                                     </div>

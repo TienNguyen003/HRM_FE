@@ -242,8 +242,8 @@ export const NAVIGATION_GROUPS = [
                 icon: 'fas fa-user-shield',
                 permission: ['PERM_ADD', 'PERM_VIEW'],
                 children: [
-                    { href: routesConfig.role, label: 'Role list', role: 'PERM_ADD' },
-                    { href: routesConfig.roleCreate, label: 'Add role', role: 'PERM_VIEW' },
+                    { href: routesConfig.role, label: 'Role list', role: 'PERM_VIEW' },
+                    { href: routesConfig.roleCreate, label: 'Add role', role: 'PERM_ADD' },
                 ],
             },
         ],
@@ -253,16 +253,34 @@ export const NAVIGATION_GROUPS = [
 /** Flattened list of every navigable destination, used by quick search. */
 export const NAVIGATION_ITEMS = NAVIGATION_GROUPS.flatMap((group) =>
     group.items.flatMap((item) => [
-        { group: group.label, parentHref: item.href, ...item },
-        ...(item.children || []).map((child) => ({ group: group.label, parentHref: item.href, icon: item.icon, ...child })),
+        { group: group.label, parentHref: item.href, parentPermission: item.permission, ...item },
+        ...(item.children || []).map((child) => ({
+            group: group.label,
+            parentHref: item.href,
+            parentPermission: item.permission,
+            icon: item.icon,
+            ...child,
+        })),
     ]),
 );
 
-/** Active-state rule: an item is active when it or any descendant is current. */
+/**
+ * Active-state rule. An item matches when the path equals it or sits under it,
+ * but ANY longer matching item wins — so `/salary/table` highlights "Salary
+ * tables", never the parent "Payroll" umbrella item "Fixed salary" (`/salary`
+ * is a prefix of every payroll child).
+ */
 export const isItemActive = (href, currentPath) => {
     if (!href || !currentPath) return false;
     if (currentPath === href) return true;
-    return currentPath.startsWith(`${href}/`);
+    if (!currentPath.startsWith(`${href}/`)) return false;
+    const hasLongerMatch = NAVIGATION_ITEMS.some(
+        (other) =>
+            other.href !== href &&
+            other.href.length > href.length &&
+            (currentPath === other.href || currentPath.startsWith(`${other.href}/`)),
+    );
+    return !hasLongerMatch;
 };
 
 /** Resolves the breadcrumb trail for a pathname, with a safe fallback. */

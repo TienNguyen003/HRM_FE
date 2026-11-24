@@ -10,6 +10,7 @@ import { getRoles, getStructures } from '../ingredient';
 import { Page } from '../../layout/pagination/pagination';
 import { Status } from '../../layout/status/status';
 import { useAuth } from '../../../untils/AuthContext';
+import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -22,7 +23,7 @@ function User() {
     const [pages, setPages] = useState({});
     // Filter values live in React state. They used to be pushed straight into
     // the DOM via `document.querySelector('#name').value = …`, which fought
-    // React and THREW a TypeError whenever a <select> had no matching
+    // React and THREW a TypeError whenever a <LibrarySelect> had no matching
     // <option> (e.g. a stale bookmark or a role the user can no longer see).
     const [filters, setFilters] = useState({ name: '', username: '', role: '', department: '' });
     const location = useLocation();
@@ -65,8 +66,8 @@ function User() {
 
             const data = await response.json();
             if (data.code === 303) {
-                setPages(data.page);
-                setUsers(data.result);
+                setPages(data.page || {});
+                setUsers(data.result || []);
             }
         } catch (fetchError) {
             console.error('Error fetching users:', fetchError.message);
@@ -172,7 +173,7 @@ function User() {
                                                                 />
                                                             </div>
                                                             <div className={cx('pc-3', 'm-6', 'post-form')}>
-                                                                <select
+                                                                <LibrarySelect
                                                                     id="structure_id"
                                                                     name="department"
                                                                     className={cx('form-control', 'select')}
@@ -185,10 +186,10 @@ function User() {
                                                                             {item.name} - {item.officeI.name}
                                                                         </option>
                                                                     ))}
-                                                                </select>
+                                                                </LibrarySelect>
                                                             </div>
                                                             <div className={cx('pc-3', 'm-6', 'post-form')}>
-                                                                <select
+                                                                <LibrarySelect
                                                                     id="role_id"
                                                                     name="role"
                                                                     className={cx('form-control', 'select')}
@@ -201,7 +202,7 @@ function User() {
                                                                             {item.name}
                                                                         </option>
                                                                     ))}
-                                                                </select>
+                                                                </LibrarySelect>
                                                             </div>
                                                             <div className={cx('pc-12', 'm-12', 'post-form')}>
                                                                 <button type="submit" className={cx('btn')}>
@@ -221,36 +222,37 @@ function User() {
                                     </div>
 
                                     <div className={cx('card-body')}>
+                                        <div className={cx('table-responsive')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center', 'm-0')}>{t('common.username')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Name')}</th>
-                                                    <th className={cx('text-center', 'm-0')}>{t('common.Decentralization')}</th>
-                                                    <th className={cx('text-center', 'm-0')}>{t('common.Department')}</th>
-                                                    <th className={cx('text-center')}>Reset password</th>
-                                                    <th className={cx('text-center')}>{t('common.Status')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Edit')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Delete')}</th>
+                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>{t('common.username')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Name')}</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>{t('common.Decentralization')}</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>{t('common.Department')}</th>
+                                                    <th scope="col" className={cx('text-center')}>Reset password</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Status')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Delete')}</th>
                                                 </tr>
-                                                {user.map((item, index) => (
+                                            </thead>
+                                            <tbody>
+                                                {user.length === 0 ? (
+                                                    <tr><td className={cx('text-center')} colSpan={9}>{t('common.No data', 'No data available')}</td></tr>
+                                                ) : user.map((item, index) => (
                                                     <tr key={item.id} id={`record-${item.id}`}>
-                                                        <td className={cx('text-center')}>{(+pages.currentPage - 1) * 30 + index + 1}</td>
+                                                        <td className={cx('text-center')}>{(+pages.currentPage - 1 || 0) * 30 + index + 1}</td>
                                                         <td className={cx('text-center', 'm-0')}>{item.username}</td>
-                                                        <td className={cx('text-center')}>{item.employee.name}</td>
-                                                        <td className={cx('text-center', 'm-0')}>{item.role.name}</td>
+                                                        <td className={cx('text-center')}>{item.employee?.name}</td>
+                                                        <td className={cx('text-center', 'm-0')}>{item.role?.name}</td>
                                                         <td className={cx('text-center', 'm-0')}>
-                                                            {item.employee.department.name} ({item.employee.department.officeI.name})
+                                                            {item.employee?.department?.name} {item.employee?.department?.officeI?.name ? `(${item.employee.department.officeI.name})` : ''}
                                                         </td>
                                                         <td className={cx('text-center')}>
                                                             <a href={routes.userRsPass.replace(':name', item.id)}>Reset</a>
                                                         </td>
-                                                        <td
-                                                            style={{
-                                                                width: '120px',
-                                                            }}
-                                                        >
+                                                        <td>
                                                             <Status id={item.id} isStatus={item.status} handleChange={(e) => changeStatus(e)} />
                                                         </td>
                                                         <td className={cx('text-center')}>
@@ -267,14 +269,15 @@ function User() {
                                                 ))}
                                             </tbody>
                                         </table>
+                                        </div>
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
                                                 <p>
-                                                    {t('common.Show')} <b>{pages.totalItemsPerPage}</b> / <b>{pages.totalItems}</b> {t('common.Row')}
+                                                    Showing <b>{Math.min((pages.currentPage || 1) * (pages.totalItemsPerPage || 0), pages.totalItems || 0)}</b> of <b>{pages.totalItems || 0}</b> records
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page style={{ float: 'right' }} page={+pages.currentPage} total={+pages.totalPages} />
+                                                <Page page={parseInt(pages.currentPage || 1, 10)} total={parseInt(pages.totalPages || pages.totalItems || 0, 10)} />
                                             </div>
                                         </div>
                                     </div>

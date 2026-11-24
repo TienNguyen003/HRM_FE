@@ -1,0 +1,27 @@
+{
+    "actions": {
+        "addOvertime": "Thêm giờ làm thêm",
+        "editOvertime": "Sửa giờ làm thêm",
+        "deleteOvertime": "Xóa giờ làm thêm"
+    },
+    "calendar": {
+        "title": "Lịch giờ làm thêm",
+        "selectDate": "Chọn ngày"
+    },
+    "columns": {
+        "employee": "Nhân viên",
+        "date": "Ngày",
+        "hours": "Giờ",
+        "status": "Trạng thái"
+    },
+    "status": {
+        "pending": "Chờ duyệt",
+        "approved": "Đã duyệt",
+        "rejected": "Từ chối"
+    },
+    "description": {
+        "pending": "Chờ duyệt",
+        "approved": "Đã duyệt",
+        "rejected": "Từ chối"
+    }
+}

@@ -10,6 +10,7 @@ import { Page } from '../../../layout/pagination/pagination';
 import { Status } from '../../../layout/status/status';
 import { useAuth } from '../../../../untils/AuthContext';
 import { WebSocketService } from '../../../../untils/WebSocketService';
+import LibrarySelect from '../../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -187,23 +188,23 @@ function Bank() {
                                                                 />
                                                             </div>
                                                             <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <select className={cx('form-control', 'select')} id="prioritize" name="priority">
+                                                                <LibrarySelect className={cx('form-control', 'select')} id="prioritize" name="priority">
                                                                     <option value="">-- {t('common.Prioritize')} --</option>
                                                                     <option value="1">1</option>
                                                                     <option value="2">2</option>
                                                                     <option value="3">3</option>
                                                                     <option value="4">4</option>
                                                                     <option value="5">5</option>
-                                                                </select>
+                                                                </LibrarySelect>
                                                             </div>
                                                             <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <select id="status" className={cx('form-control', 'select')} name="status">
+                                                                <LibrarySelect id="status" className={cx('form-control', 'select')} name="status">
                                                                     <option value="">-- {t('common.Status')} --</option>
                                                                     <option value="0">{t('common.No Active')}</option>
                                                                     <option value="1">{t('common.Active')}</option>
-                                                                </select>
+                                                                </LibrarySelect>
                                                             </div>
-                                                            <div className={cx('pc-2')} style={{ height: '36.6px' }}>
+                                                            <div className={cx('pc-2')}>
                                                                 <button type="submit" className={cx('btn')}>
                                                                     <i className={cx('fa fa-search')}></i> {t('common.Search')}
                                                                 </button>
@@ -225,10 +226,10 @@ function Bank() {
 
                                     <div className={cx('card-body', 'table-responsive')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.Name')} &nbsp;
                                                         <i
                                                             className={cx('fa-solid fa-chevron-up', { hidden: sortOrder.name === 'desc' })}
@@ -240,7 +241,7 @@ function Bank() {
                                                         ></i>
                                                     </th>
 
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.Bank Name')} &nbsp;
                                                         <i
                                                             className={cx('fa-solid fa-chevron-up', { hidden: sortOrder.nameBank === 'desc' })}
@@ -252,7 +253,7 @@ function Bank() {
                                                         ></i>
                                                     </th>
 
-                                                    <th className={cx('text-center', 'm-0')}>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>
                                                         {t('common.Owner')} &nbsp;
                                                         <i
                                                             className={cx('fa-solid fa-chevron-up', { hidden: sortOrder.owner === 'desc' })}
@@ -264,7 +265,7 @@ function Bank() {
                                                         ></i>
                                                     </th>
 
-                                                    <th className={cx('text-center', 'm-0')}>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>
                                                         {t('common.Bank Number')} &nbsp;
                                                         <i
                                                             className={cx('fa-solid fa-chevron-up', { hidden: sortOrder.numberBank === 'desc' })}
@@ -276,7 +277,7 @@ function Bank() {
                                                         ></i>
                                                     </th>
 
-                                                    <th className={cx('text-center', 'm-0')}>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>
                                                         {t('common.Prioritize')} &nbsp;
                                                         <i
                                                             className={cx('fa-solid fa-chevron-up', { hidden: sortOrder.priority === 'desc' })}
@@ -289,14 +290,16 @@ function Bank() {
                                                     </th>
                                                     {checkRole(state.account.role.permissions, 'BANK_EDIT') && (
                                                         <>
-                                                            <th className={cx('text-center')}>{t('common.Status')}</th>
-                                                            <th className={cx('text-center')}>{t('common.Edit')}</th>
+                                                            <th scope="col" className={cx('text-center')}>{t('common.Status')}</th>
+                                                            <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
                                                         </>
                                                     )}
                                                     {checkRole(state.account.role.permissions, 'BANK_DELETE') && (
-                                                        <th className={cx('text-center')}>{t('common.Delete')}</th>
+                                                        <th scope="col" className={cx('text-center')}>{t('common.Delete')}</th>
                                                     )}
                                                 </tr>
+                                            </thead>
+                                            <tbody>
                                                 {bank.map((item, index) => (
                                                     <tr className={cx('record-data')} key={index}>
                                                         <td className={cx('text-center')}>{(+page.currentPage - 1) * 30 + index + 1}</td>
@@ -331,11 +334,11 @@ function Bank() {
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
                                                 <p>
-                                                {t('common.Show')} <b>{page.totalItemsPerPage}</b> / <b>{page.totalItems}</b> {t('common.Row')}
+                                                Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page style={{ float: 'right' }} page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
+                                                <Page page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
                                             </div>
                                         </div>
                                     </div>

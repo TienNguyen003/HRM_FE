@@ -1,10 +1,13 @@
 import classNames from 'classnames/bind';
 
 import { Modal } from '../common/ui';
+import { useTranslation } from 'react-i18next';
 import styles from '../hrm-pages.module.scss';
+import LibrarySelect from '../common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
+/** Empty form default values (identical schema used on create and edit). */
 export const EMPTY_EMPLOYEE_FORM = {
     employeeId: '',
     firstName: '',
@@ -24,9 +27,16 @@ export const EMPTY_EMPLOYEE_FORM = {
     emergencyPhone: '',
 };
 
+/** Department options shown in the form select. */
 const DEPARTMENT_OPTIONS = ['Engineering', 'Product & Design', 'People & Culture', 'Finance', 'Executive'];
+
+/** Employment type options. */
 const EMPLOYMENT_OPTIONS = ['Full-time', 'Part-time', 'Contract'];
+
+/** Work location options. */
 const LOCATION_OPTIONS = ['Ho Chi Minh City', 'Hanoi', 'Da Nang'];
+
+/** Relation options for emergency contact. */
 const RELATION_OPTIONS = ['Spouse', 'Parent', 'Sibling', 'Friend', 'Other'];
 
 /** A grouped block of related fields inside the form. */
@@ -65,13 +75,13 @@ function SelectField({ label, name, value, options, onChange, error }) {
     return (
         <label className={cx('formField')}>
             <span>{label}</span>
-            <select name={name} value={value} onChange={onChange} aria-invalid={Boolean(error)}>
+            <LibrarySelect name={name} value={value} onChange={onChange} aria-invalid={Boolean(error)}>
                 {options.map((option) => (
                     <option key={option} value={option}>
                         {option}
                     </option>
                 ))}
-            </select>
+            </LibrarySelect>
             {error && <small className={cx('formError')}>{error}</small>}
         </label>
     );
@@ -84,60 +94,179 @@ function SelectField({ label, name, value, options, onChange, error }) {
  * and every control is a real labelled field with an error slot.
  */
 export default function EmployeeForm({ open, editing, form, errors, submitting, onChange, onClose, onSubmit, onDelete }) {
+    const { t } = useTranslation(['employeeForm', 'translation']);
+
     return (
         <Modal
             open={open}
             size="lg"
-            title={editing ? `Edit ${editing.name}` : 'Add employee'}
-            description={editing ? 'Update this employee record.' : 'Create a new employee record.'}
+            title={editing ? t('modalTitleEdit', { name: editing.name }) : t('modalTitleAdd')}
+            description={editing ? t('modalDescriptionEdit') : t('modalDescriptionAdd')}
             onClose={onClose}
             footer={
                 <>
                     {editing && onDelete && (
                         <button type="button" className={cx('btnDanger', 'pushLeft')} onClick={() => onDelete(editing)} disabled={submitting}>
-                            <i className="fas fa-trash" aria-hidden="true" /> Delete
+                            <i className="fas fa-trash" aria-hidden="true" /> {t('buttonDelete')}
                         </button>
                     )}
                     <button type="button" className={cx('btnSecondary')} onClick={onClose} disabled={submitting}>
-                        Cancel
+                        {t('buttonCancel')}
                     </button>
                     <button type="submit" form="employee-form" className={cx('btnPrimary')} disabled={submitting}>
-                        {submitting && <i className="fas fa-circle-notch fa-spin" aria-hidden="true" />}
-                        {editing ? 'Save changes' : 'Create employee'}
+                        {submitting && <i className="fas fa-circle-notch fa-spin" aria-hidden="true" /> }
+                        {editing ? t('buttonSave', { edits: 'changes' }) : t('buttonSave')}
                     </button>
                 </>
             }
         >
             <form id="employee-form" onSubmit={onSubmit} noValidate>
-                <FormSection title="Personal information" description="Legal name and primary contact details.">
-                    <Field label="Employee ID" name="employeeId" value={form.employeeId} error={errors.employeeId} onChange={onChange} placeholder="Auto-generated if left blank" />
-                    <Field label="First name" name="firstName" value={form.firstName} error={errors.firstName} onChange={onChange} required />
-                    <Field label="Last name" name="lastName" value={form.lastName} error={errors.lastName} onChange={onChange} required />
-                    <Field label="Email" name="email" type="email" value={form.email} error={errors.email} onChange={onChange} required />
-                    <Field label="Phone" name="phone" type="tel" value={form.phone} error={errors.phone} onChange={onChange} />
-                    <Field label="Date of birth" name="dateOfBirth" type="date" value={form.dateOfBirth} error={errors.dateOfBirth} onChange={onChange} />
+                <FormSection
+                    title={t('sectionPersonalInformation')}
+                    description={t('sectionPersonalInformationDesc')}
+                >
+                    <Field
+                        label={t('labelEmployeeID')}
+                        name="employeeId"
+                        value={form.employeeId}
+                        error={errors.employeeId}
+                        onChange={onChange}
+                        placeholder={t('placeholderEmployeeID')}
+                    />
+                    <Field
+                        label={t('labelFirstName')}
+                        name="firstName"
+                        value={form.firstName}
+                        error={errors.firstName}
+                        onChange={onChange}
+                        required
+                    />
+                    <Field
+                        label={t('labelLastName')}
+                        name="lastName"
+                        value={form.lastName}
+                        error={errors.lastName}
+                        onChange={onChange}
+                        required
+                    />
+                    <Field
+                        label={t('labelEmail')}
+                        name="email"
+                        type="email"
+                        value={form.email}
+                        error={errors.email}
+                        onChange={onChange}
+                        required
+                    />
+                    <Field
+                        label={t('labelPhone')}
+                        name="phone"
+                        type="tel"
+                        value={form.phone}
+                        error={errors.phone}
+                        onChange={onChange}
+                    />
+                    <Field
+                        label={t('labelDateOfBirth')}
+                        name="dateOfBirth"
+                        type="date"
+                        value={form.dateOfBirth}
+                        error={errors.dateOfBirth}
+                        onChange={onChange}
+                    />
                 </FormSection>
 
-                <FormSection title="Employment information" description="Where this employee works and who they report to.">
-                    <SelectField label="Department" name="department" value={form.department} onChange={onChange} options={DEPARTMENT_OPTIONS} />
-                    <Field label="Position" name="position" value={form.position} error={errors.position} onChange={onChange} placeholder="e.g. HR Business Partner" required />
-                    <Field label="Manager" name="manager" value={form.manager} error={errors.manager} onChange={onChange} placeholder="e.g. Tran Thi Mai" />
-                    <SelectField label="Employment type" name="employmentType" value={form.employmentType} onChange={onChange} options={EMPLOYMENT_OPTIONS} />
-                    <SelectField label="Work location" name="location" value={form.location} onChange={onChange} options={LOCATION_OPTIONS} />
-                    <Field label="Joining date" name="joiningDate" type="date" value={form.joiningDate} error={errors.joiningDate} onChange={onChange} />
+                <FormSection
+                    title={t('sectionEmploymentInformation')}
+                    description={t('sectionEmploymentInformationDesc')}
+                >
+                    <SelectField
+                        label={t('labelDepartment')}
+                        name="department"
+                        value={form.department}
+                        onChange={onChange}
+                        options={DEPARTMENT_OPTIONS}
+                    />
+                    <Field
+                        label={t('labelPosition')}
+                        name="position"
+                        value={form.position}
+                        error={errors.position}
+                        onChange={onChange}
+                        placeholder={t('placeholderPosition')}
+                    />
+                    <Field
+                        label={t('labelManager')}
+                        name="manager"
+                        value={form.manager}
+                        error={errors.manager}
+                        onChange={onChange}
+                        placeholder={t('placeholderManager')}
+                    />
+                    <SelectField
+                        label={t('labelEmploymentType')}
+                        name="employmentType"
+                        value={form.employmentType}
+                        onChange={onChange}
+                        options={EMPLOYMENT_OPTIONS}
+                    />
+                    <SelectField
+                        label={t('labelWorkLocation')}
+                        name="location"
+                        value={form.location}
+                        onChange={onChange}
+                        options={LOCATION_OPTIONS}
+                    />
+                    <Field
+                        label={t('labelJoiningDate')}
+                        name="joiningDate"
+                        type="date"
+                        value={form.joiningDate}
+                        error={errors.joiningDate}
+                        onChange={onChange}
+                    />
                 </FormSection>
 
-                <FormSection title="Contact & emergency" description="Where the employee lives and who to contact in an emergency.">
+                <FormSection
+                    title={t('sectionContactEmergency')}
+                    description={t('sectionContactEmergencyDesc')}
+                >
                     <label className={cx('formField', 'formFieldFull')}>
-                        <span>Address</span>
-                        <textarea name="address" rows={2} value={form.address} onChange={onChange} placeholder="Street, district, city" />
+                        <span>{t('labelAddress')}</span>
+                        <textarea
+                            name="address"
+                            rows={2}
+                            value={form.address}
+                            onChange={onChange}
+                            placeholder={t('placeholderAddress')}
+                        />
                     </label>
-                    <Field label="Emergency contact" name="emergencyName" value={form.emergencyName} error={errors.emergencyName} onChange={onChange} placeholder="Full name" />
-                    <SelectField label="Relationship" name="emergencyRelation" value={form.emergencyRelation} onChange={onChange} options={RELATION_OPTIONS} />
-                    <Field label="Emergency phone" name="emergencyPhone" type="tel" value={form.emergencyPhone} error={errors.emergencyPhone} onChange={onChange} placeholder="+84 090 000 0000" />
+                    <Field
+                        label={t('labelEmergencyContact')}
+                        name="emergencyName"
+                        value={form.emergencyName}
+                        error={errors.emergencyName}
+                        onChange={onChange}
+                        placeholder={t('placeholderEmergencyName')}
+                    />
+                    <SelectField
+                        label={t('labelRelationship')}
+                        name="emergencyRelation"
+                        value={form.emergencyRelation}
+                        onChange={onChange}
+                        options={RELATION_OPTIONS}
+                    />
+                    <Field
+                        label={t('labelEmergencyPhone')}
+                        name="emergencyPhone"
+                        type="tel"
+                        value={form.emergencyPhone}
+                        error={errors.emergencyPhone}
+                        onChange={onChange}
+                        placeholder={t('placeholderEmergencyPhone')}
+                    />
                 </FormSection>
             </form>
         </Modal>
     );
 }
-

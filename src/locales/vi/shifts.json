@@ -1,0 +1,43 @@
+{
+  "eyebrow": "Thời gian",
+  "title": "Phân ca làm việc",
+  "description": "Quản lý ca làm việc và phân ca.",
+  "metrics": {
+    "total": { "label": "Tổng số ca làm việc", "detail": "Ca làm việc đã cấu hình" }
+  },
+  "columns": {
+    "name": "Tên ca",
+    "start": "Bắt đầu",
+    "end": "Kết thúc",
+    "days": "Ngày",
+    "department": "Phòng ban",
+    "status": "Trạng thái"
+  },
+  "cards": {
+    "hours": "Giờ làm",
+    "days": "Ngày"
+  },
+  "actions": {
+    "newShift": "Tạo ca làm việc",
+    "cancel": "Hủy",
+    "create": "Thêm mới"
+  },
+  "states": {
+    "loadError": "Không thể tải lịch ca làm việc.",
+    "loadErrorTitle": "Không thể tải lịch ca làm việc",
+    "emptyTitle": "Chưa có lịch ca làm việc",
+    "emptyDescription": "Tạo ca làm việc để lên phân ca."
+  },
+  "toasts": {
+    "created": "Đã tạo lịch ca làm việc.",
+    "createError": "Không thể tạo lịch ca làm việc."
+  },
+  "form": {
+    "title": "Lịch ca làm việc mới",
+    "name": "Tên ca",
+    "startTime": "Giờ bắt đầu",
+    "endTime": "Giờ kết thúc",
+    "days": "Ngày",
+    "department": "Phòng ban"
+  }
+}

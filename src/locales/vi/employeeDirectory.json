@@ -1,0 +1,55 @@
+{
+    "errors": {
+        "load": "Không thể tải danh bạ nhân viên. Vui lòng thử lại."
+    },
+    "states": {
+        "loadErrorTitle": "Không thể tải danh bạ nhân viên"
+    },
+    "header": {
+        "eyebrow": "Danh bạ nhân viên",
+        "title": "Danh bạ nhân viên",
+        "description": "Xem và quản lý hồ sơ nhân viên."
+    },
+    "metrics": {
+        "totalEmployees": "Tổng nhân viên",
+        "totalDetail": "Tất cả bản ghi",
+        "active": "Đang làm",
+        "activeDetail": "Đang hoạt động",
+        "onLeave": "Đang nghỉ phép",
+        "onLeaveDetail": "Đang vắng mặt",
+        "inactive": "Không hoạt động",
+        "inactiveDetail": "Đã nghỉ việc"
+    },
+    "columns": {
+        "employee": "Nhân viên",
+        "position": "Chức vụ",
+        "department": "Phòng ban",
+        "contact": "Liên hệ",
+        "status": "Trạng thái",
+        "joined": "Ngày vào làm"
+    },
+    "confirm": {
+        "title": "Xóa nhân viên",
+        "message": "Bạn có chắc chắn muốn xóa {{name}}?",
+        "confirmLabel": "Xóa"
+    },
+    "validation": {
+        "firstNameRequired": "Vui lòng nhập tên.",
+        "lastNameRequired": "Vui lòng nhập họ.",
+        "positionRequired": "Vui lòng nhập chức vụ.",
+        "emailRequired": "Vui lòng nhập email.",
+        "emailInvalid": "Địa chỉ email không hợp lệ.",
+        "phoneInvalid": "Số điện thoại không hợp lệ.",
+        "employeeIdInvalid": "Mã nhân viên không hợp lệ."
+    },
+    "toast": {
+        "updated": "Cập nhật nhân viên thành công.",
+        "created": "Tạo nhân viên thành công.",
+        "saveFailed": "Lưu nhân viên thất bại.",
+        "removed": "Xóa nhân viên thành công.",
+        "removeFailed": "Xóa nhân viên thất bại."
+    },
+    "actions": {
+        "exportExcel": "Xuất Excel"
+    }
+}

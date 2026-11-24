@@ -1,0 +1,93 @@
+{
+    "errors": {
+        "loadFailed": "Không thể tải dữ liệu bảng điều khiển. Vui lòng thử lại.",
+        "loadTitle": "Không thể tải bảng điều khiển"
+    },
+    "header": {
+        "eyebrow": "Bảng điều khiển HR",
+        "title": "Tổng quan",
+        "description": "Các chỉ số và thao tác nhanh cho vai trò của bạn."
+    },
+    "greeting": {
+        "morning": "Chào buổi sáng",
+        "afternoon": "Chào buổi chiều",
+        "evening": "Chào buổi tối",
+        "title": "{{greeting}}, {{name}}"
+    },
+    "welcome": {
+        "description": "Tổng quan hoạt động của tổ chức hôm nay."
+    },
+    "metrics": {
+        "totalEmployees": "Tổng nhân viên",
+        "allRecords": "Tất cả bản ghi",
+        "activeEmployees": "Nhân viên đang làm",
+        "currentlyActive": "Đang hoạt động",
+        "newThisMonth": "Mới trong tháng",
+        "recentlyJoined": "Mới gia nhập",
+        "onLeave": "Đang nghỉ phép",
+        "currentlyAway": "Đang vắng mặt",
+        "absentToday": "Vắng mặt hôm nay",
+        "noAttendanceRecord": "Chưa có chấm công",
+        "openPositions": "Vị trí đang tuyển",
+        "activelyHiring": "Đang tuyển dụng",
+        "pendingRequests": "Yêu cầu chờ duyệt",
+        "leaveAwaitingApproval": "Nghỉ phép chờ duyệt",
+        "pendingReviews": "Đánh giá chờ xử lý",
+        "performanceCycle": "Chu kỳ đánh giá"
+    },
+    "quickActions": {
+        "title": "Thao tác nhanh",
+        "description": "Chọn một thao tác để bắt đầu.",
+        "addEmployee": "Thêm nhân viên",
+        "reviewLeaveApprovals": "Duyệt nghỉ phép",
+        "viewReports": "Xem báo cáo",
+        "manageRoles": "Quản lý vai trò"
+    },
+    "roles": {
+        "administrator": "Quản trị viên"
+    },
+    "actions": {
+        "refresh": "Làm mới",
+        "viewAll": "Xem tất cả",
+        "review": "Xem xét",
+        "details": "Chi tiết"
+    },
+    "charts": {
+        "employeeGrowth": "Tăng trưởng nhân viên",
+        "employeeGrowthDescription": "Xu hướng số lượng nhân viên trong 12 tháng qua.",
+        "employeeGrowthAriaLabel": "Biểu đồ tăng trưởng nhân viên",
+        "departmentDistribution": "Phân bổ theo phòng ban",
+        "departmentDistributionDescription": "Nhân viên theo phòng ban.",
+        "employeesPerDepartmentAriaLabel": "Số nhân viên theo phòng ban",
+        "attendanceMix": "Tình hình chấm công",
+        "attendanceMixDescription": "Phân bổ trạng thái chấm công hôm nay.",
+        "attendanceMixAriaLabel": "Biểu đồ chấm công",
+        "leaveStatistics": "Thống kê nghỉ phép",
+        "leaveStatisticsDescription": "Đơn nghỉ phép theo trạng thái.",
+        "leaveStatisticsAriaLabel": "Biểu đồ nghỉ phép",
+        "hiringPipeline": "Quy trình tuyển dụng",
+        "hiringPipelineDescription": "Ứng viên theo giai đoạn tuyển dụng.",
+        "hiringPipelineAriaLabel": "Biểu đồ tuyển dụng"
+    },
+    "leave": {
+        "upcomingTitle": "Nghỉ phép sắp tới",
+        "upcomingDescription": "Các đơn nghỉ phép đã duyệt sắp bắt đầu.",
+        "noActivityTitle": "Không có nghỉ phép sắp tới",
+        "noActivityDescription": "Không có đơn nghỉ phép đã duyệt trong những ngày tới."
+    },
+    "activity": {
+        "daysCount": "{{count}} ngày",
+        "recentTitle": "Hoạt động gần đây",
+        "recentDescription": "Các cập nhật mới nhất trong tổ chức.",
+        "noRecentTitle": "Chưa có hoạt động",
+        "noRecentDescription": "Hoạt động sẽ xuất hiện tại đây khi có thay đổi."
+    },
+    "notifications": {
+        "title": "Thông báo",
+        "unreadDescription": "{{count}} thông báo chưa đọc",
+        "fallbackTitle": "Thông báo",
+        "unreadAriaLabel": "Thông báo chưa đọc",
+        "emptyTitle": "Không có thông báo",
+        "emptyDescription": "Bạn đã xem hết thông báo."
+    }
+}

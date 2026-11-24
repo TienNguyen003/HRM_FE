@@ -1,0 +1,79 @@
+{
+    "eyebrow": "Tổ chức",
+    "title": "Không gian làm việc tổ chức",
+    "description": "Nắm rõ cấp quản lý, đầu mối phụ trách phòng ban và sự phân bố nhân sự ngay một màn hình.",
+    "metrics": {
+        "departments": "Phòng ban",
+        "departmentsDetail": "Đơn vị tổ chức đang hoạt động",
+        "employees": "Nhân viên",
+        "employeesDetail": "Trên toàn tổ chức",
+        "locations": "Địa điểm",
+        "locationsDetail": "Nơi làm việc",
+        "reportingLines": "Cấp quản lý",
+        "reportingLinesDetail": "Phòng ban có quản lý"
+    },
+    "tabs": {
+        "departments": "Phòng ban",
+        "chart": "Sơ đồ tổ chức"
+    },
+    "structure": {
+        "title": "Cơ cấu tổ chức",
+        "subtitle": "Chuyển đổi giữa thẻ phòng ban và sơ đồ cấp quản lý đầy đủ.",
+        "searchPlaceholder": "Tìm kiếm phòng ban...",
+        "viewLabel": "Chế độ xem tổ chức"
+    },
+    "card": {
+        "active": "Đang hoạt động",
+        "teamMembers": "thành viên",
+        "locations": "địa điểm",
+        "view": "Xem phòng ban"
+    },
+    "empty": {
+        "hierarchy": {
+            "title": "Chưa có sơ đồ tổ chức",
+            "description": "Cấp quản lý sẽ hiển thị tại đây sau khi được phân công."
+        },
+        "departments": {
+            "title": "Không tìm thấy phòng ban",
+            "description": "Hãy thử từ khóa tìm kiếm khác.",
+            "clearSearch": "Xóa tìm kiếm"
+        },
+        "detail": {
+            "title": "Không tìm thấy phòng ban",
+            "description": "Phòng ban này hiện không còn nhân viên nào."
+        }
+    },
+    "errors": {
+        "loadTitle": "Không thể tải dữ liệu tổ chức",
+        "load": "Không thể tải không gian làm việc tổ chức. Vui lòng thử lại.",
+        "detailLoadTitle": "Không thể tải phòng ban",
+        "detailLoad": "Không thể tải chi tiết phòng ban. Vui lòng thử lại."
+    },
+    "actions": {
+        "refresh": "Làm mới"
+    },
+    "detail": {
+        "description": "Hồ sơ phòng ban, danh sách nhân sự và bối cảnh nhân lực",
+        "headcount": "Biên chế",
+        "headcountDetail": "Số thành viên",
+        "tenure": "Thâm niên trung bình",
+        "tenureValue": "{{years}} năm",
+        "tenureDetail": "Trên toàn nhóm",
+        "leavePending": "Nghỉ phép chờ duyệt",
+        "leavePendingDetail": "Đang chờ phê duyệt",
+        "locations": "Địa điểm",
+        "leadTitle": "Trưởng phòng ban",
+        "joined": "Vào làm: {{date}}",
+        "noLead": "Chưa phân công trưởng phòng ban.",
+        "attendanceTitle": "Chấm công hôm nay",
+        "attendance": {
+            "present": "Có mặt",
+            "late": "Đi muộn",
+            "remote": "Làm từ xa",
+            "onLeave": "Nghỉ phép",
+            "absent": "Vắng mặt"
+        },
+        "rosterTitle": "Cơ cấu nhân sự",
+        "membersTitle": "Thành viên ({{count}})"
+    }
+}

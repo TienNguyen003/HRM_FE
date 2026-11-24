@@ -1,0 +1,37 @@
+{
+    "states": {
+        "emptyTitle": "Không tìm thấy nhân viên",
+        "emptyDescription": "Không có nhân viên nào khớp với tìm kiếm và bộ lọc hiện tại. Hãy thử mở rộng phạm vi tìm kiếm hoặc xóa bớt điều kiện lọc."
+    },
+    "caption": "Danh bạ nhân sự, {{count}} bản ghi",
+    "columns": {
+        "employee": "Nhân viên",
+        "position": "Vị trí",
+        "department": "Phòng ban",
+        "contact": "Liên hệ",
+        "status": "Trạng thái",
+        "joined": "Ngày vào làm",
+        "actions": "Thao tác"
+    },
+    "actions": {
+        "viewProfile": "Xem hồ sơ",
+        "edit": "Sửa",
+        "delete": "Xóa"
+    },
+    "aria": {
+        "view": "Xem {{name}}",
+        "edit": "Sửa {{name}}",
+        "delete": "Xóa {{name}}"
+    },
+    "titles": {
+        "view": "Xem hồ sơ",
+        "edit": "Sửa nhân viên",
+        "delete": "Xóa nhân viên"
+    },
+    "labels": {
+        "employeeId": "Mã nhân viên",
+        "joined": "Ngày vào làm",
+        "email": "Email",
+        "phone": "Số điện thoại"
+    }
+}

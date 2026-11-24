@@ -69,7 +69,7 @@ export default function Listcv() {
                                                                     placeholder={t('common.Phone Number')}
                                                                 />
                                                             </div>
-                                                            <div className={cx('pc-2')} style={{ height: '36.6px' }}>
+                                                            <div className={cx('pc-2')}>
                                                                 <button type="submit" className={cx('btn')}>
                                                                     <i className={cx('fa fa-search')}></i> {t('common.Search')}
                                                                 </button>
@@ -83,15 +83,17 @@ export default function Listcv() {
 
                                     <div className={cx('card-body', 'table-responsive')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center')}>Email</th>
-                                                    <th className={cx('text-center')}>{t('common.Phone Number')}</th>
-                                                    <th className={cx('text-center', 'm-0')}>{t('common.Birthday')}</th>
-                                                    <th className={cx('text-center', 'm-0')}>{t('common.Status')}</th>
-                                                    <th className={cx('text-center', 'm-0')}>Link File</th>
+                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>Email</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Phone Number')}</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>{t('common.Birthday')}</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>{t('common.Status')}</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>Link File</th>
                                                 </tr>
+                                            </thead>
+                                            <tbody>
                                                 {disqualified.map((item, index) => (
                                                     <tr className={cx('record-data')} key={index}>
                                                         <td className={cx('text-center')}>{index + 1}</td>

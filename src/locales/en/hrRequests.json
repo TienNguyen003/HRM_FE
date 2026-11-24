@@ -1,0 +1,54 @@
+{
+    "eyebrow": "System",
+    "title": "HR requests",
+    "description": "Submit and track HR support requests.",
+    "metrics": {
+        "total": "Total requests",
+        "totalDetail": "All HR requests"
+    },
+    "toolbar": {
+        "searchPlaceholder": "Search HR requests",
+        "status": "Status",
+        "allStatuses": "All statuses"
+    },
+    "columns": {
+        "employee": "Employee",
+        "category": "Category",
+        "title": "Title",
+        "priority": "Priority",
+        "status": "Status",
+        "submitted": "Submitted",
+        "actions": "Actions"
+    },
+    "empty": {
+        "title": "No HR requests",
+        "description": "Submit a request to HR."
+    },
+    "errors": {
+        "loadTitle": "Unable to load HR requests",
+        "load": "Unable to load HR requests."
+    },
+    "toasts": {
+        "submitted": "HR request submitted.",
+        "submitError": "Unable to submit HR request.",
+        "updated": "Request updated.",
+        "updateError": "Unable to update request."
+    },
+    "modal": {
+        "title": "New HR request"
+    },
+    "form": {
+        "employee": "Employee",
+        "selectEmployee": "Select employee",
+        "category": "Category",
+        "title": "Title",
+        "priority": "Priority"
+    },
+    "actions": {
+        "new": "New request",
+        "resolve": "Resolve",
+        "markResolved": "Mark resolved",
+        "submit": "Submit",
+        "cancel": "Cancel"
+    }
+}

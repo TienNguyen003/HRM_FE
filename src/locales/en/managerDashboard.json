@@ -1,0 +1,72 @@
+{
+    "errors": {
+        "loadFailed": "Unable to load dashboard data. Please try again.",
+        "loadTitle": "Unable to load dashboard"
+    },
+    "header": {
+        "eyebrow": "HR Dashboard",
+        "title": "Overview",
+        "description": "Key metrics and quick actions for your role."
+    },
+    "empty": {
+        "noTeamTitle": "No team data",
+        "noTeamDescription": "Team data will appear here once managers are assigned."
+    },
+    "welcome": {
+        "title": "Welcome, {{ department }}",
+        "description": "Your personal dashboard for the {{ department }} department."
+    },
+    "actions": {
+        "refresh": "Refresh",
+        "viewAll": "View all",
+        "review": "Review",
+        "details": "Details"
+    },
+    "attendance": {
+        "present": "Present",
+        "lateArrivals": "Late arrivals",
+        "onLeave": "On leave",
+        "remote": "Working from home",
+        "absent": "Absent",
+        "title": "Team attendance",
+        "description": "Attendance breakdown for your team today.",
+        "breakdownAriaLabel": "Team attendance breakdown"
+    },
+    "metrics": {
+        "teamMembers": "Team members",
+        "inYourDepartment": "In your department",
+        "presentToday": "Present today",
+        "checkedIn": "Checked in",
+        "lateToday": "Late today",
+        "arrivedLate": "Arrived late",
+        "onLeaveToday": "On leave today",
+        "awayFromWork": "Away from work",
+        "absentToday": "Absent today",
+        "noAttendanceRecord": "No attendance record",
+        "pendingApprovals": "Pending approvals",
+        "leaveAwaitingReview": "Leave awaiting review"
+    },
+    "team": {
+        "title": "My team",
+        "description": "Members of your department.",
+        "emptyTitle": "No team members",
+        "emptyDescription": "No employees are assigned to your department yet."
+    },
+    "approvals": {
+        "title": "Pending approvals",
+        "description": "Leave requests awaiting your review.",
+        "emptyTitle": "No pending approvals",
+        "emptyDescription": "All caught up with approvals."
+    },
+    "quickActions": {
+        "title": "Quick actions",
+        "description": "Shortcuts for your daily work.",
+        "reviewLeaveApprovals": "Review leave approvals",
+        "teamAttendance": "Team attendance",
+        "employeeDirectory": "Employee directory",
+        "teamPerformance": "Team performance"
+    },
+    "activity": {
+        "daysCount": "{{count}} days"
+    }
+}

@@ -95,19 +95,21 @@ function Leave() {
 
                                     <div className={cx('card-body')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center')}>{t('common.Name')}</th>
-                                                    <th className={cx('text-center', 'm-0')}>{t('common.Time')}</th>
-                                                    <th className={cx('text-center', 'm-0')}>
+                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Name')}</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>{t('common.Time')}</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>
                                                         {t('common.Total')} {t('common.Time')}
                                                     </th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.Time')} {t('common.Remaining')}
                                                     </th>
-                                                    <th className={cx('text-center')}>{t('common.Content')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Content')}</th>
                                                 </tr>
+                                            </thead>
+                                            <tbody>
                                                 {logs.map((item, index) => (
                                                     <tr key={index} className={cx('record-data')}>
                                                         <td className={cx('text-center')}>{(+page.currentPage - 1) * 30 + index + 1}</td>
@@ -125,11 +127,11 @@ function Leave() {
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
                                                 <p>
-                                                    {t('common.Show')} <b>{page.totalItemsPerPage}</b> / <b>{page.totalItems}</b> {t('common.Row')}
+                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page style={{ float: 'right' }} page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
+                                                <Page page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
                                             </div>
                                         </div>
                                     </div>

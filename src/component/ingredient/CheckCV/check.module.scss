@@ -1,151 +1,184 @@
+/* CV screening (evaluation + drop zone). Re-themed onto the HRM design tokens. */
 .check {
-    padding-right: 1.5rem;
+    padding-right: var(--hrm-sp-5);
 }
+
 .evaluation-form {
-    padding: 20px;
-    background-color: #ffffff;
-    border: 1px solid #ddd;
-    border-radius: 8px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-    margin: 12px auto;
+    padding: var(--hrm-sp-5);
+    background: var(--hrm-surface);
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-lg);
+    box-shadow: var(--hrm-sh-xs);
+    margin: var(--hrm-sp-4) auto;
 }
 
 .form-title {
-    font-size: 1.5em;
-    color: #333;
-    margin-bottom: 16px;
-    border-bottom: 2px solid #007bff;
-    padding-bottom: 8px;
+    margin-bottom: var(--hrm-sp-4);
+    padding-bottom: var(--hrm-sp-3);
+    border-bottom: 1px solid var(--hrm-border-soft);
+    color: var(--hrm-text);
+    font-size: var(--hrm-fs-xl);
+    font-weight: var(--hrm-fw-semibold);
+    letter-spacing: var(--hrm-ls-tight);
 }
 
 .criteria-list {
     display: flex;
     flex-wrap: wrap;
-    list-style-type: none;
+    gap: var(--hrm-sp-2);
+    list-style: none;
     padding: 0;
 }
 
 .criteria-item {
-    width: calc(50% - 10px);
-    margin: 5px;
-    padding: 10px;
-    border: 1px solid #c9c7c7c7;
-    border-radius: 4px;
-    transition: background-color 0.3s;
+    flex: 1 1 240px;
+    min-width: 0;
+    padding: var(--hrm-sp-3);
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-md);
+    transition: background var(--hrm-dur-fast) var(--hrm-ease), border-color var(--hrm-dur-fast) var(--hrm-ease);
 
     &:hover {
-        background-color: #f1f8ff;
+        background: var(--hrm-primary-soft);
+        border-color: var(--hrm-primary-border);
     }
 }
 
 .sub-criteria-list {
-    list-style-type: none;
-    padding-left: 20px;
+    list-style: none;
+    padding-left: var(--hrm-sp-5);
 
     li {
-        margin-bottom: 4px;
-        padding: 0;
+        margin-bottom: var(--hrm-sp-1);
     }
 
     label {
         cursor: pointer;
+        color: var(--hrm-text-2);
+        font-size: var(--hrm-fs-md);
     }
 }
 
 .checkbox {
-    margin-right: 10px;
+    margin-right: var(--hrm-sp-2);
     vertical-align: middle;
+    accent-color: var(--hrm-primary);
     cursor: pointer;
 }
 
 @media (max-width: 600px) {
     .evaluation-form {
-        width: 90%;
+        width: 100%;
     }
 }
 
 .container {
-    margin-top: 20px;
+    margin-top: var(--hrm-sp-5);
     width: 100%;
-    align-items: center;
     display: flex;
+    align-items: center;
     justify-content: center;
-    background-color: #fcfcfc;
 }
 
 .card {
-    border-radius: 10px;
-    box-shadow: 0 5px 10px 0 rgba(0, 0, 0, 0.3);
-    width: 600px;
-    height: 260px;
-    background-color: #ffffff;
-    padding: 10px 30px 40px;
+    width: 100%;
+    max-width: 600px;
+    padding: var(--hrm-sp-4) var(--hrm-sp-6) var(--hrm-sp-8);
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-lg);
+    background: var(--hrm-surface);
+    box-shadow: var(--hrm-sh-xs);
 
     h3 {
-        font-size: 22px;
-        font-weight: 600;
+        font-size: var(--hrm-fs-xl);
+        font-weight: var(--hrm-fw-semibold);
+        color: var(--hrm-text);
     }
 }
 
 .drop_box {
-    margin: 10px 0;
-    padding: 30px;
+    margin: var(--hrm-sp-3) 0;
+    padding: var(--hrm-sp-8);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    border: 3px dotted #a3a3a3;
-    border-radius: 5px;
+    text-align: center;
+    border: 2px dashed var(--hrm-border-strong);
+    border-radius: var(--hrm-r-lg);
+    background: var(--hrm-surface-2);
+    transition: border-color var(--hrm-dur-fast) var(--hrm-ease), background var(--hrm-dur-fast) var(--hrm-ease);
 
     h4 {
-        font-size: 16px;
-        font-weight: 400;
-        color: #2e2e2e;
+        font-size: var(--hrm-fs-lg);
+        font-weight: var(--hrm-fw-semibold);
+        color: var(--hrm-text);
     }
+
     p {
-        margin-top: 10px;
-        margin-bottom: 20px;
-        font-size: 12px;
-        color: #a3a3a3;
+        margin-top: var(--hrm-sp-2);
+        margin-bottom: var(--hrm-sp-4);
+        font-size: var(--hrm-fs-sm);
+        color: var(--hrm-muted);
     }
 }
 
 .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--hrm-sp-2);
+    padding: 0 var(--hrm-sp-5);
+    min-height: var(--hrm-control-h);
+    border: 1px solid var(--hrm-primary);
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-primary);
+    color: var(--hrm-on-primary);
+    font-size: var(--hrm-fs-md);
+    font-weight: var(--hrm-fw-semibold);
     text-decoration: none;
-    background-color: #005af0;
-    color: #ffffff;
-    padding: 10px 20px;
-    border: none;
-    outline: none;
-    transition: 0.3s;
+    cursor: pointer;
+    transition: background var(--hrm-dur-fast) var(--hrm-ease), border-color var(--hrm-dur-fast) var(--hrm-ease);
 
     &:hover {
-        text-decoration: none;
-        background-color: #ffffff;
-        color: #005af0;
-        padding: 10px 20px;
-        border: none;
-        outline: 1px solid #010101;
+        background: var(--hrm-primary-hover);
+        border-color: var(--hrm-primary-hover);
+        color: var(--hrm-on-primary);
     }
 }
 
 .form {
     input {
-        margin: 10px 0;
+        margin: var(--hrm-sp-2) 0;
         width: 100%;
-        background-color: #e2e2e2;
-        border: none;
+        padding: 0 var(--hrm-sp-4);
+        min-height: var(--hrm-control-h);
+        border: 1px solid var(--hrm-control-border);
+        border-radius: var(--hrm-r-md);
+        background: var(--hrm-control-bg);
+        color: var(--hrm-text);
         outline: none;
-        padding: 12px 20px;
-        border-radius: 4px;
+        transition: border-color var(--hrm-dur-fast) var(--hrm-ease), box-shadow var(--hrm-dur-fast) var(--hrm-ease);
+
+        &:focus {
+            border-color: var(--hrm-primary);
+            box-shadow: var(--hrm-ring);
+        }
     }
 }
 
-.text-center{
-    margin-top: 20px;
+.text-center {
+    margin-top: var(--hrm-sp-5);
     text-align: center;
 }
-.btn-success{
-    background-color: #28a745;
-    border-radius: 0.25rem;
+
+/* The filter action is a primary action, like everywhere else in the app. */
+.btn-success {
+    background: var(--hrm-primary);
+    border-color: var(--hrm-primary);
+    border-radius: var(--hrm-r-md);
+
+    &:hover {
+        background: var(--hrm-primary-hover);
+        border-color: var(--hrm-primary-hover);
+    }
 }

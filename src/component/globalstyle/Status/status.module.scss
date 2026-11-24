@@ -1,36 +1,41 @@
+/* Legacy status badge (Approval / Rejected / Cancelled / Pending).
+   Colours now resolve from the design tokens instead of hardcoded hex. */
 .approved {
-    color: #15803d;
-    background-color: #f0fdf4;
-    border: 1px solid #bbf7d0;
+    color: var(--hrm-success-text);
+    background-color: var(--hrm-success-soft);
+    border: 1px solid var(--hrm-success-border);
 }
+
 .rejected {
-    color: #dc2626;
-    background-color: #fef2f2;
-    border: 1px solid #fecaca;
+    color: var(--hrm-danger-text);
+    background-color: var(--hrm-danger-soft);
+    border: 1px solid var(--hrm-danger-border);
 }
+
 .pending {
-    color: #b45309;
-    background-color: #fffbeb;
-    border: 1px solid #fde68a;
+    color: var(--hrm-warning-text);
+    background-color: var(--hrm-warning-soft);
+    border: 1px solid var(--hrm-warning-border);
 }
+
 .badge {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     padding: 0.35em 0.9em;
-    font-size: 1.15rem;
-    font-weight: 600;
+    font-size: var(--hrm-fs-xs);
+    font-weight: var(--hrm-fw-semibold);
     line-height: 1.6;
     text-align: center;
     white-space: nowrap;
     vertical-align: baseline;
-    border-radius: 999px;
-    transition: color .15s ease-in-out, background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+    border-radius: var(--hrm-r-pill);
 }
+
 .badge::before {
     content: '';
     width: 6px;
     height: 6px;
-    border-radius: 50%;
+    border-radius: var(--hrm-r-pill);
     background: currentColor;
 }

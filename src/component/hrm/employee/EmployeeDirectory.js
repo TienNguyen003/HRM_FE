@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import classNames from 'classnames/bind';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import routes from '../../../config/routes';
 import { useAuth } from '../../../untils/AuthContext';
@@ -71,9 +72,9 @@ const toFormValue = (employee) => ({
     emergencyPhone: employee.emergencyContact?.phone || '',
 });
 
-
 export default function EmployeeDirectory() {
     const { state, redirectLogin, checkRolePermission } = useAuth();
+    const { t } = useTranslation(['employeeDirectory', 'translation']);
     const navigate = useNavigate();
     const permissions = useMemo(() => state.account?.role?.permissions || [], [state.account?.role?.permissions]);
 
@@ -107,10 +108,10 @@ export default function EmployeeDirectory() {
         setLoading(true);
         setError('');
         try {
-            const [directory, filterOptions, allEmployees] = await Promise.all([
+            const [directory, filterOptions, summaryData] = await Promise.all([
                 hrmService.getEmployeeDirectory({ ...filters, sort, sortDirection, page, pageSize }),
                 hrmService.getFilterOptions(),
-                hrmService.getEmployeeDirectory({ pageSize: 500 }),
+                hrmService.getEmployeeSummary(),
             ]);
             setItems(directory.items);
             setPagination({
@@ -122,19 +123,19 @@ export default function EmployeeDirectory() {
                 pageSize: directory.pageSize,
             });
             setOptions({
-                departments: filterOptions.departments,
-                positions: filterOptions.positions,
-                locations: filterOptions.locations,
-                employmentTypes: filterOptions.employmentTypes,
-                statuses: filterOptions.employeeStatuses,
+                departments: filterOptions.departments || directory.departments || [],
+                positions: filterOptions.positions || directory.positions || [],
+                locations: filterOptions.locations || directory.locations || [],
+                employmentTypes: filterOptions.employmentTypes || directory.employmentTypes || [],
+                statuses: filterOptions.employeeStatuses || [],
             });
-            setSummary(allEmployees.summary || {});
+            setSummary(summaryData || {});
         } catch (loadError) {
-            setError('Unable to load the employee directory. Please try again.');
+            setError(t('errors.load'));
         } finally {
             setLoading(false);
         }
-    }, [filters, page, pageSize, sort, sortDirection]);
+    }, [filters, page, pageSize, sort, sortDirection, t]);
 
     useEffect(() => {
         if (!state.isAuthenticated) {
@@ -227,14 +228,14 @@ export default function EmployeeDirectory() {
 
     const validate = () => {
         const next = {};
-        if (!form.firstName.trim()) next.firstName = 'First name is required.';
-        if (!form.lastName.trim()) next.lastName = 'Last name is required.';
-        if (!form.position.trim()) next.position = 'Position is required.';
-        if (!form.email.trim()) next.email = 'Email is required.';
-        else if (!emailPattern.test(form.email)) next.email = 'Enter a valid email address.';
-        if (form.phone.trim() && !phonePattern.test(form.phone)) next.phone = 'Enter a valid phone number.';
-        if (form.employeeId.trim() && !employeeIdPattern.test(form.employeeId)) next.employeeId = 'Use the format EMP-00000.';
-        if (form.emergencyPhone.trim() && !phonePattern.test(form.emergencyPhone)) next.emergencyPhone = 'Enter a valid phone number.';
+        if (!form.firstName.trim()) next.firstName = t('validation.firstNameRequired');
+        if (!form.lastName.trim()) next.lastName = t('validation.lastNameRequired');
+        if (!form.position.trim()) next.position = t('validation.positionRequired');
+        if (!form.email.trim()) next.email = t('validation.emailRequired');
+        else if (!emailPattern.test(form.email)) next.email = t('validation.emailInvalid');
+        if (form.phone.trim() && !phonePattern.test(form.phone)) next.phone = t('validation.phoneInvalid');
+        if (form.employeeId.trim() && !employeeIdPattern.test(form.employeeId)) next.employeeId = t('validation.employeeIdInvalid');
+        if (form.emergencyPhone.trim() && !phonePattern.test(form.emergencyPhone)) next.emergencyPhone = t('validation.phoneInvalid');
         setFormErrors(next);
         return Object.keys(next).length === 0;
     };
@@ -247,16 +248,16 @@ export default function EmployeeDirectory() {
         try {
             if (editing) {
                 await hrmService.updateEmployee(editing.id, form);
-                toast.success('Employee updated successfully.');
+                toast.success(t('toast.updated'));
             } else {
                 await hrmService.createEmployee(form);
-                toast.success('Employee created successfully.');
+                toast.success(t('toast.created'));
             }
             setModalOpen(false);
             setEditing(null);
             await load();
         } catch (submitError) {
-            toast.error('Unable to save this employee. Please try again.');
+            toast.error(t('toast.saveFailed'));
         } finally {
             setSubmitting(false);
         }
@@ -267,12 +268,12 @@ export default function EmployeeDirectory() {
         setDeleting(true);
         try {
             await hrmService.deleteEmployee(confirmTarget.id);
-            toast.success('Employee removed from the directory.');
+            toast.success(t('toast.removed'));
             setConfirmTarget(null);
             setModalOpen(false);
             await load();
         } catch (deleteError) {
-            toast.error('Unable to remove this employee.');
+            toast.error(t('toast.removeFailed'));
         } finally {
             setDeleting(false);
         }
@@ -286,10 +287,16 @@ export default function EmployeeDirectory() {
     return (
         <div className={cx('hrmPage')}>
             <PageHeader
-                eyebrow="People operations"
-                title="Employee directory"
-                description="A single, searchable view of every employee record with department, status and contact details."
-                actions={<button type="button" className={cx('btnSecondary')} onClick={handleExport}><i className="fas fa-file-excel" aria-hidden="true" />Export Excel</button>}
+                eyebrow={t('header.eyebrow')}
+                title={t('header.title')}
+                description={t('header.description')}
+                actions={
+                    <>
+                        <button type="button" className={cx('btnSecondary')} onClick={handleExport}>
+                            <i className="fas fa-file-excel" aria-hidden="true" />{t('actions.exportExcel')}
+                        </button>
+                    </>
+                }
             />
 
             {loading ? (
@@ -298,15 +305,15 @@ export default function EmployeeDirectory() {
                 </section>
             ) : error ? (
                 <section className={cx('section')}>
-                    <ErrorState title="Unable to load employees" description={error} onRetry={load} />
+                    <ErrorState title={t('states.loadErrorTitle')} description={error} onRetry={load} />
                 </section>
             ) : (
                 <>
                     <div className={cx('metricGrid', 'metricGridCompact')}>
-                        <MetricCard label="Total employees" value={summary.total ?? '-'} detail="All records" icon="fas fa-users" />
-                        <MetricCard label="Active" value={summary.active ?? '-'} detail="Currently active" icon="fas fa-user-check" tone="success" />
-                        <MetricCard label="On leave" value={summary.onLeave ?? '-'} detail="Currently away" icon="fas fa-plane-departure" tone="warning" />
-                        <MetricCard label="Inactive" value={summary.inactive ?? '-'} detail="No longer active" icon="fas fa-user-slash" tone="danger" />
+                        <MetricCard label={t('metrics.totalEmployees')} value={summary.total ?? '-'} detail={t('metrics.totalDetail')} icon="fas fa-users" />
+                        <MetricCard label={t('metrics.active')} value={summary.active ?? '-'} detail={t('metrics.activeDetail')} icon="fas fa-user-check" tone="success" />
+                        <MetricCard label={t('metrics.onLeave')} value={summary.onLeave ?? '-'} detail={t('metrics.onLeaveDetail')} icon="fas fa-plane-departure" tone="warning" />
+                        <MetricCard label={t('metrics.inactive')} value={summary.inactive ?? '-'} detail={t('metrics.inactiveDetail')} icon="fas fa-user-slash" tone="danger" />
                     </div>
 
                     <section className={cx('section')}>
@@ -321,7 +328,7 @@ export default function EmployeeDirectory() {
                             canCreate={canCreate}
                             onCreate={openCreate}
                         >
-                            <ColumnToggle columns={tableColumns} visible={visibleColumns} onToggle={toggleColumn} onReset={resetColumns} />
+                            <ColumnToggle columns={tableColumns.map((column) => ({ ...column, label: t(`columns.${column.id}`) }))} visible={visibleColumns} onToggle={toggleColumn} onReset={resetColumns} />
                         </EmployeeFilters>
 
                         <EmployeeTable
@@ -369,13 +376,13 @@ export default function EmployeeDirectory() {
 
             <ConfirmDialog
                 open={Boolean(confirmTarget)}
-                title="Remove employee"
-                description={
+                title={t('confirm.title')}
+                message={
                     confirmTarget
-                        ? `This will permanently remove ${confirmTarget.name} from the directory. This action cannot be undone.`
+                        ? t('confirm.message', { name: confirmTarget.name })
                         : ''
                 }
-                confirmLabel="Remove employee"
+                confirmLabel={t('confirm.confirmLabel')}
                 tone="danger"
                 loading={deleting}
                 onConfirm={confirmDelete}
@@ -384,4 +391,3 @@ export default function EmployeeDirectory() {
         </div>
     );
 }
-

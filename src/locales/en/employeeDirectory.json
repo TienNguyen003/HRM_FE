@@ -1,0 +1,55 @@
+{
+    "errors": {
+        "load": "Unable to load employee directory. Please try again."
+    },
+    "states": {
+        "loadErrorTitle": "Unable to load employee directory"
+    },
+    "header": {
+        "eyebrow": "Employee Directory",
+        "title": "Employee Directory",
+        "description": "View and manage employee records."
+    },
+    "metrics": {
+        "totalEmployees": "Total employees",
+        "totalDetail": "All records",
+        "active": "Active",
+        "activeDetail": "Currently active",
+        "onLeave": "On leave",
+        "onLeaveDetail": "Currently away",
+        "inactive": "Inactive",
+        "inactiveDetail": "No longer active"
+    },
+    "columns": {
+        "employee": "Employee",
+        "position": "Position",
+        "department": "Department",
+        "contact": "Contact",
+        "status": "Status",
+        "joined": "Joined date"
+    },
+    "confirm": {
+        "title": "Delete employee",
+        "message": "Are you sure you want to delete {{name}}?",
+        "confirmLabel": "Delete"
+    },
+    "validation": {
+        "firstNameRequired": "First name is required.",
+        "lastNameRequired": "Last name is required.",
+        "positionRequired": "Position is required.",
+        "emailRequired": "Email is required.",
+        "emailInvalid": "Email address is invalid.",
+        "phoneInvalid": "Phone number is invalid.",
+        "employeeIdInvalid": "Employee ID is invalid."
+    },
+    "toast": {
+        "updated": "Employee updated successfully.",
+        "created": "Employee created successfully.",
+        "saveFailed": "Failed to save employee.",
+        "removed": "Employee removed successfully.",
+        "removeFailed": "Failed to remove employee."
+    },
+    "actions": {
+        "exportExcel": "Export to Excel"
+    }
+}

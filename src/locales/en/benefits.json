@@ -1,0 +1,42 @@
+{
+    "eyebrow": "System",
+    "title": "Benefits",
+    "description": "Manage company benefits and insurance plans.",
+    "metrics": {
+        "total": "Total benefits",
+        "totalDetail": "Configured benefit plans"
+    },
+    "columns": {
+        "name": "Name",
+        "type": "Type",
+        "provider": "Provider",
+        "coverage": "Coverage",
+        "status": "Status"
+    },
+    "empty": {
+        "title": "No benefits",
+        "description": "Create benefit plans for employees."
+    },
+    "errors": {
+        "loadTitle": "Unable to load benefits",
+        "load": "Unable to load benefits."
+    },
+    "toasts": {
+        "created": "Benefit created.",
+        "createError": "Unable to create benefit."
+    },
+    "modal": {
+        "title": "New benefit"
+    },
+    "form": {
+        "name": "Name",
+        "type": "Type",
+        "provider": "Provider",
+        "coverage": "Coverage"
+    },
+    "actions": {
+        "new": "New benefit",
+        "create": "Create",
+        "cancel": "Cancel"
+    }
+}

@@ -1,4 +1,5 @@
 import classNames from 'classnames/bind';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 
 import styles from '../create.module.scss';
@@ -8,6 +9,7 @@ import { isCheck } from '../../globalstyle/checkToken';
 const cx = classNames.bind(styles);
 
 function Setups() {
+    const { t } = useTranslation(['offices', 'translation']);
     (async function () {
         await isCheck();
     })();
@@ -43,7 +45,7 @@ function Setups() {
 
         const ipTime = divParent.querySelectorAll(`.${cx('ipTime')}`);
         if (ipTime.length > 3) {
-            alert('Lịch tối đa 4 khung giờ trong 1 ngày');
+            alert(t('setup.maxSlots'));
             return '';
         }
 
@@ -72,7 +74,6 @@ function Setups() {
                         <button
                             type="button"
                             class="${cx('btn', 'btn-danger')}"
-                            style="background-color: rgb(220, 53, 69);"
                             id="delete-button"
                         >
                             <i class="${cx('fa', 'fa-trash-alt')}"></i>
@@ -117,13 +118,13 @@ function Setups() {
                 <section className={cx('content')}>
                     <div className={cx('container-fluid')}>
                         <section className={cx('content-header')}>
-                            <h1>Cài đặt</h1>
+                            <h1>{t('setup.title')}</h1>
                         </section>
                         <div className={cx('row', 'no-gutters')}>
                             <div className={cx('pc-12')}>
-                                <div className={cx('card')} style={{ borderTop: '3px solid #17a2b8' }}>
+                                <div className={cx('card', 'cardInfoTop')}>
                                     <div className={cx('card-header')}>
-                                        <h3 className={cx('card-title')}>Thời gian làm việc</h3>
+                                        <h3 className={cx('card-title')}>{t('setup.workingTime')}</h3>
                                     </div>
                                     <div className={cx('card-body')}>
                                         <div className={cx('form-group', 'row', 'no-gutters')}>
@@ -131,10 +132,10 @@ function Setups() {
                                             <div className={cx('pc-10')}>
                                                 <div className={cx('form-group', 'row', 'no-gutters')}>
                                                     <div className={cx('pc-4')}>
-                                                        <label className={cx('pc-12', 'text-center')}>Thời gian bắt đầu</label>
+                                                        <label className={cx('pc-12', 'text-center')}>{t('setup.startTime')}</label>
                                                     </div>
                                                     <div className={cx('pc-4')}>
-                                                        <label className={cx('pc-12', 'text-center')}>Thời gian kết thúc</label>
+                                                        <label className={cx('pc-12', 'text-center')}>{t('setup.endTime')}</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -168,7 +169,6 @@ function Setups() {
                                                                 </div>
                                                                 <div className={cx('pc-2')}>
                                                                     <button
-                                                                        style={{ backgroundColor: 'rgb(220, 53, 69)' }}
                                                                         type="button"
                                                                         className={cx('btn', 'btn-danger')}
                                                                         id="delete-button"
@@ -181,8 +181,7 @@ function Setups() {
                                                         ))}
                                                         <button
                                                             type="button"
-                                                            className={cx('btn', 'btn-success')}
-                                                            style={{ margin: '0 0 10px' }}
+                                                            className={cx('btn', 'btn-success', 'addTimeBtn')}
                                                             onClick={(e) => addCalendar(e)}
                                                         >
                                                             <i className={cx('fas fa-plus')}></i>
@@ -193,7 +192,7 @@ function Setups() {
                                         </div>
                                         <div className={cx('text-center')}>
                                             <button type="submit" className={cx('btn', 'btn-success')}>
-                                                Cập nhật
+                                                {t('setup.update')}
                                             </button>
                                         </div>
                                     </div>

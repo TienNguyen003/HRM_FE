@@ -1,0 +1,8 @@
+{
+    "roles": {
+        "administrator": "Administrator",
+        "operations": "Operations",
+        "teamLead": "Team lead",
+        "employee": "Employee"
+    }
+}

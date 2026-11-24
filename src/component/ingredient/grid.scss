@@ -18,6 +18,11 @@
 .row {
     display: flex;
     flex-wrap: wrap;
+    /* Rows are routinely used as flex ITEMS (e.g. inside `.card-header`),
+       where `flex: 0 1 auto` would shrink them to max-content and collapse
+       every percentage column inside. Claiming full width first keeps the
+       12-column math meaningful everywhere. */
+    width: 100%;
     margin: 0 calc(var(--hrm-sp-2) * -1);
 }
 
@@ -40,17 +45,23 @@
     }
 }
 
-@for $i from 1 through 12 {
-    .t-#{$i} {
-        flex: 0 0 percentage($i / 12);
-        max-width: percentage($i / 12);
+/* Tablet spans apply only below the canonical 1024px breakpoint. */
+@media (max-width: 1024px) {
+    @for $i from 1 through 12 {
+        .t-#{$i} {
+            flex: 0 0 percentage($i / 12);
+            max-width: percentage($i / 12);
+        }
     }
 }
 
-@for $i from 1 through 12 {
-    .m-#{$i} {
-        flex: 0 0 percentage($i / 12);
-        max-width: percentage($i / 12);
+/* Mobile spans apply only below the canonical 768px breakpoint. */
+@media (max-width: 768px) {
+    @for $i from 1 through 12 {
+        .m-#{$i} {
+            flex: 0 0 percentage($i / 12);
+            max-width: percentage($i / 12);
+        }
     }
 }
 
@@ -58,17 +69,17 @@
     .pc-o-#{$i} {
         margin-left: percentage($i / 12);
     }
+}
 
-    .m-o-#{$i} {
-        margin-left: percentage($i / 12);
+@media (max-width: 768px) {
+    @for $i from 0 through 11 {
+        .m-o-#{$i} {
+            margin-left: percentage($i / 12);
+        }
     }
 }
 
 /* "hidden on mobile" */
-.m-0 {
-    display: none;
-}
-
 @media (max-width: 768px) {
     .m-0 {
         display: none;

@@ -5,7 +5,7 @@ import styles from './status.module.scss';
 
 const cx = classNames.bind(styles);
 
-export function Status({ id, isStatus, handleChange }) {
+export function Status({ id, isStatus, handleChange, label }) {
     return (
         <div className={cx('onoffswitch')}>
             <input
@@ -14,10 +14,11 @@ export function Status({ id, isStatus, handleChange }) {
                 id={id}
                 defaultChecked={isStatus}
                 onChange={handleChange}
+                aria-label={label || 'Toggle status'}
             />
-            <label className={cx('onoffswitch-label')} htmlFor={id}>
-                <span className={cx('onoffswitch-inner')}></span>
-                <span className={cx('onoffswitch-switch')}></span>
+            <label className={cx('onoffswitch-label')} htmlFor={id} aria-hidden="true">
+                <span className={cx('onoffswitch-inner')} />
+                <span className={cx('onoffswitch-switch')} />
             </label>
         </div>
     );

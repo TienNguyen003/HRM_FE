@@ -7,6 +7,7 @@ import routes from '../../../../config/routes';
 import { BASE_URL } from '../../../../config/config';
 import { getDayOffCate, getAllUser, handleAlert, getUser } from '../../ingredient';
 import { useAuth } from '../../../../untils/AuthContext';
+import LibrarySelect from '../../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -183,13 +184,13 @@ export default function Create() {
                                                     <span className={cx('text-red')}> *</span>
                                                 </label>
                                                 <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <select id="user_id" className={cx('form-control', 'select')}>
+                                                    <LibrarySelect id="user_id" className={cx('form-control', 'select')}>
                                                         {user.map((item) => (
                                                             <option data-vacationhours={item.employee.vacationHours} key={item.id} value={item.employee.id}>
                                                                 {item.employee.name}
                                                             </option>
                                                         ))}
-                                                    </select>
+                                                    </LibrarySelect>
                                                 </div>
                                             </div>
                                             <div className={cx('form-group', 'row', 'no-gutters')}>
@@ -198,13 +199,13 @@ export default function Create() {
                                                     <span className={cx('text-red')}> *</span>{' '}
                                                 </label>
                                                 <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <select id="day_off_category_id" className={cx('form-control', 'select')}>
+                                                    <LibrarySelect id="day_off_category_id" className={cx('form-control', 'select')}>
                                                         {dayOff.map((item) => (
                                                             <option key={item.id} value={item.id}>
                                                                 {item.nameDay}
                                                             </option>
                                                         ))}
-                                                    </select>
+                                                    </LibrarySelect>
                                                 </div>
                                             </div>
                                             <div className={cx('form-group', 'row', 'no-gutters')}>

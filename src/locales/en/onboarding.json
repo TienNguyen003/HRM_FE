@@ -1,0 +1,60 @@
+{
+    "eyebrow": "People",
+    "title": "Onboarding",
+    "description": "Track onboarding tasks for new employees.",
+    "metrics": {
+        "total": "Total tasks",
+        "totalDetail": "All onboarding tasks"
+    },
+    "columns": {
+        "employee": "Employee",
+        "task": "Task",
+        "owner": "Owner",
+        "dueDate": "Due date",
+        "status": "Status",
+        "actions": "Actions"
+    },
+    "empty": {
+        "title": "No onboarding tasks",
+        "description": "Create onboarding tasks for new hires."
+    },
+    "errors": {
+        "loadTitle": "Unable to load onboarding",
+        "load": "Unable to load onboarding tasks."
+    },
+    "toasts": {
+        "created": "Onboarding task created.",
+        "createError": "Unable to create onboarding task.",
+        "updated": "Task updated.",
+        "updateError": "Unable to update task."
+    },
+    "modal": {
+        "title": "New onboarding task"
+    },
+    "form": {
+        "employee": "Employee",
+        "selectEmployee": "Select employee",
+        "task": "Task",
+        "owner": "Owner",
+        "dueDate": "Due date"
+    },
+    "actions": {
+        "new": "New task",
+        "complete": "Complete",
+        "markComplete": "Mark complete",
+        "cancel": "Cancel",
+        "create": "Create",
+        "assignMentor": "Assign mentor",
+        "completeOnboarding": "Complete onboarding"
+    },
+    "steps": {
+        "welcome": "Welcome",
+        "documentation": "Documentation",
+        "training": "Training",
+        "introduction": "Introduction"
+    },
+    "welcome": {
+        "title": "Welcome to the team!",
+        "description": "We're glad you're here."
+    }
+}

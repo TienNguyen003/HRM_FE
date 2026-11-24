@@ -95,23 +95,13 @@ export default function ChangePass() {
                                             </label>
                                             <div className={cx('pc-8')}>
                                                 <div className={cx('input-group', 'row', 'no-gutters')}>
-                                                    <div
-                                                        className={cx('pc-10')}
-                                                        style={{
-                                                            border: '1px solid #ced4da',
-                                                            display: 'flex',
-                                                            alignItems: 'center',
-                                                            textAlign: 'center',
-                                                            cursor: 'pointer',
-                                                        }}
-                                                    >
+                                                    <div className={cx('pc-10', 'password-field')}>
                                                         <input
                                                             type="password"
-                                                            className={cx('form-control', 'pc-11', 'input-10')}
+                                                            className={cx('form-control', 'pc-11', 'input-10', 'password-input')}
                                                             id="password"
                                                             placeholder="Nhập mật khẩu hoặc dùng tính năng tạo tự động"
                                                             onChange={(e) => changePassword(e)}
-                                                            style={{ marginBottom: 0, border: 'unset' }}
                                                         />
                                                         <i className={cx('fa-solid fa-eye', 'pc-1')} id="iconShow" onClick={() => tooglePass(true)}></i>
                                                         <i

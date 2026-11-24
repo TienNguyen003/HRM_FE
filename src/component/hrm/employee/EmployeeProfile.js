@@ -2,22 +2,18 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import classNames from 'classnames/bind';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import { hrmService } from '../../../services/hrmService';
 import { useAuth } from '../../../untils/AuthContext';
 import { ConfirmDialog, EmptyState, ErrorState, LoadingState, Modal, PageHeader, StatusBadge, Tabs } from '../common/ui';
 import styles from '../hrm-pages.module.scss';
+import LibrarySelect from '../common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
-const tabItems = [
-    { id: 'overview', label: 'Overview', icon: 'fas fa-user' },
-    { id: 'attendance', label: 'Attendance', icon: 'fas fa-calendar-check' },
-    { id: 'leave', label: 'Leave', icon: 'fas fa-plane' },
-    { id: 'documents', label: 'Documents', icon: 'fas fa-file' },
-    { id: 'activity', label: 'Activity', icon: 'fas fa-clock-rotate-left' },
-];
 
 export default function EmployeeProfile() {
+    const { t } = useTranslation(['employeeProfile', 'translation']);
     const { id } = useParams();
     const navigate = useNavigate();
     const { state, redirectLogin, checkRolePermission } = useAuth();
@@ -36,6 +32,14 @@ export default function EmployeeProfile() {
     const [uploadError, setUploadError] = useState('');
     const [submittingUpload, setSubmittingUpload] = useState(false);
 
+    const tabItems = [
+        { id: 'overview', label: t('tabItems.overview'), icon: 'fas fa-user' },
+        { id: 'attendance', label: t('tabItems.attendance'), icon: 'fas fa-calendar-check' },
+        { id: 'leave', label: t('tabItems.leave'), icon: 'fas fa-plane' },
+        { id: 'documents', label: t('tabItems.documents'), icon: 'fas fa-file' },
+        { id: 'activity', label: t('tabItems.activity'), icon: 'fas fa-clock-rotate-left' },
+    ];
+
     const loadEmployee = useCallback(async () => {
         const result = await hrmService.getEmployeeById(id);
         setEmployee(result);
@@ -45,19 +49,19 @@ export default function EmployeeProfile() {
     const submitDocument = async (event) => {
         event.preventDefault();
         if (!uploadForm.name.trim()) {
-            setUploadError('Document name is required.');
+            setUploadError(t('documentNameRequired'));
             return;
         }
         setSubmittingUpload(true);
         try {
             await hrmService.addEmployeeDocument(id, uploadForm);
-            toast.success('Document uploaded successfully.');
+            toast.success(t('documentUploadedSuccessfully'));
             setUploadOpen(false);
             setUploadForm({ name: '', type: 'Contract', size: '1.0 MB', expires: '' });
             setUploadError('');
             await loadEmployee();
         } catch (uploadError) {
-            setUploadError('Unable to upload this document.');
+            setUploadError(t('unableToUploadDocument'));
         } finally {
             setSubmittingUpload(false);
         }
@@ -68,11 +72,11 @@ export default function EmployeeProfile() {
         setRemovingDocument(true);
         try {
             await hrmService.removeEmployeeDocument(id, documentTarget.id);
-            toast.success('Document removed.');
+            toast.success(t('documentRemoved'));
             setDocumentTarget(null);
             await loadEmployee();
         } catch (removeError) {
-            toast.error('Unable to remove the document.');
+            toast.error(t('unableToRemoveDocument'));
         } finally {
             setRemovingDocument(false);
         }
@@ -93,19 +97,19 @@ export default function EmployeeProfile() {
     const submitEdit = async (event) => {
         event.preventDefault();
         const errors = {};
-        if (!editForm.name.trim()) errors.name = 'Employee name is required.';
-        if (!editForm.position.trim()) errors.position = 'Position is required.';
-        if (editForm.phone && !/^[+\d\s().-]{7,}$/.test(editForm.phone)) errors.phone = 'Enter a valid phone number.';
+        if (!editForm.name.trim()) errors.name = t('employeeNameRequired');
+        if (!editForm.position.trim()) errors.position = t('positionRequired');
+        if (editForm.phone && !/^[+\d\s().-]{7,}$/.test(editForm.phone)) errors.phone = t('validPhoneNumber');
         setEditErrors(errors);
         if (Object.keys(errors).length) return;
         const updated = await hrmService.updateEmployee(id, editForm);
         if (!updated) {
-            setEditErrors({ form: 'Employee could not be updated.' });
+            setEditErrors({ form: t('employeeCouldNotBeUpdated') });
             return;
         }
         setEmployee((current) => ({ ...current, ...updated }));
         setEditOpen(false);
-        toast.success('Employee profile updated.');
+        toast.success(t('employeeProfileUpdated'));
     };
 
     useEffect(() => {
@@ -126,7 +130,7 @@ export default function EmployeeProfile() {
             setLoading(false);
         }).catch(() => {
             if (!active) return;
-            setError('Unable to load employee profile. Please try again.');
+            setError(t('unableToLoadEmployeeProfile'));
             setLoading(false);
         });
         return () => { active = false; };
@@ -134,22 +138,42 @@ export default function EmployeeProfile() {
 
     if (loading) return <div className={cx('hrmPage')}><LoadingState rows={7} /></div>;
     if (error) {
-        return <div className={cx('hrmPage')}><ErrorState title="Unable to load employee profile" description={error} onRetry={() => loadEmployee()} /></div>;
+        return <div className={cx('hrmPage')}><ErrorState title={t('unableToLoadEmployeeProfile')} description={error} onRetry={() => loadEmployee()} /></div>;
     }
     if (!employee) {
-        return <div className={cx('hrmPage')}><EmptyState title="Employee not found" description="This record may have been removed from the directory." action={<button type="button" className={cx('btnPrimary')} onClick={() => navigate(-1)}>Go back</button>} icon="fas fa-user-slash" /></div>;
+        return <div className={cx('hrmPage')}><EmptyState title={t('employeeNotFound')} description={t('recordRemoved')} action={<button type="button" className={cx('btnPrimary')} onClick={() => navigate(-1)}>{t('actions.back')}</button>} icon="fas fa-user-slash" /></div>;
     }
 
     return (
         <div className={cx('hrmPage')}>
-            <PageHeader eyebrow="People operations" title="Employee profile" description="A complete view of the employee record, job information and activity." actions={<button type="button" className={cx('btnSecondary')} onClick={() => navigate(-1)}><i className="fas fa-arrow-left" aria-hidden="true" />Back to directory</button>} />
+            <PageHeader
+                eyebrow={t('peopleOperations')}
+                title={t('employeeProfile')}
+                description="A complete view of the employee record, job information and activity."
+                actions={<button type="button" className={cx('btnSecondary')} onClick={() => navigate(-1)}><i className="fas fa-arrow-left" aria-hidden="true" />{t('actions.back')}</button>}
+            />
             <section className={cx('profileHero')}>
                 <span className={cx('avatar', 'avatarLarge')}>{employee.initials}</span>
-                <div className={cx('profileHeroText')}><h1>{employee.name}</h1><p>{employee.position} · {employee.department}</p><div className={cx('profileMeta')}><StatusBadge status={employee.status} /><span className={cx('statusBadge', 'status-neutral')}>{employee.employmentType}</span><span className={cx('statusBadge', 'status-neutral')}>{employee.id}</span></div></div>
-                <div className={cx('profileActions')}><button type="button" className={cx('btnPrimary')} onClick={openEdit}><i className="fas fa-pen" aria-hidden="true" />Edit profile</button><button type="button" className={cx('btnSecondary')} onClick={() => navigate('/checks')}><i className="fas fa-calendar-check" aria-hidden="true" />View attendance</button></div>
+                <div className={cx('profileHeroText')}>
+                    <h1>{employee.name}</h1>
+                    <p>{employee.position} · {employee.department}</p>
+                    <div className={cx('profileMeta')}>
+                        <StatusBadge status={employee.status} />
+                        <span className={cx('statusBadge', 'status-neutral')}>{employee.employmentType}</span>
+                        <span className={cx('statusBadge', 'status-neutral')}>{employee.id}</span>
+                    </div>
+                </div>
+                <div className={cx('profileActions')}>
+                    <button type="button" className={cx('btnPrimary')} onClick={openEdit}>
+                        <i className="fas fa-pen" aria-hidden="true" />{t('actions.editProfile')}
+                    </button>
+                    <button type="button" className={cx('btnSecondary')} onClick={() => navigate('/checks')}>
+                        <i className="fas fa-calendar-check" aria-hidden="true" />{t('actions.viewAttendance')}
+                    </button>
+                </div>
             </section>
             <section className={cx('section')}>
-                <Tabs items={tabItems} activeTab={tab} onChange={setTab} label="Employee profile sections" />
+                <Tabs items={tabItems} activeTab={tab} onChange={setTab} label={t('employeeProfileSections')} />
                 <div className={cx('profileTabContent')}>
                     {tab === 'overview' && <Overview employee={employee} />}
                     {tab === 'attendance' && <Attendance employee={employee} />}
@@ -158,50 +182,50 @@ export default function EmployeeProfile() {
                     {tab === 'activity' && <Activity employee={employee} />}
                 </div>
             </section>
-            <Modal open={editOpen} title="Edit employee profile" description="Update the employee information available in this frontend workspace." onClose={() => setEditOpen(false)} footer={<><button type="button" className={cx('btnSecondary')} onClick={() => setEditOpen(false)}>Cancel</button><button type="submit" form="edit-employee-form" className={cx('btnPrimary')}>Save changes</button></>}>
+            <Modal open={editOpen} title={t('editProfile')} description={t('editProfileDescription')} onClose={() => setEditOpen(false)} footer={<><button type="button" className={cx('btnSecondary')} onClick={() => setEditOpen(false)}>{t('cancel')}</button><button type="submit" form="edit-employee-form" className={cx('btnPrimary')}>{t('saveChanges')}</button></>}>
                 <form id="edit-employee-form" className={cx('formGrid')} onSubmit={submitEdit} noValidate>
-                    <label className={cx('formField')}><span>Employee name *</span><input name="name" value={editForm.name} onChange={updateEditField} />{editErrors.name && <small className={cx('formError')}>{editErrors.name}</small>}</label>
-                    <label className={cx('formField')}><span>Position *</span><input name="position" value={editForm.position} onChange={updateEditField} />{editErrors.position && <small className={cx('formError')}>{editErrors.position}</small>}</label>
-                    <label className={cx('formField')}><span>Department</span><select name="department" value={editForm.department} onChange={updateEditField}><option>Engineering</option><option>Product & Design</option><option>People & Culture</option><option>Finance</option><option>Executive</option></select></label>
-                    <label className={cx('formField')}><span>Phone</span><input name="phone" value={editForm.phone} onChange={updateEditField} />{editErrors.phone && <small className={cx('formError')}>{editErrors.phone}</small>}</label>
+                    <label className={cx('formField')}><span>{t('employeeName')}</span><input name="name" value={editForm.name} onChange={updateEditField} />{editErrors.name && <small className={cx('formError')}>{editErrors.name}</small>}</label>
+                    <label className={cx('formField')}><span>{t('position')}</span><input name="position" value={editForm.position} onChange={updateEditField} />{editErrors.position && <small className={cx('formError')}>{editErrors.position}</small>}</label>
+                    <label className={cx('formField')}><span>{t('department')}</span><LibrarySelect name="department" value={editForm.department} onChange={updateEditField}><option>Engineering</option><option>Product & Design</option><option>People & Culture</option><option>Finance</option><option>Executive</option></LibrarySelect></label>
+                    <label className={cx('formField')}><span>{t('phone')}</span><input name="phone" value={editForm.phone} onChange={updateEditField} />{editErrors.phone && <small className={cx('formError')}>{editErrors.phone}</small>}</label>
                     {editErrors.form && <p className={cx('formError', 'formFieldFull')}>{editErrors.form}</p>}
                 </form>
             </Modal>
             <Modal
                 open={uploadOpen}
-                title="Upload document"
-                description="Attach a document to this employee profile."
+                title={t('uploadDocument')}
+                description={t('uploadDocumentDescription')}
                 onClose={() => setUploadOpen(false)}
                 footer={(
                     <>
-                        <button type="button" className={cx('btnSecondary')} onClick={() => setUploadOpen(false)} disabled={submittingUpload}>Cancel</button>
+                        <button type="button" className={cx('btnSecondary')} onClick={() => setUploadOpen(false)} disabled={submittingUpload}>{t('cancel')}</button>
                         <button type="submit" form="upload-document-form" className={cx('btnPrimary')} disabled={submittingUpload}>
-                            {submittingUpload && <i className="fas fa-spinner fa-spin" aria-hidden="true" />}Upload
+                            {submittingUpload && <i className="fas fa-spinner fa-spin" aria-hidden="true" />}{t('upload')}
                         </button>
                     </>
                 )}
             >
                 <form id="upload-document-form" className={cx('formGrid')} onSubmit={submitDocument} noValidate>
                     <div className={cx('formField', 'formFieldFull')}>
-                        <span>File name *</span>
-                        <input name="name" value={uploadForm.name} onChange={(event) => { setUploadForm((current) => ({ ...current, name: event.target.value })); setUploadError(''); }} placeholder="e.g. Employment Contract.pdf" />
+                        <span>{t('fileName')}</span>
+                        <input name="name" value={uploadForm.name} onChange={(event) => { setUploadForm((current) => ({ ...current, name: event.target.value })); setUploadError(''); }} placeholder={t('fileNamePlaceholder')} />
                         {uploadError && <small className={cx('formError')}>{uploadError}</small>}
                     </div>
                     <label className={cx('formField')}>
-                        <span>Type</span>
-                        <select name="type" value={uploadForm.type} onChange={(event) => setUploadForm((current) => ({ ...current, type: event.target.value }))}>
+                        <span>{t('type')}</span>
+                        <LibrarySelect name="type" value={uploadForm.type} onChange={(event) => setUploadForm((current) => ({ ...current, type: event.target.value }))}>
                             <option>Contract</option>
                             <option>Identity</option>
                             <option>Certificate</option>
                             <option>Other</option>
-                        </select>
+                        </LibrarySelect>
                     </label>
                     <div className={cx('formField')}>
-                        <span>Size</span>
+                        <span>{t('size')}</span>
                         <input name="size" value={uploadForm.size} onChange={(event) => setUploadForm((current) => ({ ...current, size: event.target.value }))} />
                     </div>
                     <div className={cx('formField', 'formFieldFull')}>
-                        <span>Expires (optional)</span>
+                        <span>{t('expires')}</span>
                         <input type="date" name="expires" value={uploadForm.expires} onChange={(event) => setUploadForm((current) => ({ ...current, expires: event.target.value }))} />
                     </div>
                 </form>
@@ -209,9 +233,9 @@ export default function EmployeeProfile() {
 
             <ConfirmDialog
                 open={Boolean(documentTarget)}
-                title="Remove document"
-                message={`${documentTarget?.name || 'This document'} will be permanently removed from the employee profile. This action cannot be undone.`}
-                confirmLabel="Remove document"
+                title={t('removeDocument')}
+                message={t('removeDocumentMessage', { name: documentTarget?.name || 'This document' })}
+                confirmLabel={t('removeDocumentConfirm')}
                 loading={removingDocument}
                 onConfirm={confirmRemoveDocument}
                 onClose={() => setDocumentTarget(null)}
@@ -222,33 +246,44 @@ export default function EmployeeProfile() {
 
 
 function Overview({ employee }) {
+    const { t } = useTranslation(['employeeProfile', 'translation']);
     return <div className={cx('overviewGrid')}>
-        <InfoSection title="Personal information" items={[['Employee ID', employee.id], ['Full name', employee.name], ['Location', employee.location], ['Employment type', employee.employmentType]]} />
-        <InfoSection title="Job information" items={[['Position', employee.position], ['Department', employee.department], ['Manager', employee.manager], ['Joining date', employee.joinedDate]]} />
-        <InfoSection title="Contact information" items={[['Email', employee.email], ['Phone', employee.phone], ['Attendance rate', `${employee.attendanceRate}%`], ['Leave balance', `${employee.leaveBalance} days`]]} />
-        <InfoSection title="Organization" items={[['Team goals', employee.goals], ['Employment status', employee.status], ['Work location', employee.location], ['Profile access', 'HR & manager']]} />
+        <InfoSection title={t('overview.personalInformation')} items={[ [t('overviewItems.employeeId'), employee.id], [t('overviewItems.fullName'), employee.name], [t('overviewItems.location'), employee.location], [t('overviewItems.employmentType'), employee.employmentType] ]} />
+        <InfoSection title={t('overview.jobInformation')} items={[ [t('overviewItems.position'), employee.position], [t('overviewItems.department'), employee.department], [t('overviewItems.manager'), employee.manager], [t('overviewItems.joiningDate'), employee.joinedDate] ]} />
+        <InfoSection title={t('overview.contactInformation')} items={[ [t('overviewItems.email'), employee.email], [t('overviewItems.phone'), employee.phone], [t('overviewItems.attendanceRate'), `${employee.attendanceRate}%`], [t('overviewItems.leaveBalance'), `${employee.leaveBalance} days`] ]} />
+        <InfoSection title={t('overview.organization')} items={[ [t('overviewItems.teamGoals'), employee.goals], [t('overviewItems.employmentStatus'), employee.status], [t('overviewItems.workLocation'), employee.location], [t('overviewItems.profileAccess'), 'HR & manager'] ]} />
     </div>;
 }
 
 function InfoSection({ title, items }) {
-    return <section><h2 className={cx('infoSectionTitle')}>{title}</h2><dl className={cx('infoGrid')}>{items.map(([label, value]) => <div className={cx('infoItem')} key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>;
+    return <section className={cx('infoCard')}><h2 className={cx('infoSectionTitle')}>{title}</h2><dl className={cx('infoGrid')}>{items.map(([label, value]) => <div className={cx('infoItem')} key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl></section>;
 }
 
 function Attendance({ employee }) {
-    if (!employee.attendance.length) return <EmptyState title="No attendance records" description="Attendance history will appear here when it is available." />;
-    return <div><div className={cx('profileSummary')}><MetricMini label="Attendance rate" value={`${employee.attendanceRate}%`} tone="success" /><MetricMini label="Days recorded" value={employee.attendance.length} tone="info" /><MetricMini label="Late arrivals" value={employee.attendance.filter((item) => item.status === 'Late').length} tone="warning" /></div><AttendanceTable rows={employee.attendance} /></div>;
+    const { t } = useTranslation(['employeeProfile', 'translation']);
+    if (!employee.attendance.length) return <EmptyState title={t('attendance.noRecords')} description={t('attendance.noRecordsDesc')} />;
+    return <div><div className={cx('profileSummary')}>
+        <MetricMini label={t('attendance.attendanceRate')} value={`${employee.attendanceRate}%`} tone="success" />
+        <MetricMini label={t('attendance.daysRecorded')} value={employee.attendance.length} tone="info" />
+        <MetricMini label={t('attendance.lateArrivals')} value={employee.attendance.filter((item) => item.status === 'Late').length} tone="warning" />
+    </div><AttendanceTable rows={employee.attendance} /></div>;
 }
 
 function AttendanceTable({ rows }) {
-    return <div className={cx('dataTableWrap')}><table className={cx('dataTable')}><thead><tr><th>Date</th><th>Check in</th><th>Check out</th><th>Working hours</th><th>Status</th></tr></thead><tbody>{rows.map((row) => <tr key={row.date}><td>{row.date}</td><td>{row.checkIn}</td><td>{row.checkOut}</td><td>{row.hours}</td><td><StatusBadge status={row.status} /></td></tr>)}</tbody></table></div>;
+    const { t } = useTranslation(['employeeProfile', 'translation']);
+    return <div className={cx('dataTableWrap')}><table className={cx('dataTable')}>
+        <thead><tr><th>{t('attendance.date')}</th><th>{t('attendance.checkIn')}</th><th>{t('attendance.checkOut')}</th><th>{t('attendance.workingHours')}</th><th>{t('attendance.status')}</th></tr></thead>
+        <tbody>{rows.map((row) => <tr key={row.date}><td>{row.date}</td><td>{row.checkIn}</td><td>{row.checkOut}</td><td>{row.hours}</td><td><StatusBadge status={row.status} /></td></tr>)}</tbody>
+    </table></div>;
 }
 
 function Documents({ employee, onRemove, onAdd }) {
+    const { t } = useTranslation(['employeeProfile', 'translation']);
     return (
         <div>
             <div className={cx('documentsHeader')}>
-                <p className={cx('formHint')}>{employee.documents.length} document{employee.documents.length === 1 ? '' : 's'} on file.</p>
-                <button type="button" className={cx('btnSecondary')} onClick={onAdd}><i className="fas fa-cloud-arrow-up" aria-hidden="true" />Upload document</button>
+                <p className={cx('formHint')}>{t('documents.count', { count: employee.documents.length })}</p>
+                <button type="button" className={cx('btnSecondary')} onClick={onAdd}><i className="fas fa-cloud-arrow-up" aria-hidden="true" />{t('documents.upload')}</button>
             </div>
             {employee.documents.length ? (
                 <div className={cx('documentList')}>
@@ -260,37 +295,38 @@ function Documents({ employee, onRemove, onAdd }) {
                                 <span>{document.type} · {document.size} · Updated {document.updated}{document.expires ? ` · Expires ${document.expires}` : ''}</span>
                             </div>
                             <div className={cx('tableActions')}>
-                                <button type="button" className={cx('btnGhost')} aria-label={`Preview ${document.name}`}><i className="fas fa-eye" aria-hidden="true" />Preview</button>
+                                <button type="button" className={cx('btnGhost')} aria-label={t('documents.preview', { name: document.name })}><i className="fas fa-eye" aria-hidden="true" />{t('documents.preview')}</button>
                                 <button type="button" className={cx('tableAction', 'dangerAction')} title="Remove document" aria-label={`Remove ${document.name}`} onClick={() => onRemove?.(document)}><i className="fas fa-trash" aria-hidden="true" /></button>
                             </div>
                         </div>
                     ))}
                 </div>
             ) : (
-                <EmptyState title="No documents" description="Upload a contract, identity document or certificate to start building this profile." icon="fas fa-file" action={<button type="button" className={cx('btnPrimary')} onClick={onAdd}>Upload document</button>} />
+                <EmptyState title={t('documents.noDocuments')} description={t('documents.noDocumentsDesc')} icon="fas fa-file" action={<button type="button" className={cx('btnPrimary')} onClick={onAdd}>{t('documents.upload')}</button>} />
             )}
         </div>
     );
 }
 
 function Leave({ employee }) {
+    const { t } = useTranslation(['employeeProfile', 'translation']);
     const balance = employee.balance;
     return (
         <div className={cx('leaveBalance')}>
             {balance ? (
                 <div className={cx('profileSummary')}>
-                    <MetricMini label="Annual remaining" value={`${Math.max(0, balance.annual.total - balance.annual.used - balance.annual.pending)} days`} tone="success" />
-                    <MetricMini label="Annual used" value={`${balance.annual.used} / ${balance.annual.total}`} tone="info" />
-                    <MetricMini label="Pending" value={`${balance.annual.pending} days`} tone="warning" />
-                    <MetricMini label="Sick used" value={`${balance.sick.used} / ${balance.sick.total}`} tone="primary" />
+                    <MetricMini label={t('leave.annualRemaining')} value={`${Math.max(0, balance.annual.total - balance.annual.used - balance.annual.pending)} days`} tone="success" />
+                    <MetricMini label={t('leave.annualUsed')} value={`${balance.annual.used} / ${balance.annual.total}`} tone="info" />
+                    <MetricMini label={t('leave.pending')} value={`${balance.annual.pending} days`} tone="warning" />
+                    <MetricMini label={t('leave.sickUsed')} value={`${balance.sick.used} / ${balance.sick.total}`} tone="primary" />
                 </div>
             ) : (
-                <EmptyState title="No leave balance" description="Leave balances will appear here once they are assigned." icon="fas fa-scale-balanced" />
+                <EmptyState title={t('leave.noBalance')} description={t('leave.noBalanceDesc')} icon="fas fa-scale-balanced" />
             )}
             {employee.leave.length ? (
                 <div className={cx('dataTableWrap')}>
                     <table className={cx('dataTable')}>
-                        <thead><tr><th>Type</th><th>Period</th><th>Days</th><th>Status</th><th>Approver</th></tr></thead>
+                        <thead><tr><th>{t('leave.type')}</th><th>{t('leave.period')}</th><th>{t('leave.days')}</th><th>{t('leave.status')}</th><th>{t('leave.approver')}</th></tr></thead>
                         <tbody>
                             {employee.leave.map((item) => (
                                 <tr key={item.id}>
@@ -305,17 +341,17 @@ function Leave({ employee }) {
                     </table>
                 </div>
             ) : (
-                <EmptyState title="No leave requests" description="This employee has not submitted any leave requests yet." icon="fas fa-plane" />
+                <EmptyState title={t('leave.noRequests')} description={t('leave.noRequestsDesc')} icon="fas fa-plane" />
             )}
         </div>
     );
 }
 
 function Activity({ employee }) {
-    return employee.activity.length ? <ul className={cx('activityList')}>{employee.activity.map((item) => <li className={cx('activityItem')} key={`${item.type}-${item.date}`}><span className={cx('activityIcon')}><i className={item.icon} aria-hidden="true" /></span><div className={cx('activityContent')}><strong>{item.type}</strong><p>{item.detail}</p><time>{item.date}</time></div></li>)}</ul> : <EmptyState title="No activity yet" description="Profile changes will appear here." icon="fas fa-clock-rotate-left" />;
+    const { t } = useTranslation(['employeeProfile', 'translation']);
+    return employee.activity.length ? <ul className={cx('activityList')}>{employee.activity.map((item) => <li className={cx('activityItem')} key={`${item.type}-${item.date}`}><span className={cx('activityIcon')}><i className={item.icon} aria-hidden="true" /></span><div className={cx('activityContent')}><strong>{item.type}</strong><p>{item.detail}</p><time>{item.date}</time></div></li>)}</ul> : <EmptyState title={t('activity.noActivity')} description={t('activity.noActivityDesc')} icon="fas fa-clock-rotate-left" />;
 }
 
 function MetricMini({ label, value, tone = 'primary' }) {
     return <div className={cx('metricMini', `mini-${tone}`)}><span>{label}</span><strong>{value}</strong></div>;
 }
-

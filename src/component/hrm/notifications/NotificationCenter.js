@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import classNames from 'classnames/bind';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
@@ -10,6 +11,7 @@ import styles from '../hrm-pages.module.scss';
 const cx = classNames.bind(styles);
 
 export default function NotificationCenter() {
+    const { t } = useTranslation(['notifications', 'translation']);
     const { state, redirectLogin } = useAuth();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -22,11 +24,11 @@ export default function NotificationCenter() {
         try {
             setItems(await hrmService.getNotifications());
         } catch (loadError) {
-            setError('Unable to load notifications. Please try again.');
+            setError(t('errors.load'));
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         if (!state.isAuthenticated) {
@@ -44,7 +46,7 @@ export default function NotificationCenter() {
             await hrmService.markNotificationRead(id);
             setItems((current) => current.map((item) => item.id === id ? { ...item, unread: false } : item));
         } catch (readError) {
-            toast.error('Unable to update this notification.');
+            toast.error(t('toasts.updateError'));
         }
     };
 
@@ -52,24 +54,28 @@ export default function NotificationCenter() {
         try {
             await hrmService.markAllNotificationsRead();
             setItems((current) => current.map((item) => ({ ...item, unread: false })));
-            toast.success('All notifications marked as read.');
+            toast.success(t('toasts.allRead'));
         } catch (allError) {
-            toast.error('Unable to mark notifications as read.');
+            toast.error(t('toasts.markAllError'));
         }
     };
 
     return (
         <div className={cx('hrmPage')}>
-            <PageHeader eyebrow="Workspace updates" title="Notifications" description="Stay on top of requests, people changes and work that needs attention." actions={<button type="button" className={cx('btnSecondary')} onClick={markAllRead} disabled={!unreadCount}><i className="fas fa-check-double" aria-hidden="true" />Mark all as read</button>} />
+            <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('description')} actions={<button type="button" className={cx('btnSecondary')} onClick={markAllRead} disabled={!unreadCount}><i className="fas fa-check-double" aria-hidden="true" />{t('actions.markAllRead')}</button>} />
             <section className={cx('section')}>
-                <div className={cx('sectionHeader')}><div><h2>Notification center</h2><p>{unreadCount} unread updates</p></div><div className={cx('toolbarActions')}><button type="button" className={cx(filter === 'all' ? 'btnPrimary' : 'btnSecondary')} onClick={() => setFilter('all')}>All</button><button type="button" className={cx(filter === 'unread' ? 'btnPrimary' : 'btnSecondary')} onClick={() => setFilter('unread')}>Unread</button></div></div>
-                {loading ? <LoadingState rows={5} /> : error ? <ErrorState title="Unable to load notifications" description={error} onRetry={loadNotifications} /> : filteredItems.length === 0 ? <EmptyState title="You are all caught up" description="There are no notifications to show in this view." icon="fas fa-bell-slash" action={filter === 'unread' ? <button type="button" className={cx('btnSecondary')} onClick={() => setFilter('all')}>Show all notifications</button> : null} /> : <NotificationList items={filteredItems} onRead={markRead} />}
+                <div className={cx('sectionHeader')}><div><h2>{t('center.title')}</h2><p>{t('center.unreadCount', { count: unreadCount })}</p></div><div className={cx('toolbarActions')}><button type="button" className={cx(filter === 'all' ? 'btnPrimary' : 'btnSecondary')} onClick={() => setFilter('all')}>{t('center.all')}</button><button type="button" className={cx(filter === 'unread' ? 'btnPrimary' : 'btnSecondary')} onClick={() => setFilter('unread')}>{t('center.unread')}</button></div></div>
+                {loading ? <LoadingState rows={5} /> : error ? <ErrorState title={t('errors.loadTitle')} description={error} onRetry={loadNotifications} /> : filteredItems.length === 0 ? <EmptyState title={t('empty.title')} description={t('empty.description')} icon="fas fa-bell-slash" action={filter === 'unread' ? <button type="button" className={cx('btnSecondary')} onClick={() => setFilter('all')}>{t('empty.showAll')}</button> : null} /> : <NotificationList items={filteredItems} onRead={markRead} />}
             </section>
         </div>
     );
 }
 
 function NotificationList({ items, onRead }) {
+    const { t } = useTranslation(['notifications', 'translation']);
+    // Group values come from the service data and drive the filtering below,
+    // so they stay raw; only the heading text is translated.
     const groups = ['Today', 'Yesterday', 'Earlier'];
-    return <div className={cx('notificationGroups')}>{groups.map((group) => { const groupItems = items.filter((item) => item.group === group); if (!groupItems.length) return null; return <section key={group}><h2 className={cx('notificationGroup')}>{group}</h2><div className={cx('notificationList')}>{groupItems.map((item) => <button type="button" className={cx('notificationRow', { unread: item.unread })} key={item.id} onClick={() => onRead(item.id)} aria-label={item.title}><span className={cx('notificationIcon', `tone-${item.tone}`)}><i className={item.icon} aria-hidden="true" /></span><span className={cx('notificationBody')}><strong>{item.title}</strong><span>{item.detail}</span><time>{item.date}</time></span><StatusBadge status={item.unread ? 'Pending' : 'Archived'}>{item.unread ? 'Unread' : 'Read'}</StatusBadge>{item.unread && <span className={cx('unreadDot')} aria-label="Unread" />}</button>)}</div></section>; })}</div>;
+    const groupLabels = { Today: t('groups.today'), Yesterday: t('groups.yesterday'), Earlier: t('groups.earlier') };
+    return <div className={cx('notificationGroups')}>{groups.map((group) => { const groupItems = items.filter((item) => item.group === group); if (!groupItems.length) return null; return <section key={group}><h2 className={cx('notificationGroup')}>{groupLabels[group] || group}</h2><div className={cx('notificationList')}>{groupItems.map((item) => <button type="button" className={cx('notificationRow', { unread: item.unread })} key={item.id} onClick={() => onRead(item.id)} aria-label={item.title}><span className={cx('notificationIcon', `tone-${item.tone}`)}><i className={item.icon} aria-hidden="true" /></span><span className={cx('notificationBody')}><strong>{item.title}</strong><span>{item.detail}</span><time>{item.date}</time></span><StatusBadge status={item.unread ? 'Pending' : 'Archived'}>{item.unread ? t('status.unread') : t('status.read')}</StatusBadge>{item.unread && <span className={cx('unreadDot')} aria-label={t('status.unread')} />}</button>)}</div></section>; })}</div>;
 }

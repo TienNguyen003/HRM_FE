@@ -22,12 +22,22 @@
     width: 100%;
     max-width: var(--hrm-content-max);
     margin: 0 auto;
-    padding: var(--hrm-sp-6) var(--hrm-sp-6) var(--hrm-sp-10);
+    padding: var(--hrm-sp-6) var(--hrm-sp-8) var(--hrm-sp-10);
 }
 
+/* Form-only pages (modals, create flows) get a tighter measure so a few
+   fields are not spread across the full canvas. */
+.narrowPage {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: var(--hrm-sp-6) var(--hrm-sp-8) var(--hrm-sp-10);
+}
+
+/* The canonical surface: hairline border, 12px radius, no heavy shadow. */
 .section {
-    margin-top: var(--hrm-sp-6);
-    padding: var(--hrm-sp-5);
+    margin-top: var(--hrm-sp-5);
+    padding: var(--hrm-sp-5) var(--hrm-sp-6);
     border: 1px solid var(--hrm-border);
     border-radius: var(--hrm-r-lg);
     background: var(--hrm-surface);
@@ -39,6 +49,9 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: var(--hrm-sp-4);
+    /* A tab rail that no longer fits drops to its own line instead of being
+       clipped against the card edge. */
+    flex-wrap: wrap;
     margin-bottom: var(--hrm-sp-5);
 }
 
@@ -46,15 +59,230 @@
     margin: 0;
     color: var(--hrm-text);
     font-size: var(--hrm-fs-2xl);
-    font-weight: var(--hrm-fw-bold);
+    font-weight: var(--hrm-fw-semibold);
     letter-spacing: var(--hrm-ls-tight);
 }
 
 .sectionHeader p {
     margin: 4px 0 0;
     color: var(--hrm-muted);
-    font-size: var(--hrm-fs-md);
+    font-size: var(--hrm-fs-base);
     line-height: var(--hrm-lh-base);
+}
+
+/* ============================================================================
+ * DETAIL PAGE SYSTEM — hero identity, welcome panels, mini metrics, actions
+ * ----------------------------------------------------------------------------
+ * These classes are consumed by EmployeeProfile, EmployeeDashboard,
+ * Performance and the unrouted module pages via this module's `cx`. They used
+ * to be referenced in markup with NO definition anywhere, which is why the
+ * hero and mini-metrics rendered as unstyled inline text. ONE avatar spec
+ * lives here (bound to this module); the shared `Avatar` component in
+ * ui.module.scss is the other — keep the two in sync.
+ * ========================================================================== */
+.avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    border-radius: var(--hrm-r-pill);
+    background: var(--hrm-primary-soft-2);
+    color: var(--hrm-primary-active);
+    font-weight: var(--hrm-fw-bold);
+    letter-spacing: 0.02em;
+    user-select: none;
+}
+
+.avatarLarge {
+    width: 84px;
+    height: 84px;
+    font-size: var(--hrm-fs-4xl);
+}
+
+/* Page-level hero: identity + primary actions, one balanced strip. */
+.profileHero {
+    display: flex;
+    align-items: center;
+    gap: var(--hrm-sp-5);
+    margin-top: var(--hrm-sp-5);
+    padding: var(--hrm-sp-5) var(--hrm-sp-6);
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-lg);
+    background: var(--hrm-surface);
+    box-shadow: var(--hrm-sh-xs);
+}
+
+.profileHeroText {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    flex: 1;
+}
+
+.profileHeroText h1 {
+    margin: 0;
+    color: var(--hrm-text);
+    font-size: var(--hrm-fs-3xl);
+    font-weight: var(--hrm-fw-semibold);
+    letter-spacing: var(--hrm-ls-tight);
+    line-height: var(--hrm-lh-tight);
+}
+
+.profileHeroText p {
+    margin: 0;
+    color: var(--hrm-text-3);
+    font-size: var(--hrm-fs-md);
+}
+
+.profileMeta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hrm-sp-2);
+    margin-top: 2px;
+}
+
+.profileActions {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    gap: var(--hrm-sp-2);
+    margin-left: auto;
+}
+
+/* Welcome band used by the employee dashboard — a calm tinted surface, not a
+   gradient banner. */
+.employeeWelcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--hrm-sp-5);
+    margin-top: 0;
+    background: var(--hrm-primary-soft);
+    border-color: var(--hrm-primary-border);
+    box-shadow: none;
+}
+
+.employeeWelcomeMain {
+    display: flex;
+    align-items: center;
+    gap: var(--hrm-sp-4);
+    min-width: 0;
+}
+
+.employeeWelcomeMain > div {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.employeeWelcomeMain h1 {
+    margin: 0;
+}
+
+.employeeAvatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--hrm-r-pill);
+    background: var(--hrm-primary);
+    color: var(--hrm-on-primary);
+    font-size: var(--hrm-fs-xl);
+    font-weight: var(--hrm-fw-bold);
+    letter-spacing: 0.02em;
+    user-select: none;
+}
+
+.employeeTitle {
+    margin: 0;
+    color: var(--hrm-text);
+    font-size: var(--hrm-fs-2xl);
+    line-height: var(--hrm-lh-tight);
+    letter-spacing: var(--hrm-ls-tight);
+}
+
+.employeeWelcomeMeta {
+    display: grid;
+    justify-items: end;
+    gap: var(--hrm-sp-2);
+    flex: none;
+}
+
+.employeeWelcomeMeta > span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--hrm-sp-2);
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-md);
+}
+
+/* Tabs need air between the tab rail and the panel below. */
+.profileTabContent {
+    margin-top: var(--hrm-sp-4);
+}
+
+/* Compact stat blocks (attendance / leave summaries). */
+.profileSummary,
+.leaveBalance {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: var(--hrm-sp-2);
+    margin-bottom: var(--hrm-sp-4);
+}
+
+.leaveBalance .profileSummary {
+    margin-bottom: 0;
+}
+
+.metricMini {
+    display: grid;
+    gap: 3px;
+    padding: var(--hrm-sp-3) var(--hrm-sp-4);
+    border: 1px solid var(--hrm-border);
+    border-left: 2px solid var(--hrm-primary);
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-surface);
+}
+
+.metricMini span {
+    overflow: hidden;
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-xs);
+    font-weight: var(--hrm-fw-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.metricMini strong {
+    color: var(--hrm-text);
+    font-size: var(--hrm-fs-xl);
+    font-weight: var(--hrm-fw-bold);
+    line-height: 1.15;
+    letter-spacing: var(--hrm-ls-tight);
+}
+
+.mini-success { border-left-color: var(--hrm-success); }
+.mini-info { border-left-color: var(--hrm-info); }
+.mini-warning { border-left-color: var(--hrm-warning); }
+.mini-primary { border-left-color: var(--hrm-primary); }
+.mini-danger { border-left-color: var(--hrm-danger); }
+
+/* Right-aligned monetary cells (payroll tables). */
+.text-right { text-align: right; }
+
+.text-success { color: var(--hrm-success); }
+
+/* Modal form footer actions. */
+.formActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--hrm-sp-2);
+    margin-top: var(--hrm-sp-4);
+    padding-top: var(--hrm-sp-4);
+    border-top: 1px solid var(--hrm-border-soft);
 }
 
 /* ---------------------------------------------------------------- grids --- */
@@ -66,7 +294,18 @@
 
 .metricGridFive { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .metricGridEight { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.metricGridCompact { gap: 10px; margin: 0 0 var(--hrm-sp-5); }
+.metricGridCompact { gap: 10px; margin: 0; }
+
+/* Direct grid-to-grid transitions keep the same 20px rhythm as sections. */
+.metricGrid + .employeeGrid,
+.metricGrid + .chartGrid,
+.metricGrid + .metricGrid,
+.metricGridCompact + .employeeGrid,
+.employeeWelcome + .metricGrid,
+.employeeWelcome + .metricGridCompact,
+.employeeWelcome + .employeeGrid {
+    margin-top: var(--hrm-sp-5);
+}
 
 .departmentGrid {
     display: grid;
@@ -83,7 +322,16 @@
 .overviewGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--hrm-sp-6);
+    gap: var(--hrm-sp-4);
+}
+
+/* Each information group is a subtle sub-panel inside the tab —
+   grouping without the double-card look. */
+.infoCard {
+    padding: var(--hrm-sp-4) var(--hrm-sp-5);
+    border: 1px solid var(--hrm-border-soft);
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-surface-2);
 }
 
 .reviewGrid {
@@ -116,14 +364,13 @@
 .statusSplitItem.status-info    { background: var(--hrm-info-soft);    border-color: var(--hrm-info-border); }
 .statusSplitItem.status-danger  { background: var(--hrm-danger-soft);  border-color: var(--hrm-danger-border); }
 
-
 /* -------------------------------------------------------------- toolbar --- */
 .toolbar {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     flex-wrap: wrap;
     gap: var(--hrm-sp-3);
-    margin-bottom: var(--hrm-sp-5);
+    margin-bottom: var(--hrm-sp-4);
 }
 
 .toolbarActions {
@@ -152,9 +399,9 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--hrm-sp-4);
-    margin-bottom: var(--hrm-sp-5);
-    padding: var(--hrm-sp-4);
-    border: 1px dashed var(--hrm-border-strong);
+    margin-bottom: var(--hrm-sp-4);
+    padding: var(--hrm-sp-4) var(--hrm-sp-5);
+    border: 1px solid var(--hrm-border);
     border-radius: var(--hrm-r-lg);
     background: var(--hrm-surface-2);
 }
@@ -165,9 +412,15 @@
     display: grid;
     gap: 6px;
     min-width: 160px;
-    color: var(--hrm-text-3);
+    color: var(--hrm-text-2);
     font-size: var(--hrm-fs-sm);
-    font-weight: var(--hrm-fw-semibold);
+    font-weight: var(--hrm-fw-medium);
+}
+
+/* Required marker — the asterisk inherits the danger tone. */
+.formField > span:first-child::after,
+.selectField > span:first-child::after {
+    content: '';
 }
 
 .selectField select,
@@ -183,7 +436,21 @@
     background: var(--hrm-control-bg);
     font-size: var(--hrm-fs-base);
     font-weight: var(--hrm-fw-normal);
-    transition: border-color var(--hrm-dur-fast) var(--hrm-ease), box-shadow var(--hrm-dur-fast) var(--hrm-ease);
+    transition:
+        border-color var(--hrm-dur-fast) var(--hrm-ease),
+        box-shadow var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+/* Native select chevron is replaced with a consistent caret. */
+.selectField select,
+.formField select {
+    appearance: none;
+    padding-right: var(--hrm-sp-8);
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill='none' stroke='%2364748b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' d='M3 4.5 6 7.5 9 4.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right var(--hrm-sp-3) center;
+    background-size: 14px 14px;
+    cursor: pointer;
 }
 
 .selectField select:hover,
@@ -199,6 +466,7 @@
 .formField textarea:focus {
     border-color: var(--hrm-primary);
     box-shadow: var(--hrm-ring);
+    outline: none;
 }
 
 .formField input[aria-invalid='true'],
@@ -207,7 +475,16 @@
     border-color: var(--hrm-danger);
 }
 
+.formField input[aria-invalid='true']:focus,
+.formField select[aria-invalid='true']:focus,
+.formField textarea[aria-invalid='true']:focus {
+    box-shadow: var(--hrm-ring-danger);
+}
+
 .formError {
+    display: flex;
+    align-items: center;
+    gap: 5px;
     margin: 0;
     color: var(--hrm-danger);
     font-size: var(--hrm-fs-xs);
@@ -216,7 +493,7 @@
 
 .formHint {
     margin: 0;
-    color: var(--hrm-muted-2);
+    color: var(--hrm-muted);
     font-size: var(--hrm-fs-xs);
     font-weight: var(--hrm-fw-normal);
 }
@@ -234,15 +511,16 @@
 .formGrid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--hrm-sp-4);
+    gap: var(--hrm-sp-4) var(--hrm-sp-5);
 }
 
 .formFieldFull { grid-column: 1 / -1; }
 
+/* A grouped block of related fields — the form equivalent of a card. */
 .formSection {
     margin: 0 0 var(--hrm-sp-2);
-    padding: var(--hrm-sp-4);
-    border: 1px solid var(--hrm-border-soft);
+    padding: var(--hrm-sp-4) var(--hrm-sp-5);
+    border: 1px solid var(--hrm-border);
     border-radius: var(--hrm-r-lg);
     background: var(--hrm-surface-2);
 }
@@ -250,14 +528,21 @@
 .formSection + .formSection { margin-top: var(--hrm-sp-4); }
 
 .formSectionTitle {
-    padding: 0 6px;
+    display: flex;
+    align-items: center;
+    gap: var(--hrm-sp-2);
+    margin-bottom: var(--hrm-sp-4);
     color: var(--hrm-text);
     font-size: var(--hrm-fs-lg);
-    font-weight: var(--hrm-fw-bold);
+    font-weight: var(--hrm-fw-semibold);
+}
+
+.formSectionTitle i {
+    color: var(--hrm-primary);
+    font-size: var(--hrm-fs-md);
 }
 
 .blockHint { display: block; }
-
 
 /* ============================================================================
  * TABLE SYSTEM
@@ -286,20 +571,20 @@
     position: sticky;
     top: 0;
     z-index: 2;
-    padding: 11px var(--hrm-sp-3);
-    border-bottom: 1px solid var(--hrm-border-strong);
+    padding: 10px var(--hrm-sp-4);
+    border-bottom: 1px solid var(--hrm-border);
     background: var(--hrm-surface-2);
     color: var(--hrm-muted);
-    font-size: var(--hrm-fs-xs);
+    font-size: var(--hrm-fs-2xs);
     font-weight: var(--hrm-fw-bold);
-    letter-spacing: var(--hrm-ls-wide);
+    letter-spacing: var(--hrm-ls-wider);
     text-align: left;
     text-transform: uppercase;
     white-space: nowrap;
 }
 
 .dataTable tbody td {
-    padding: var(--hrm-sp-3);
+    padding: var(--hrm-sp-3) var(--hrm-sp-4);
     border-bottom: 1px solid var(--hrm-border-soft);
     color: var(--hrm-text-2);
     font-size: var(--hrm-fs-md);
@@ -308,6 +593,14 @@
 
 .dataTable tbody tr {
     transition: background var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.dataTable tbody tr:nth-of-type(odd) {
+    background: var(--hrm-surface);
+}
+
+.dataTable tbody tr:nth-of-type(even) {
+    background: var(--hrm-surface-2);
 }
 
 .dataTable tbody tr:hover {
@@ -334,10 +627,13 @@
     width: var(--hrm-control-h-sm);
     height: var(--hrm-control-h-sm);
     border: 1px solid var(--hrm-border);
-    border-radius: var(--hrm-r-sm);
+    border-radius: var(--hrm-r-md);
     color: var(--hrm-muted);
     background: var(--hrm-surface);
-    transition: background var(--hrm-dur-fast) var(--hrm-ease), border-color var(--hrm-dur-fast) var(--hrm-ease), color var(--hrm-dur-fast) var(--hrm-ease);
+    transition:
+        background var(--hrm-dur-fast) var(--hrm-ease),
+        border-color var(--hrm-dur-fast) var(--hrm-ease),
+        color var(--hrm-dur-fast) var(--hrm-ease);
 }
 
 .tableAction:hover {
@@ -384,13 +680,16 @@
  * Mobile presentation for the same data. `.desktopOnly` / `.mobileOnly` are
  * toggled at 768px, replacing the old 900px switch.
  * ------------------------------------------------------------------------ */
-.mobileOnly { display: none; }
 .desktopOnly { display: revert; }
 
 .cardList {
     display: grid;
     gap: var(--hrm-sp-3);
 }
+
+/* Declared AFTER `.cardList` so it wins the (0,1,0) specificity tie — both
+   classes are always used together on the mobile card list. */
+.mobileOnly { display: none; }
 
 .entityCard {
     padding: var(--hrm-sp-4);
@@ -425,7 +724,6 @@
 
 .entityCardMeta dt { color: var(--hrm-muted-2); font-size: var(--hrm-fs-xs); }
 .entityCardMeta dd { margin: 0; color: var(--hrm-text); font-size: var(--hrm-fs-md); font-weight: var(--hrm-fw-semibold); }
-
 
 /* ------------------------------------------------------- content blocks --- */
 .infoList { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -475,48 +773,8 @@
 }
 
 /* ------------------------------------------------------------- profile ---- */
-.profileHero {
-    display: flex;
-    align-items: center;
-    gap: var(--hrm-sp-5);
-    padding: var(--hrm-sp-5);
-    border: 1px solid var(--hrm-border);
-    border-radius: var(--hrm-r-lg);
-    background: linear-gradient(120deg, var(--hrm-surface-2), var(--hrm-surface));
-}
-
-.profileHeroText { min-width: 0; flex: 1; }
-.profileHeroText h1 { margin: 0; color: var(--hrm-text); font-size: var(--hrm-fs-3xl); letter-spacing: var(--hrm-ls-tight); }
-.profileHeroText p { margin: 6px 0 0; color: var(--hrm-muted); font-size: var(--hrm-fs-lg); }
-.profileMeta { display: flex; flex-wrap: wrap; gap: var(--hrm-sp-2); margin-top: var(--hrm-sp-3); }
-.profileActions { display: flex; flex-wrap: wrap; gap: var(--hrm-sp-2); margin-left: auto; }
-.profileTabContent { padding-top: var(--hrm-sp-6); }
-
-.profileSummary,
-.leaveBalance {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--hrm-sp-3);
-    margin-bottom: var(--hrm-sp-5);
-}
-
-.metricMini {
-    display: grid;
-    gap: 4px;
-    min-width: 150px;
-    padding: var(--hrm-sp-3) var(--hrm-sp-4);
-    border: 1px solid var(--hrm-border);
-    border-radius: var(--hrm-r-md);
-    background: var(--hrm-surface-2);
-}
-
-.metricMini span { color: var(--hrm-muted); font-size: var(--hrm-fs-xs); }
-.metricMini strong { color: var(--hrm-text); font-size: var(--hrm-fs-2xl); }
-
-.mini-success { border-color: var(--hrm-success-border); background: var(--hrm-success-soft); }
-.mini-warning { border-color: var(--hrm-warning-border); background: var(--hrm-warning-soft); }
-.mini-info    { border-color: var(--hrm-info-border);    background: var(--hrm-info-soft); }
-
+/* Hero / welcome / mini-metric classes are defined once, in the DETAIL PAGE
+ * SYSTEM block near the top of this file. */
 
 /* --------------------------------------------------------------- lists ---- */
 .activityList { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
@@ -626,16 +884,15 @@
 .documentText strong { display: block; color: var(--hrm-text-2); font-size: var(--hrm-fs-md); }
 .documentText span { color: var(--hrm-muted-2); font-size: var(--hrm-fs-xs); }
 
-
 /* ---------------------------------------------------- recruitment flow ---- */
 .candidateHero {
     display: flex;
     align-items: center;
     gap: var(--hrm-sp-4);
-    padding: var(--hrm-sp-4);
+    padding: var(--hrm-sp-4) var(--hrm-sp-5);
     border: 1px solid var(--hrm-primary-border);
     border-radius: var(--hrm-r-lg);
-    background: linear-gradient(120deg, var(--hrm-primary-soft), var(--hrm-surface));
+    background: var(--hrm-primary-soft);
 }
 
 .candidateHeroText { display: grid; gap: 3px; flex: 1; min-width: 0; }
@@ -745,14 +1002,25 @@
 .interviewText span { color: var(--hrm-muted); font-size: var(--hrm-fs-sm); }
 .interviewText small { color: var(--hrm-muted-2); font-size: var(--hrm-fs-xs); }
 
-
 /* ---------------------------------------------------------- departments --- */
 .departmentCard {
+    display: flex;
+    flex-direction: column;
     padding: var(--hrm-sp-4);
     border: 1px solid var(--hrm-border);
     border-radius: var(--hrm-r-lg);
     background: var(--hrm-surface);
     box-shadow: var(--hrm-sh-xs);
+}
+
+.cardFooterAction {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+/* Department cards need breathing room above the footer button. */
+.departmentCard .cardFooterAction {
+    margin-top: var(--hrm-sp-4);
 }
 
 .departmentHeader { display: flex; align-items: center; justify-content: space-between; gap: var(--hrm-sp-3); }
@@ -812,6 +1080,24 @@
 .calendarWrap { display: grid; gap: var(--hrm-sp-3); }
 .calendarNav { display: flex; align-items: center; justify-content: space-between; gap: var(--hrm-sp-3); }
 .calendarNav strong { color: var(--hrm-text); font-size: var(--hrm-fs-lg); }
+
+/* Header row of the month grid; the cells themselves are grid items. */
+.calendarHead { align-items: center; }
+
+/* On narrow viewports the 840px month grid must scroll inside this wrapper
+   instead of clipping against the page/card edge. */
+.calendarScroll {
+    display: grid;
+    gap: var(--hrm-sp-3);
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.calendarScroll:focus-visible {
+    outline: 2px solid var(--hrm-primary);
+    outline-offset: 2px;
+}
 
 /* 7 explicit tracks (not `repeat(7, 1fr)`) so the min-width actually applies
    and the grid scrolls instead of collapsing cells. */
@@ -882,7 +1168,6 @@
 }
 
 .lateTime { color: var(--hrm-warning-text); font-size: var(--hrm-fs-sm); font-weight: var(--hrm-fw-bold); white-space: nowrap; }
-
 
 /* ---------------------------------------------------------- performance --- */
 .trendUp,
@@ -1041,10 +1326,13 @@
 .moreMembers { margin-left: var(--hrm-sp-2); color: var(--hrm-muted); font-size: var(--hrm-fs-xs); }
 
 .documentsHeader { display: flex; align-items: center; justify-content: space-between; gap: var(--hrm-sp-3); }
+.punchPanel { border-color: var(--hrm-primary-border); background: var(--hrm-primary-soft); box-shadow: none; }
 .punchActions { display: flex; flex-wrap: wrap; gap: var(--hrm-sp-2); }
 .entityCardActions { display: flex; flex-wrap: wrap; gap: var(--hrm-sp-2); margin-top: var(--hrm-sp-3); }
 
-/* `actionsHead` keeps the Actions column right-aligned in the data tables. */
+/* `actionsHead` keeps the Actions / Amount column right-aligned in the data
+   tables. It must out-specify `.dataTable thead th { text-align: left }`. */
+.dataTable thead th.actionsHead { text-align: right; }
 .actionsHead { text-align: right; }
 
 /* Long emails must never widen a table cell. */
@@ -1066,7 +1354,170 @@
 /* Push a footer action to the far left of a modal footer. */
 .pushLeft { margin-right: auto; }
 
+/* ----------------------------------------------------------------------------
+ * DASHBOARD — role-aware variants
+ * These classes are used by AdminDashboard / ManagerDashboard /
+ * SubAdminDashboard / EmployeeDashboard. They were referenced in markup but
+ * had no rules, which is why quick actions and the employee welcome hero
+ * rendered as unstyled text.
+ * -------------------------------------------------------------------------- */
 
+/* Grid sections carry their own spacing; the grid supplies the gap. */
+.chartGrid > .section,
+.employeeGrid > .section {
+    margin-top: 0;
+}
+
+.chartWide { grid-column: span 2; }
+.chartHalf { max-width: 620px; }
+
+/* ------------------------------ quick actions ---------------------------- */
+.quickActionGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+}
+
+.quickAction {
+    display: flex;
+    align-items: center;
+    gap: var(--hrm-sp-3);
+    min-height: 54px;
+    padding: 10px var(--hrm-sp-4);
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-surface);
+    color: var(--hrm-text-2);
+    font-size: var(--hrm-fs-md);
+    font-weight: var(--hrm-fw-semibold);
+    text-align: left;
+    box-shadow: var(--hrm-sh-xs);
+    transition: background var(--hrm-dur-fast) var(--hrm-ease), border-color var(--hrm-dur-fast) var(--hrm-ease), transform var(--hrm-dur-fast) var(--hrm-ease), box-shadow var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.quickAction > span:nth-child(2) {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.quickAction > i:last-child {
+    flex: none;
+    color: var(--hrm-muted-2);
+    font-size: var(--hrm-fs-xs);
+    transition: color var(--hrm-dur-fast) var(--hrm-ease), transform var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.quickAction:hover {
+    border-color: var(--hrm-primary-border);
+    background: var(--hrm-primary-soft);
+    transform: translateY(-1px);
+    box-shadow: var(--hrm-sh-sm);
+}
+
+.quickAction:hover > i:last-child {
+    color: var(--hrm-primary);
+    transform: translateX(2px);
+}
+
+.quickActionIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-primary-soft);
+    color: var(--hrm-primary);
+    font-size: var(--hrm-fs-md);
+}
+
+.quickAction.tone-success .quickActionIcon { background: var(--hrm-success-soft); color: var(--hrm-success); }
+.quickAction.tone-warning .quickActionIcon { background: var(--hrm-warning-soft); color: var(--hrm-warning); }
+.quickAction.tone-danger .quickActionIcon  { background: var(--hrm-danger-soft);  color: var(--hrm-danger); }
+.quickAction.tone-info .quickActionIcon    { background: var(--hrm-info-soft);    color: var(--hrm-info); }
+.quickAction.tone-neutral .quickActionIcon { background: var(--hrm-neutral-soft); color: var(--hrm-neutral); }
+
+/* ------------------------------- layout ---------------------------------- */
+.employeeGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--hrm-sp-6);
+}
+
+.employeeGrid + .employeeGrid {
+    margin-top: var(--hrm-sp-5);
+}
+
+.employeeActions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: var(--hrm-sp-4);
+    padding-top: var(--hrm-sp-4);
+    border-top: 1px solid var(--hrm-border-soft);
+}
+
+/* --------------------------- attendance summary -------------------------- */
+.attendanceSummary {
+    display: grid;
+    overflow: hidden;
+    border: 1px solid var(--hrm-border-soft);
+    border-radius: var(--hrm-r-md);
+}
+
+.attendanceRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--hrm-sp-4);
+    padding: 10px var(--hrm-sp-3);
+    color: var(--hrm-text-3);
+    font-size: var(--hrm-fs-md);
+}
+
+.attendanceRow + .attendanceRow {
+    border-top: 1px solid var(--hrm-border-soft);
+}
+
+.attendanceRow > span {
+    color: var(--hrm-muted);
+}
+
+.attendanceRow > strong {
+    color: var(--hrm-text);
+    font-weight: var(--hrm-fw-semibold);
+}
+
+/* -------------------------- info grid children --------------------------- */
+.infoGrid > div {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hrm-border-soft);
+}
+
+.infoGrid > div > span {
+    color: var(--hrm-muted-2);
+    font-size: var(--hrm-fs-xs);
+}
+
+.infoGrid > div > strong {
+    color: var(--hrm-text-2);
+    font-size: var(--hrm-fs-md);
+    font-weight: var(--hrm-fw-semibold);
+    overflow-wrap: anywhere;
+}
+
+.notificationDot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--hrm-primary);
+    box-shadow: 0 0 0 3px var(--hrm-primary-soft);
+}
 
 /* ============================================================================
  * RESPONSIVE
@@ -1091,6 +1542,8 @@
     .statusSplit { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .advancedFilters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .overviewGrid { gap: var(--hrm-sp-4); }
+    .employeeGrid { grid-template-columns: 1fr; gap: var(--hrm-sp-4); }
+    .employeeGrid + .employeeGrid { margin-top: var(--hrm-sp-4); }
 }
 
 /* --- ≤768px : single column, tables become cards -------------------------- */
@@ -1102,6 +1555,13 @@
     .chartGrid,
     .overviewGrid,
     .reviewGrid { grid-template-columns: 1fr; }
+
+    .chartWide { grid-column: auto; }
+    .chartHalf { max-width: none; }
+
+    .employeeWelcome { flex-direction: column; align-items: flex-start; padding: var(--hrm-sp-4); }
+    .employeeWelcomeMeta { justify-items: start; }
+    .employeeTitle { font-size: var(--hrm-fs-2xl); }
 
     .departmentGrid { grid-template-columns: 1fr; }
     .balanceGrid { grid-template-columns: 1fr; }
@@ -1133,7 +1593,7 @@
 
     /* The table presentation gives way to the card list. */
     .desktopOnly { display: none; }
-    .mobileOnly { display: block; }
+    .mobileOnly { display: grid; }
 }
 
 /* --- ≤640px --------------------------------------------------------------- */
@@ -1163,4 +1623,3 @@
     .interviewRow { flex-wrap: wrap; }
     .interviewText { flex-basis: 100%; }
 }
-

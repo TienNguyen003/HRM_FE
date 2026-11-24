@@ -1,0 +1,74 @@
+/**
+ * Legacy pagination control. Numbers are tabular so the width does not jump
+ * between pages; the active page is filled with the brand colour and a soft
+ * primary ring, matching the modern `PaginationBar` used elsewhere in the app.
+ */
+.pagination {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pageButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 8px;
+    border: 1px solid transparent;
+    border-radius: var(--hrm-r-md);
+    color: var(--hrm-text-3);
+    background: transparent;
+    font-size: var(--hrm-fs-sm);
+    font-weight: var(--hrm-fw-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+    transition: background var(--hrm-dur-fast) var(--hrm-ease), color var(--hrm-dur-fast) var(--hrm-ease), border-color var(--hrm-dur-fast) var(--hrm-ease);
+
+    &:hover:not(:disabled):not(.active) {
+        background: var(--hrm-hover);
+        color: var(--hrm-text);
+    }
+
+    &:disabled {
+        opacity: 0.38;
+    }
+}
+
+.pageButton.active {
+    background: var(--hrm-primary);
+    border-color: var(--hrm-primary);
+    color: var(--hrm-on-primary);
+    box-shadow: var(--hrm-sh-xs);
+}
+
+.pageButton.edge {
+    color: var(--hrm-muted);
+    border-color: var(--hrm-border);
+    background: var(--hrm-surface);
+
+    &:hover:not(:disabled) {
+        border-color: var(--hrm-control-border-hover);
+        color: var(--hrm-text);
+        background: var(--hrm-surface-2);
+    }
+}
+
+.ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    color: var(--hrm-muted-2);
+    font-size: var(--hrm-fs-sm);
+}
+
+/* The legacy callers wrap this in `.pagination { justify-content: space-between }`
+   containers; on small screens let the buttons wrap instead of overflowing. */
+@media (max-width: 640px) {
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}

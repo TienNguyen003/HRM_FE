@@ -1,5 +1,6 @@
 import React from 'react';
 import classNames from 'classnames/bind';
+import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
 
 import styles from '../create.module.scss';
@@ -7,11 +8,13 @@ import routes from '../../../config/routes';
 import { BASE_URL } from '../../../config/config';
 import { handleAlert } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
+import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
 export default function Create() {
     const { state, redirectLogin, checkRole } = useAuth();
+    const { t } = useTranslation(['offices', 'translation']);
     const [office, setOffice] = useState([]);
     const path = window.location.pathname.replace('/offices/structures/edit/', '');
 
@@ -78,7 +81,7 @@ export default function Create() {
 
             const data = await response.json();
             if (data.code === 303) {
-                handleAlert('alert-success', 'Thành công');
+                handleAlert('alert-success', t('common.success'));
                 setTimeout(() => {
                     if (method === 'POST') {
                         document.querySelector('#formReset').reset();
@@ -96,7 +99,7 @@ export default function Create() {
         const belong = document.querySelector('#belong').value;
         const short = document.querySelector('#short').value;
 
-        if (name === '') handleAlert('alert-danger', 'Tên không được để trống.');
+        if (name === '') handleAlert('alert-danger', t('common.nameRequired'));
         else {
             if (path.includes('/offices/structures/create')) handleSave(name, belong, short, 'POST');
             else handleSave(name, belong, short, 'PUT');
@@ -120,7 +123,7 @@ export default function Create() {
                     <div className={cx('container-fluid')}>
                         <section className={cx('content-header')}>
                             <h1>
-                                Cấu trúc doanh nghiệp <small>Thêm mới</small>
+                                {t('structureForm.title')} <small>{path.includes('/offices/structures/create') ? t('structureForm.create') : t('structureForm.edit')}</small>
                             </h1>
                         </section>
                         <div className={cx('row', 'no-gutters')}>
@@ -128,7 +131,7 @@ export default function Create() {
                                 <div className={cx('card')}>
                                     <div className={cx('card-header')}>
                                         <p className={cx('card-title')}>
-                                            Những trường đánh dấu (<span className={cx('text-red')}>*</span>) là bắt buộc
+                                            {t('common.requiredBefore')}<span className={cx('text-red')}>*</span>{t('common.requiredAfter')}
                                         </p>
                                     </div>
 
@@ -136,21 +139,21 @@ export default function Create() {
                                         <div className={cx('card-body')}>
                                             <div className={cx('form-group', 'row', 'no-gutters')}>
                                                 <label className={cx('pc-2', 'm-3', 't-4')}>
-                                                    Thuộc cấp cha<span className={cx('text-red')}> *</span>
+                                                    {t('structureForm.parent')}<span className={cx('text-red')}> *</span>
                                                 </label>
                                                 <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <select id="belong" className={cx('form-control', 'select')}>
+                                                    <LibrarySelect id="belong" className={cx('form-control', 'select')}>
                                                         {office.map((item) => (
                                                             <option key={item.id} value={item.id}>
                                                                 {item.name}
                                                             </option>
                                                         ))}
-                                                    </select>
+                                                    </LibrarySelect>
                                                 </div>
                                             </div>
                                             <div className={cx('form-group', 'row', 'no-gutters')}>
                                                 <label className={cx('pc-2', 'm-3', 't-4')}>
-                                                    Tên phòng<span className={cx('text-red')}> *</span>
+                                                    {t('structureForm.name')}<span className={cx('text-red')}> *</span>
                                                 </label>
                                                 <div className={cx('pc-8', 'm-8', 't-8')}>
                                                     <input className={cx('form-control')} type="text" id="name" />
@@ -158,7 +161,7 @@ export default function Create() {
                                             </div>
                                             <div className={cx('form-group', 'row', 'no-gutters')}>
                                                 <label className={cx('pc-2', 'm-3', 't-4')}>
-                                                    Tên ngắn<span className={cx('text-red')}> *</span>
+                                                    {t('structureForm.shortName')}<span className={cx('text-red')}> *</span>
                                                 </label>
                                                 <div className={cx('pc-8', 'm-8', 't-8')}>
                                                     <input className={cx('form-control')} type="text" id="short" />
@@ -166,7 +169,7 @@ export default function Create() {
                                             </div>
                                             <div className={cx('alert')}>
                                                 <ul className={cx('pc-11', 't-11', 'm-11')}>
-                                                    <li className={cx('alert-content')}>Tên không được để trống.</li>
+                                                    <li className={cx('alert-content')}>{t('common.nameRequired')}</li>
                                                 </ul>
                                                 <button type="button" className={cx('close')} onClick={clickClose}>
                                                     ×
@@ -175,19 +178,19 @@ export default function Create() {
                                             <div className={cx('text-center')}>
                                                 {path.includes('/offices/structures/create') ? (
                                                     <button type="submit" className={cx('btn', 'btn-success')} onClick={saveOffices}>
-                                                        Thêm mới
+                                                        {t('common.create')}
                                                     </button>
                                                 ) : (
                                                     <button type="submit" className={cx('btn', 'btn-info')} onClick={saveOffices}>
-                                                        Lưu lại
+                                                        {t('common.save')}
                                                     </button>
                                                 )}
                                                 <button type="reset" className={cx('btn', 'btn-danger')}>
-                                                    Nhập lại
+                                                    {t('common.reset')}
                                                 </button>
                                                 <a href={routes.officeStructures}>
                                                     <button type="button" className={cx('btn', 'btn-default')}>
-                                                        Thoát
+                                                        {t('common.exit')}
                                                     </button>
                                                 </a>
                                             </div>

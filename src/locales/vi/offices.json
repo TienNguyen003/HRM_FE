@@ -1,0 +1,82 @@
+{
+    "common": {
+        "confirmDelete": "Bạn có chắc chắn muốn xóa?",
+        "success": "Thành công",
+        "nameRequired": "Tên không được để trống.",
+        "required": "Những trường đánh dấu (*) là bắt buộc",
+        "requiredBefore": "Những trường đánh dấu (",
+        "requiredAfter": ") là bắt buộc",
+        "search": "Tìm kiếm",
+        "add": "Thêm mới",
+        "create": "Thêm mới",
+        "save": "Lưu lại",
+        "reset": "Nhập lại",
+        "exit": "Thoát",
+        "edit": "Sửa",
+        "delete": "Xóa",
+        "status": "Trạng thái",
+        "allStatuses": "-- Trạng thái --",
+        "active": "Hoạt động",
+        "inactive": "Không hoạt động",
+        "noData": "Không có dữ liệu",
+        "showing": "Hiển thị",
+        "records": "dòng",
+        "toggleStatus": "Chuyển đổi trạng thái"
+    },
+    "offices": {
+        "title": "Thông tin văn phòng",
+        "list": "Danh sách",
+        "namePlaceholder": "Tên văn phòng",
+        "columns": {
+            "no": "STT",
+            "name": "Tên văn phòng",
+            "address": "Địa chỉ",
+            "email": "Email",
+            "phone": "Số điện thoại",
+            "status": "Trạng thái",
+            "edit": "Sửa",
+            "delete": "Xóa"
+        }
+    },
+    "officeForm": {
+        "title": "Thông tin văn phòng",
+        "create": "Thêm mới",
+        "edit": "Chỉnh sửa",
+        "name": "Tên văn phòng",
+        "address": "Địa chỉ",
+        "email": "Email",
+        "phone": "Số điện thoại"
+    },
+    "structures": {
+        "title": "Cấu trúc doanh nghiệp",
+        "list": "Danh sách",
+        "create": "Thêm mới",
+        "namePlaceholder": "Tên phòng",
+        "shortNamePlaceholder": "Tên ngắn",
+        "columns": {
+            "no": "STT",
+            "name": "Tên phòng",
+            "shortName": "Tên ngắn",
+            "parent": "Thuộc cấp cha",
+            "status": "Trạng thái",
+            "edit": "Sửa",
+            "delete": "Xóa"
+        }
+    },
+    "structureForm": {
+        "title": "Cấu trúc doanh nghiệp",
+        "create": "Thêm mới",
+        "edit": "Chỉnh sửa",
+        "parent": "Thuộc cấp cha",
+        "name": "Tên phòng",
+        "shortName": "Tên ngắn"
+    },
+    "setup": {
+        "title": "Cài đặt",
+        "workingTime": "Thời gian làm việc",
+        "startTime": "Thời gian bắt đầu",
+        "endTime": "Thời gian kết thúc",
+        "update": "Cập nhật",
+        "maxSlots": "Lịch tối đa 4 khung giờ trong 1 ngày"
+    }
+}

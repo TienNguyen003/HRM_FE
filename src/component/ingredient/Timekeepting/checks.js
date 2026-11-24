@@ -9,6 +9,7 @@ import { BASE_URL } from '../../../config/config';
 import { getStructures } from '../ingredient';
 import { Page } from '../../layout/pagination/pagination';
 import { useAuth } from '../../../untils/AuthContext';
+import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -18,31 +19,28 @@ function Checks() {
     const [tableData, setTableData] = useState([]);
     const [time, setTime] = useState([]);
     const [structures, setStructures] = useState([]);
-    const [page, setPage] = useState([]);
+    const [page, setPage] = useState({});
+    const [filters, setFilters] = useState({ name: '', date: '', department: '' });
     const location = useLocation();
 
     const getTime = async (id) => {
         const urlParams = new URLSearchParams(window.location.search);
-        const page = urlParams.get('page') || 1;
+        const pageNumber = urlParams.get('page') || 1;
         const name = urlParams.get('name') || '';
         const department = urlParams.get('department') || '';
         const day = urlParams.get('date') || '';
-        let parts;
         let departmentName = '';
         let addressName = '';
-        if (department !== '') {
-            parts = department.split(' - ');
+        if (department) {
+            const parts = department.split(' - ');
             departmentName = parts[0].trim();
-            addressName = parts[1].trim();
+            addressName = parts[1] ? parts[1].trim() : '';
         }
-
-        document.querySelector('#name').value = name;
-        document.querySelector('#date').value = day;
-        document.querySelector('#department').querySelector('option[value="' + department + '"]').selected = true;
+        setFilters({ name, date: day, department });
 
         try {
             const response = await fetch(
-                `${BASE_URL}checks?pageNumber=${page}&name=${name}&department=${departmentName}&office=${addressName}&day=${day}&id=${id}`,
+                `${BASE_URL}checks?pageNumber=${pageNumber}&name=${name}&department=${departmentName}&office=${addressName}&day=${day}&id=${id}`,
                 {
                     method: 'GET',
                     headers: {
@@ -54,8 +52,8 @@ function Checks() {
 
             const data = await response.json();
             if (data.code === 303) {
-                setTime(data.result);
-                setPage(data.page);
+                setTime(data.result || []);
+                setPage(data.page || {});
             }
         } catch (error) {
             console.log(error);
@@ -66,7 +64,7 @@ function Checks() {
         !state.isAuthenticated && redirectLogin();
         (async function () {
             await checkRole(state.account.role.permissions, 'ATTD_VIEW', true);
-            await getStructures(state.user).then((result) => setStructures(result));
+            await getStructures(state.user).then((result) => setStructures(result || []));
             await new Promise((resolve) => setTimeout(resolve, 1));
             await getTime(checkRole(state.account.role.name, 'NHÂN VIÊN') ? state.account.employee.id : '');
         })();
@@ -114,22 +112,22 @@ function Checks() {
                                                     <form>
                                                         <div className={cx('row', 'form-group', 'no-gutters')}>
                                                             <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <input type="text" className={cx('form-control')} name="name" id="name" placeholder={t('common.Name')} />
+                                                                <input type="text" className={cx('form-control')} name="name" id="name" placeholder={t('common.Name')} value={filters.name} onChange={(e) => setFilters((c) => ({ ...c, name: e.target.value }))} />
                                                             </div>
                                                             <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <input type="date" className={cx('form-control')} name="date" id="date" />
+                                                                <input type="date" className={cx('form-control')} name="date" id="date" value={filters.date} onChange={(e) => setFilters((c) => ({ ...c, date: e.target.value }))} />
                                                             </div>
                                                             <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <select className={cx('form-control', 'select')} name="department" id="department">
+                                                                <LibrarySelect className={cx('form-control', 'select')} name="department" id="department" value={filters.department} onChange={(e) => setFilters((c) => ({ ...c, department: e.target.value }))}>
                                                                     <option value="">-- {t('common.Department')} --</option>
                                                                     {structures.map((item, index) => (
                                                                         <option key={index} value={item.name + ' - ' + item.officeI.name}>
                                                                             {item.name} - {item.officeI.name}
                                                                         </option>
                                                                     ))}
-                                                                </select>
+                                                                </LibrarySelect>
                                                             </div>
-                                                            <div className={cx('pc-2')} style={{ height: '36.6px' }}>
+                                                            <div className={cx('pc-2')}>
                                                                 <button type="submit" className={cx('btn')}>
                                                                     <i className={cx('fa fa-search')}></i> {t('common.Search')}
                                                                 </button>
@@ -147,23 +145,28 @@ function Checks() {
                                     </div>
 
                                     <div className={cx('card-body')}>
+                                        <div className={cx('table-responsive')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center')}>{t('common.Name')}</th>
-                                                    <th className={cx('text-center', 'm-0')}>{t('common.Department')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Date')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Hours')}</th>
-                                                    {checkRole(state.account.role.permissions, 'ATTD_EDIT') && <th className={cx('text-center')}>{t('common.Edit')}</th>}
-                                                    {checkRole(state.account.role.permissions, 'ATTD_DELETE') && <th className={cx('text-center')}>{t('common.Delete')}</th>}
+                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Name')}</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>{t('common.Department')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Date')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Hours')}</th>
+                                                    {checkRole(state.account.role.permissions, 'ATTD_EDIT') && <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>}
+                                                    {checkRole(state.account.role.permissions, 'ATTD_DELETE') && <th scope="col" className={cx('text-center')}>{t('common.Delete')}</th>}
                                                 </tr>
-                                                {time.map((item, index) => (
-                                                    <tr key={index}>
-                                                        <td className={cx('text-center')}>{(+page.currentPage - 1) * 30 + index + 1}</td>
-                                                        <td className={cx('text-center')}>{item.employee.name}</td>
+                                            </thead>
+                                            <tbody>
+                                                {time.length === 0 ? (
+                                                    <tr><td className={cx('text-center')} colSpan={7}>{t('common.No data', 'No data available')}</td></tr>
+                                                ) : time.map((item, index) => (
+                                                    <tr key={item.id || index}>
+                                                        <td className={cx('text-center')}>{(+page.currentPage - 1 || 0) * 30 + index + 1}</td>
+                                                        <td className={cx('text-center')}>{item.employee?.name}</td>
                                                         <td className={cx('text-center', 'm-0')}>
-                                                            {item.employee.department.name + ' - ' + item.employee.department.officeI.name}
+                                                            {item.employee?.department?.name} - {item.employee?.department?.officeI?.name}
                                                         </td>
                                                         <td className={cx('text-center')}>{item.date}</td>
                                                         <td className={cx('text-center')}>{item.time}</td>
@@ -185,14 +188,15 @@ function Checks() {
                                                 ))}
                                             </tbody>
                                         </table>
+                                        </div>
                                         <div className={cx('pagination', 'pc-12', 'm-12', 't-12')}>
                                             <div className={cx('pc-7', 'm-4', 't-7')}>
                                                 <p>
-                                                {t('common.Show')} <b>{page.totalItemsPerPage}</b> / <b>{page.totalItems}</b> {t('common.Row')}
+                                                Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5', 'm-8', 't-5')}>
-                                                <Page style={{ float: 'right' }} page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
+                                                <Page page={parseInt(page.currentPage || 1, 10)} total={parseInt(page.totalItems || 0, 10)} />
                                             </div>
                                         </div>
                                     </div>

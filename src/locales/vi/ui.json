@@ -1,0 +1,39 @@
+{
+    "search": "Tìm kiếm",
+    "aria": {
+        "loading": "Đang tải",
+        "sections": "Các phần",
+        "closeDialog": "Đóng hộp thoại",
+        "toggleColumns": "Ẩn hiện cột",
+        "rowsPerPage": "Số dòng mỗi trang",
+        "previousPage": "Trang trước",
+        "nextPage": "Trang sau"
+    },
+    "actions": {
+        "confirm": "Xác nhận",
+        "cancel": "Hủy",
+        "tryAgain": "Thử lại"
+    },
+    "columns": {
+        "label": "Cột",
+        "reset": "Đặt lại mặc định"
+    },
+    "pagination": {
+        "showing": "Hiển thị",
+        "of": "trong tổng số",
+        "records": "bản ghi",
+        "rows": "Số dòng"
+    },
+    "errors": {
+        "defaultTitle": "Đã xảy ra lỗi"
+    },
+    "charts": {
+        "trend": "Biểu đồ xu hướng",
+        "trendEmpty": "Chưa đủ dữ liệu để vẽ biểu đồ xu hướng.",
+        "bar": "Biểu đồ thanh",
+        "barEmpty": "Chưa có dữ liệu cho giai đoạn này.",
+        "donut": "Biểu đồ tròn",
+        "empty": "Chưa có dữ liệu.",
+        "total": "tổng"
+    }
+}

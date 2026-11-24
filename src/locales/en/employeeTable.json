@@ -1,0 +1,37 @@
+{
+    "states": {
+        "emptyTitle": "No employees found",
+        "emptyDescription": "There are no employees matching your current search and filters. Try broadening the search or clearing a filter."
+    },
+    "caption": "Employee directory, {{count}} records",
+    "columns": {
+        "employee": "Employee",
+        "position": "Position",
+        "department": "Department",
+        "contact": "Contact",
+        "status": "Status",
+        "joined": "Joined",
+        "actions": "Actions"
+    },
+    "actions": {
+        "viewProfile": "View profile",
+        "edit": "Edit",
+        "delete": "Delete"
+    },
+    "aria": {
+        "view": "View {{name}}",
+        "edit": "Edit {{name}}",
+        "delete": "Delete {{name}}"
+    },
+    "titles": {
+        "view": "View profile",
+        "edit": "Edit employee",
+        "delete": "Delete employee"
+    },
+    "labels": {
+        "employeeId": "Employee ID",
+        "joined": "Joined",
+        "email": "Email",
+        "phone": "Phone"
+    }
+}

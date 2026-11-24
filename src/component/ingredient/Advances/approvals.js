@@ -8,6 +8,7 @@ import Status from '../../globalstyle/Status/status';
 import { BASE_URL } from '../../../config/config';
 import { getAdvances, formatter } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
+import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -23,8 +24,11 @@ function Approvals() {
         (async function () {
             await checkRole(state.account.role.permissions, 'ADV_APPROVALS', true);
             await getAdvances(path, state.user).then((result) => {
-                setAdvances([result]);
-                setIsStatus(result.status);
+                // An empty/unexpected payload renders the empty state instead of crashing.
+                if (result && !Array.isArray(result) && result.employee) {
+                    setAdvances([result]);
+                    setIsStatus(result.status);
+                }
             });
         })();
     }, [isStatus, state.isAuthenticated, state.loading]);
@@ -67,6 +71,14 @@ function Approvals() {
                         </section>
                         <div className={cx('row', 'no-gutters')}>
                             <div className={cx('pc-12', 'm-12')}>
+                                {advances.length === 0 && (
+                                    <div className={cx('card')}>
+                                        <div className={cx('card-body', 'card-body-padded')}>
+                                            <p className={cx('modal-notif')}>No advance request found for this link. It may have been processed already or the record does not exist.</p>
+                                            <a href={routes.advanceApprovals} className={cx('btn')}>{t('common.button.exit')}</a>
+                                        </div>
+                                    </div>
+                                )}
                                 {advances.map((item) => (
                                     <div key={item.id} className={cx('card')}>
                                         <div className={cx('card-header', 'row', 'no-gutters')}>
@@ -77,11 +89,11 @@ function Approvals() {
                                             </p>
                                             {isStatus === 0 ? (
                                                 <div className={cx('pc-2', 'm-3')}>
-                                                    <select className={cx('form-control', 'select')} id="status">
+                                                    <LibrarySelect className={cx('form-control', 'select')} id="status">
                                                         <option value="1">{t('common.Approval')}</option>
                                                         <option value="2">{t('common.Rejected')}</option>
                                                         <option value="3">{t('common.Cancelled')}</option>
-                                                    </select>
+                                                    </LibrarySelect>
                                                 </div>
                                             ) : (
                                                 ''

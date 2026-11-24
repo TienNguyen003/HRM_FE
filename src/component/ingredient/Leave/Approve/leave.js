@@ -7,6 +7,7 @@ import routes from '../../../../config/routes';
 import Status from '../../../globalstyle/Status/status';
 import { BASE_URL } from '../../../../config/config';
 import { useAuth } from '../../../../untils/AuthContext';
+import LibrarySelect from '../../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -29,7 +30,7 @@ function Leave() {
             });
 
             const data = await response.json();
-            if (data.code === 303) {
+            if (data.code === 303 && data.result && !Array.isArray(data.result)) {
                 setLeave([data.result]);
                 setIsStatus(data.result.status);
             }
@@ -126,6 +127,14 @@ function Leave() {
                         </section>
                         <div className={cx('row', 'no-gutters')}>
                             <div className={cx('pc-12', 'm-12')}>
+                                {leave.length === 0 && (
+                                    <div className={cx('card')}>
+                                        <div className={cx('card-body', 'card-body-padded')}>
+                                            <p className={cx('modal-notif')}>No leave request found for this link. It may have been processed already or the record does not exist.</p>
+                                            <a href={routes.leaveApprovals} className={cx('btn')}>{t('common.button.exit')}</a>
+                                        </div>
+                                    </div>
+                                )}
                                 {leave.map((item) => (
                                     <div key={item.id} className={cx('card')}>
                                         <div className={cx('card-header', 'row', 'no-gutters')}>
@@ -139,11 +148,11 @@ function Leave() {
                                             </p>
                                             {isStatus === 0 ? (
                                                 <div className={cx('pc-2', 'm-3')}>
-                                                    <select className={cx('form-control', 'select')} id="status">
+                                                    <LibrarySelect className={cx('form-control', 'select')} id="status">
                                                         <option value="1">{t('common.Approval')}</option>
                                                         <option value="2">{t('common.Rejected')}</option>
                                                         <option value="3">{t('common.Cancelled')}</option>
-                                                    </select>
+                                                    </LibrarySelect>
                                                 </div>
                                             ) : (
                                                 ''

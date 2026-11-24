@@ -1,0 +1,39 @@
+{
+    "search": "Search",
+    "aria": {
+        "loading": "Loading",
+        "sections": "Sections",
+        "closeDialog": "Close dialog",
+        "toggleColumns": "Toggle columns",
+        "rowsPerPage": "Rows per page",
+        "previousPage": "Previous page",
+        "nextPage": "Next page"
+    },
+    "actions": {
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "tryAgain": "Try again"
+    },
+    "columns": {
+        "label": "Columns",
+        "reset": "Reset to default"
+    },
+    "pagination": {
+        "showing": "Showing",
+        "of": "of",
+        "records": "records",
+        "rows": "Rows"
+    },
+    "errors": {
+        "defaultTitle": "Something went wrong"
+    },
+    "charts": {
+        "trend": "Trend chart",
+        "trendEmpty": "Not enough data to draw a trend yet.",
+        "bar": "Bar chart",
+        "barEmpty": "No data available for this period.",
+        "donut": "Donut chart",
+        "empty": "No data available yet.",
+        "total": "total"
+    }
+}

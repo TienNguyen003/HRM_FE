@@ -1,0 +1,82 @@
+{
+    "common": {
+        "confirmDelete": "Are you sure you want to delete?",
+        "success": "Success",
+        "nameRequired": "Name is required.",
+        "required": "Fields marked with (*) are required",
+        "requiredBefore": "Fields marked with (",
+        "requiredAfter": ") are required",
+        "search": "Search",
+        "add": "Add",
+        "create": "Add new",
+        "save": "Save",
+        "reset": "Reset",
+        "exit": "Exit",
+        "edit": "Edit",
+        "delete": "Delete",
+        "status": "Status",
+        "allStatuses": "-- Status --",
+        "active": "Active",
+        "inactive": "Inactive",
+        "noData": "No data available",
+        "showing": "Showing",
+        "records": "records",
+        "toggleStatus": "Toggle status"
+    },
+    "offices": {
+        "title": "Office information",
+        "list": "List",
+        "namePlaceholder": "Office name",
+        "columns": {
+            "no": "No.",
+            "name": "Office name",
+            "address": "Address",
+            "email": "Email",
+            "phone": "Phone",
+            "status": "Status",
+            "edit": "Edit",
+            "delete": "Delete"
+        }
+    },
+    "officeForm": {
+        "title": "Office information",
+        "create": "Add new",
+        "edit": "Edit",
+        "name": "Office name",
+        "address": "Address",
+        "email": "Email",
+        "phone": "Phone"
+    },
+    "structures": {
+        "title": "Company structure",
+        "list": "List",
+        "create": "Add new",
+        "namePlaceholder": "Department name",
+        "shortNamePlaceholder": "Short name",
+        "columns": {
+            "no": "No.",
+            "name": "Department",
+            "shortName": "Short name",
+            "parent": "Parent office",
+            "status": "Status",
+            "edit": "Edit",
+            "delete": "Delete"
+        }
+    },
+    "structureForm": {
+        "title": "Company structure",
+        "create": "Add new",
+        "edit": "Edit",
+        "parent": "Parent office",
+        "name": "Department name",
+        "shortName": "Short name"
+    },
+    "setup": {
+        "title": "Settings",
+        "workingTime": "Working time",
+        "startTime": "Start time",
+        "endTime": "End time",
+        "update": "Update",
+        "maxSlots": "A maximum of 4 time slots per day is allowed"
+    }
+}

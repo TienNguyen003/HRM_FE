@@ -1,0 +1,47 @@
+{
+  "eyebrow": "Time",
+  "title": "Leave policies",
+  "description": "Configure leave types, accrual and carry-over rules.",
+  "metrics": {
+    "total": { "label": "Total policies", "detail": "Configured leave policies" }
+  },
+  "columns": {
+    "leaveType": "Leave type",
+    "daysPerYear": "Days per year",
+    "carryOver": "Carry over",
+    "accrual": "Accrual",
+    "status": "Status"
+  },
+  "cards": {
+    "accrualLabel": "{{accrual}} accrual",
+    "daysPerYear": "Days / year",
+    "carryOver": "Carry over"
+  },
+  "accrualOptions": {
+    "yearly": "Yearly",
+    "monthly": "Monthly",
+    "onDemand": "On demand"
+  },
+  "actions": {
+    "newPolicy": "New policy",
+    "cancel": "Cancel",
+    "create": "Create"
+  },
+  "states": {
+    "loadError": "Unable to load leave policies.",
+    "loadErrorTitle": "Unable to load leave policies",
+    "emptyTitle": "No leave policies",
+    "emptyDescription": "Create leave policies to define entitlements."
+  },
+  "toasts": {
+    "created": "Leave policy created.",
+    "createError": "Unable to create leave policy."
+  },
+  "form": {
+    "title": "New leave policy",
+    "leaveType": "Leave type",
+    "daysPerYear": "Days per year",
+    "carryOver": "Carry over",
+    "accrual": "Accrual"
+  }
+}

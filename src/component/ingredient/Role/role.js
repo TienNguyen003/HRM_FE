@@ -16,7 +16,7 @@ function Role() {
     const { t } = useTranslation();
     const [tableData, setTableData] = useState([]);
     const [roles, setRoles] = useState([]);
-    const [page, setPage] = useState([]);
+    const [page, setPage] = useState({});
     const [nameParam, setNameParam] = useState('');
     const location = useLocation();
 
@@ -42,8 +42,8 @@ function Role() {
 
             const data = await response.json();
             if (data.code === 303) {
-                setRoles(data.result);
-                setPage(data.page);
+                setRoles(data.result || []);
+                setPage(data.page || {});
             }
         } catch (error) {
             console.error('Error fetching roles:', error.message);
@@ -105,7 +105,7 @@ function Role() {
                                                 <div id="search">
                                                     <form>
                                                         <div className={cx('row', 'no-gutters', 'form-group', 'mb-0')}>
-                                                            <div className={cx('pc-3')} style={{ marginRight: '10px' }}>
+                                                            <div className={cx('pc-3', 'post-form')}>
                                                                 <input
                                                                     type="text"
                                                                     className={cx('form-control', 'form-control-sm')}
@@ -134,15 +134,19 @@ function Role() {
 
                                     <div className={cx('card-body', 'table-responsive')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr className={cx('non-bg')}>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center')}>{t('common.Belonging to module')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Describe')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Edit')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Delete')}</th>
+                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Belonging to module')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Describe')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Delete')}</th>
                                                 </tr>
-                                                {roles.map((item, index) => (
+                                            </thead>
+                                            <tbody>
+                                                {roles.length === 0 ? (
+                                                    <tr><td className={cx('text-center')} colSpan={5}>{t('common.No data', 'No data available')}</td></tr>
+                                                ) : roles.map((item, index) => (
                                                     <tr
                                                         key={item.name}
                                                         className={cx('record-data')}
@@ -152,7 +156,7 @@ function Role() {
                                                     >
                                                         <td className={cx('text-center')}>{index + 1}</td>
                                                         <td>{item.name}</td>
-                                                        <td>{item.des}</td>
+                                                        <td>{item.des || '—'}</td>
                                                         <td className={cx('text-center')}>
                                                             <a className={cx('edit-record')} href={routes.roleEdit.replace(':name', item.name)}>
                                                                 <i className={cx('fas fa-edit')}></i>
@@ -170,11 +174,11 @@ function Role() {
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
                                                 <p>
-                                                    {t('common.Show')} <b>{page.totalItemsPerPage}</b> / <b>{page.totalItems}</b> {t('common.Row')}
+                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page style={{ float: 'right' }} page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
+                                                <Page page={parseInt(page.currentPage || 1, 10)} total={parseInt(page.totalItems || 0, 10)} />
                                             </div>
                                         </div>
                                     </div>

@@ -1,0 +1,60 @@
+{
+    "eyebrow": "Nhân sự",
+    "title": "Tiếp nhận",
+    "description": "Theo dõi các nhiệm vụ tiếp nhận nhân viên mới.",
+    "metrics": {
+        "total": "Tổng số nhiệm vụ",
+        "totalDetail": "Tất cả nhiệm vụ tiếp nhận"
+    },
+    "columns": {
+        "employee": "Nhân viên",
+        "task": "Nhiệm vụ",
+        "owner": "Người phụ trách",
+        "dueDate": "Hạn hoàn thành",
+        "status": "Trạng thái",
+        "actions": "Thao tác"
+    },
+    "empty": {
+        "title": "Chưa có nhiệm vụ tiếp nhận",
+        "description": "Tạo nhiệm vụ tiếp nhận cho nhân viên mới."
+    },
+    "errors": {
+        "loadTitle": "Không thể tải nhiệm vụ tiếp nhận",
+        "load": "Không thể tải nhiệm vụ tiếp nhận."
+    },
+    "toasts": {
+        "created": "Đã tạo nhiệm vụ tiếp nhận.",
+        "createError": "Không thể tạo nhiệm vụ tiếp nhận.",
+        "updated": "Đã cập nhật nhiệm vụ.",
+        "updateError": "Không thể cập nhật nhiệm vụ."
+    },
+    "modal": {
+        "title": "Nhiệm vụ tiếp nhận mới"
+    },
+    "form": {
+        "employee": "Nhân viên",
+        "selectEmployee": "Chọn nhân viên",
+        "task": "Nhiệm vụ",
+        "owner": "Người phụ trách",
+        "dueDate": "Hạn hoàn thành"
+    },
+    "actions": {
+        "new": "Nhiệm vụ mới",
+        "complete": "Hoàn thành",
+        "markComplete": "Đánh dấu hoàn thành",
+        "cancel": "Hủy",
+        "create": "Tạo",
+        "assignMentor": "Phân công cố vấn",
+        "completeOnboarding": "Hoàn thành tiếp nhận"
+    },
+    "steps": {
+        "welcome": "Chào mừng",
+        "documentation": "Hồ sơ",
+        "training": "Huấn luyện",
+        "introduction": "Giới thiệu"
+    },
+    "welcome": {
+        "title": "Chào mừng bạn đến đội ngũ!",
+        "description": "Chúng tôi vui được có bạn."
+    }
+}

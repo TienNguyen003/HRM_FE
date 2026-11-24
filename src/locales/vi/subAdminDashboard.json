@@ -1,0 +1,60 @@
+{
+    "errors": {
+        "loadFailed": "Không thể tải dữ liệu bảng điều khiển. Vui lòng thử lại.",
+        "loadTitle": "Không thể tải bảng điều khiển"
+    },
+    "header": {
+        "eyebrow": "Bảng điều khiển HR",
+        "title": "Tổng quan",
+        "description": "Các chỉ số quan trọng và hành động nhanh cho chức vụ của bạn."
+    },
+    "welcome": {
+        "description": "Tổng quan các mô-đun bạn có thể quản lý."
+    },
+    "quickLinks": {
+        "employeeDirectory": "Danh bạ nhân sự",
+        "attendance": "Chấm công",
+        "leaveManagement": "Quản lý nghỉ phép",
+        "recruitment": "Tuyển dụng",
+        "performance": "Hiệu suất",
+        "organization": "Tổ chức",
+        "leaveApprovals": "Duyệt đơn nghỉ phép"
+    },
+    "actions": {
+        "refresh": "Làm mới",
+        "openRecruitment": "Mở tuyển dụng"
+    },
+    "metrics": {
+        "totalEmployees": "Tổng nhân viên",
+        "allRecords": "Tất cả bản ghi",
+        "active": "Đang làm",
+        "currentlyActive": "Đang hoạt động",
+        "onLeave": "Đang nghỉ phép",
+        "currentlyAway": "Đang vắng mặt",
+        "presentToday": "Có mặt hôm nay",
+        "checkedIn": "Đã chấm công",
+        "lateToday": "Đi muộn hôm nay",
+        "arrivedLate": "Đến muộn",
+        "absentToday": "Vắng mặt hôm nay",
+        "noRecord": "Chưa có bản ghi",
+        "pendingLeave": "Nghỉ phép chờ duyệt",
+        "awaitingApproval": "Chờ phê duyệt",
+        "openPositions": "Vị trí đang tuyển",
+        "activelyHiring": "Đang tuyển dụng",
+        "goals": "Mục tiêu",
+        "goalsDetail": "Mục tiêu đang thực hiện"
+    },
+    "pipeline": {
+        "title": "Quy trình tuyển dụng",
+        "description": "Ứng viên theo giai đoạn.",
+        "ariaLabel": "Biểu đồ tuyển dụng"
+    },
+    "modules": {
+        "title": "Mô-đun truy cập được",
+        "description": "Các mô-đun khả dụng cho vai trò của bạn."
+    },
+    "empty": {
+        "noModulesTitle": "Không có mô-đun nào",
+        "noModulesDescription": "Tài khoản của bạn chưa được cấp quyền truy cập mô-đun nào."
+    }
+}

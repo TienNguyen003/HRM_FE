@@ -1,0 +1,8 @@
+{
+    "roles": {
+        "administrator": "Quản trị viên",
+        "operations": "Vận hành",
+        "teamLead": "Trưởng nhóm",
+        "employee": "Nhân viên"
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "searchPlaceholder": "Tìm theo tên, email hoặc ID",
+    "searchLabel": "Tìm nhân viên",
+    "departmentLabel": "Phòng ban",
+    "statusLabel": "Trạng thái",
+    "moreFilters": "Nhiều hơn các bộ lọc",
+    "reset": "Khôi phục",
+    "addEmployee": "Thêm nhân viên",
+    "positionLabel": "Vị trí",
+    "employmentTypeLabel": "Loại hình làm việc",
+    "workLocationLabel": "Nơi làm việc"
+}

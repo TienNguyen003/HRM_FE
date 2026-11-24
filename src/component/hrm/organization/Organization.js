@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import classNames from 'classnames/bind';
+import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
@@ -9,12 +10,8 @@ import styles from '../hrm-pages.module.scss';
 
 const cx = classNames.bind(styles);
 
-const orgTabs = [
-    { id: 'departments', label: 'Departments', icon: 'fas fa-building' },
-    { id: 'chart', label: 'Org chart', icon: 'fas fa-sitemap' },
-];
-
 export default function Organization() {
+    const { t } = useTranslation(['organization', 'translation']);
     const { state, redirectLogin } = useAuth();
     const [data, setData] = useState({ departments: [], total: 0, locations: [] });
     const [chart, setChart] = useState(null);
@@ -37,11 +34,11 @@ export default function Organization() {
         try {
             setDetail(await hrmService.getDepartmentDetail(name));
         } catch (loadError) {
-            setDetailError('Unable to load department details. Please try again.');
+            setDetailError(t('errors.detailLoad'));
         } finally {
             setDetailLoading(false);
         }
-    }, []);
+    }, [t]);
 
     const closeDepartment = useCallback(() => {
         setDetailName(null);
@@ -60,11 +57,11 @@ export default function Organization() {
             setData(overview);
             setChart(tree);
         } catch (loadError) {
-            setError('Unable to load organization workspace. Please try again.');
+            setError(t('errors.load'));
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [t]);
 
     useEffect(() => {
         if (!state.isAuthenticated) {
@@ -77,41 +74,51 @@ export default function Organization() {
     const query = search.trim().toLowerCase();
     const departments = data.departments.filter((department) => !query || `${department.name} ${department.manager}`.toLowerCase().includes(query));
 
+    const orgTabs = [
+        { id: 'departments', label: t('tabs.departments'), icon: 'fas fa-building' },
+        { id: 'chart', label: t('tabs.chart'), icon: 'fas fa-sitemap' },
+    ];
+
     return <div className={cx('hrmPage')}>
-        <PageHeader eyebrow="Organization" title="Organization workspace" description="Understand reporting lines, department ownership and workforce distribution at a glance." actions={<button type="button" className={cx('btnSecondary')} onClick={loadOrganization}><i className="fas fa-rotate" aria-hidden="true" />Refresh</button>} />
+        <PageHeader
+            eyebrow={t('eyebrow')}
+            title={t('title')}
+            description={t('description')}
+            actions={<button type="button" className={cx('btnSecondary')} onClick={loadOrganization}><i className="fas fa-rotate" aria-hidden="true" />{t('actions.refresh')}</button>}
+        />
         <div className={cx('metricGrid')}>
-            <MetricCard label="Departments" value={data.departments.length} detail="Active organizational units" icon="fas fa-building" tone="info" />
-            <MetricCard label="Employees" value={data.total} detail="Across the organization" icon="fas fa-users" />
-            <MetricCard label="Locations" value={data.locations.length} detail="Work locations" icon="fas fa-location-dot" tone="warning" />
-            <MetricCard label="Reporting lines" value={data.departments.filter((department) => department.managerId).length} detail="Departments with a manager" icon="fas fa-sitemap" tone="success" />
+            <MetricCard label={t('metrics.departments')} value={data.departments.length} detail={t('metrics.departmentsDetail')} icon="fas fa-building" tone="info" />
+            <MetricCard label={t('metrics.employees')} value={data.total} detail={t('metrics.employeesDetail')} icon="fas fa-users" />
+            <MetricCard label={t('metrics.locations')} value={data.locations.length} detail={t('metrics.locationsDetail')} icon="fas fa-location-dot" tone="warning" />
+            <MetricCard label={t('metrics.reportingLines')} value={data.departments.filter((department) => department.managerId).length} detail={t('metrics.reportingLinesDetail')} icon="fas fa-sitemap" tone="success" />
         </div>
         <section className={cx('section')}>
             <div className={cx('sectionHeader')}>
-                <div><h2>Organization structure</h2><p>Switch between department cards and the full reporting hierarchy.</p></div>
+                <div><h2>{t('structure.title')}</h2><p>{t('structure.subtitle')}</p></div>
                 <div className={cx('toolbarActions')}>
-                    <SearchField value={search} onChange={setSearch} placeholder="Search departments..." />
-                    <Tabs items={orgTabs} activeTab={tab} onChange={setTab} label="Organization view" />
+                    <SearchField value={search} onChange={setSearch} placeholder={t('structure.searchPlaceholder')} />
+                    <Tabs items={orgTabs} activeTab={tab} onChange={setTab} label={t('structure.viewLabel')} />
                 </div>
             </div>
 
-            {loading ? <LoadingState rows={5} /> : error ? <ErrorState title="Unable to load organization" description={error} onRetry={loadOrganization} /> : tab === 'chart' ? (
-                chart?.root ? <OrgChart node={chart.root} /> : <EmptyState title="No hierarchy available" description="Reporting lines will appear here once managers are assigned." icon="fas fa-sitemap" />
+            {loading ? <LoadingState rows={5} /> : error ? <ErrorState title={t('errors.loadTitle')} description={error} onRetry={loadOrganization} /> : tab === 'chart' ? (
+                chart?.root ? <OrgChart node={chart.root} /> : <EmptyState title={t('empty.hierarchy.title')} description={t('empty.hierarchy.description')} icon="fas fa-sitemap" />
             ) : departments.length === 0 ? (
-                <EmptyState title="No departments found" description="Try a different search term." icon="fas fa-building" action={<button type="button" className={cx('btnSecondary')} onClick={() => setSearch('')}>Clear search</button>} />
+                <EmptyState title={t('empty.departments.title')} description={t('empty.departments.description')} icon="fas fa-building" action={<button type="button" className={cx('btnSecondary')} onClick={() => setSearch('')}>{t('empty.departments.clearSearch')}</button>} />
             ) : (
                 <div className={cx('departmentGrid')}>
                     {departments.map((department) => (
                         <article className={cx('departmentCard')} key={department.name}>
                             <div className={cx('departmentHeader')}>
                                 <span className={cx('departmentIcon')}><i className="fas fa-building" aria-hidden="true" /></span>
-                                <span className={cx('statusBadge', 'status-success')}>Active</span>
+                                <span className={cx('statusBadge', 'status-success')}>{t('card.active')}</span>
                             </div>
                             <h3>{department.name}</h3>
                             <p><i className="fas fa-user-tie" aria-hidden="true" /> {department.manager}</p>
                             {department.managerPosition && <span className={cx('formHint')}>{department.managerPosition}</span>}
                             <div className={cx('departmentStats')}>
-                                <span><strong>{department.headcount}</strong> team members</span>
-                                <span><strong>{department.locations.length}</strong> locations</span>
+                                <span><strong>{department.headcount}</strong> {t('card.teamMembers')}</span>
+                                <span><strong>{department.locations.length}</strong> {t('card.locations')}</span>
                             </div>
                             <div className={cx('locationList')}>
                                 {department.locations.map((location) => <span key={location}><i className="fas fa-map-marker-alt" aria-hidden="true" /> {location}</span>)}
@@ -123,7 +130,7 @@ export default function Organization() {
                                 </div>
                             )}
                             <button type="button" className={cx('btnSecondary', 'cardFooterAction')} onClick={() => openDepartment(department.name)}>
-                                <i className="fas fa-arrow-right" aria-hidden="true" />View department
+                                <i className="fas fa-arrow-right" aria-hidden="true" />{t('card.view')}
                             </button>
                         </article>
                     ))}
@@ -167,26 +174,27 @@ function OrgChart({ node }) {
 }
 
 /**
- * Department detail: leadership, roster composition and today’s workforce
+ * Department detail: leadership, roster composition and today's workforce
  * context, all resolved from a single service call.
  */
 function DepartmentDetailModal({ open, name, detail, loading, error, onRetry, onClose }) {
+    const { t } = useTranslation(['organization', 'translation']);
     return (
-        <Modal open={open} size="lg" title={name} description="Department profile, roster and workforce context" onClose={onClose}>
+        <Modal open={open} size="lg" title={name} description={t('detail.description')} onClose={onClose}>
             {loading ? <LoadingState rows={5} /> : error ? (
-                <ErrorState title="Unable to load department" description={error} onRetry={onRetry} />
+                <ErrorState title={t('errors.detailLoadTitle')} description={error} onRetry={onRetry} />
             ) : !detail ? (
-                <EmptyState title="Department not found" description="This department no longer has any employees assigned." icon="fas fa-building" />
+                <EmptyState title={t('empty.detail.title')} description={t('empty.detail.description')} icon="fas fa-building" />
             ) : (
                 <>
                     <div className={cx('metricGrid', 'metricGridCompact')}>
-                        <MetricCard label="Headcount" value={detail.headcount} detail="Team members" icon="fas fa-users" />
-                        <MetricCard label="Avg tenure" value={`${detail.averageTenureYears} yrs`} detail="Across the team" icon="fas fa-hourglass-half" tone="info" />
-                        <MetricCard label="Leave pending" value={detail.leavePending} detail="Awaiting approval" icon="fas fa-plane-circle-exclamation" tone="warning" />
-                        <MetricCard label="Locations" value={detail.locations.length} detail={detail.locations.join(', ') || '—'} icon="fas fa-location-dot" tone="success" />
+                        <MetricCard label={t('detail.headcount')} value={detail.headcount} detail={t('detail.headcountDetail')} icon="fas fa-users" />
+                        <MetricCard label={t('detail.tenure')} value={t('detail.tenureValue', { years: detail.averageTenureYears })} detail={t('detail.tenureDetail')} icon="fas fa-hourglass-half" tone="info" />
+                        <MetricCard label={t('detail.leavePending')} value={detail.leavePending} detail={t('detail.leavePendingDetail')} icon="fas fa-plane-circle-exclamation" tone="warning" />
+                        <MetricCard label={t('detail.locations')} value={detail.locations.length} detail={detail.locations.join(', ') || '—'} icon="fas fa-location-dot" tone="success" />
                     </div>
 
-                    <h3 className={cx('infoSectionTitle')}>Department lead</h3>
+                    <h3 className={cx('infoSectionTitle')}>{t('detail.leadTitle')}</h3>
                     {detail.manager ? (
                         <div className={cx('leadCard')}>
                             <Avatar initials={detail.manager.initials} name={detail.manager.name} tone="primary" />
@@ -194,20 +202,20 @@ function DepartmentDetailModal({ open, name, detail, loading, error, onRetry, on
                                 <strong>{detail.manager.name}</strong>
                                 <span>{detail.manager.position}</span>
                                 <small>{detail.manager.email} &middot; {detail.manager.phone}</small>
-                                <small>Joined {detail.manager.joiningDate}</small>
+                                <small>{t('detail.joined', { date: detail.manager.joiningDate })}</small>
                             </div>
                             <StatusBadge status={detail.manager.status} />
                         </div>
-                    ) : <p className={cx('formHint')}>No department lead has been assigned yet.</p>}
+                    ) : <p className={cx('formHint')}>{t('detail.noLead')}</p>}
 
-                    <h3 className={cx('infoSectionTitle')}>Today&apos;s attendance</h3>
+                    <h3 className={cx('infoSectionTitle')}>{t('detail.attendanceTitle')}</h3>
                     <div className={cx('statusSplit')}>
                         {[
-                            ['Present', detail.attendanceToday.present, 'status-success'],
-                            ['Late', detail.attendanceToday.late, 'status-warning'],
-                            ['Remote', detail.attendanceToday.remote, 'status-info'],
-                            ['On leave', detail.attendanceToday.onLeave, 'status-neutral'],
-                            ['Absent', detail.attendanceToday.absent, 'status-danger'],
+                            [t('detail.attendance.present'), detail.attendanceToday.present, 'status-success'],
+                            [t('detail.attendance.late'), detail.attendanceToday.late, 'status-warning'],
+                            [t('detail.attendance.remote'), detail.attendanceToday.remote, 'status-info'],
+                            [t('detail.attendance.onLeave'), detail.attendanceToday.onLeave, 'status-neutral'],
+                            [t('detail.attendance.absent'), detail.attendanceToday.absent, 'status-danger'],
                         ].map(([label, value, tone]) => (
                             <div className={cx('statusSplitItem', tone)} key={label}>
                                 <span>{label}</span>
@@ -216,7 +224,7 @@ function DepartmentDetailModal({ open, name, detail, loading, error, onRetry, on
                         ))}
                     </div>
 
-                    <h3 className={cx('infoSectionTitle')}>Roster composition</h3>
+                    <h3 className={cx('infoSectionTitle')}>{t('detail.rosterTitle')}</h3>
                     <div className={cx('distributionList')}>
                         {detail.positions.map((entry) => (
                             <div className={cx('distributionRow')} key={entry.label}>
@@ -230,7 +238,7 @@ function DepartmentDetailModal({ open, name, detail, loading, error, onRetry, on
                         {detail.statuses.map((entry) => <StatusBadge key={entry.label} status={entry.label}>{`${entry.label}: ${entry.value}`}</StatusBadge>)}
                     </div>
 
-                    <h3 className={cx('infoSectionTitle')}>Team members ({detail.members.length})</h3>
+                    <h3 className={cx('infoSectionTitle')}>{t('detail.membersTitle', { count: detail.members.length })}</h3>
                     <div className={cx('rosterList')}>
                         {detail.members.map((member) => (
                             <div className={cx('rosterRow')} key={member.id}>
@@ -249,4 +257,3 @@ function DepartmentDetailModal({ open, name, detail, loading, error, onRetry, on
         </Modal>
     );
 }
-

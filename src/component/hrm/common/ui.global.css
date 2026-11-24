@@ -1,0 +1,264 @@
+/**
+ * ============================================================================
+ * UI PRIMITIVES — GLOBAL (non-module) STYLESHEET
+ * ----------------------------------------------------------------------------
+ * WHY THIS FILE EXISTS
+ * The shared primitives below (buttons, status badges, filter counters, icon
+ * buttons, page-header text) are referenced in two ways:
+ *
+ *   1. Through `common/ui.js` components, whose `cx` is bound to
+ *      `ui.module.scss` — that always resolved correctly.
+ *   2. Directly inside module pages as `cx('btnPrimary')` where `cx` is bound
+ *      to `hrm-pages.module.scss` (100+ call sites). `classnames/bind` falls
+ *      back to the RAW class name for keys its module doesn't contain, so
+ *      those buttons and badges rendered with unstyled global class names.
+ *
+ * Promoting the primitives to plain global classes fixes every call site at
+ * once, keeps `ui.module.scss` consumers working (a raw fallback resolves to
+ * these same global rules), and preserves one visual source of truth — the
+ * `--hrm-*` design tokens in `src/index.css`.
+ *
+ * THIS FILE IS THE ONLY DEFINITION of the button / badge / icon-button
+ * system. `ui.module.scss` deliberately does not redeclare them.
+ *
+ * IMPORT RULE: this file must be imported immediately after `index.css`
+ * (see `src/index.js`) and before any component renders.
+ * ============================================================================
+ */
+
+/* ------------------------------------------------------ page header text -- */
+/* `.pageHeader` itself stays in ui.module.scss; these two atoms are also used
+   standalone (e.g. the employee welcome hero), so they must be global. */
+
+.eyebrow {
+    margin: 0 0 6px;
+    color: var(--hrm-primary);
+    font-size: var(--hrm-fs-2xs);
+    font-weight: var(--hrm-fw-bold);
+    letter-spacing: var(--hrm-ls-wider);
+    text-transform: uppercase;
+}
+
+.description {
+    max-width: 68ch;
+    margin: var(--hrm-sp-2) 0 0;
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-base);
+    line-height: var(--hrm-lh-base);
+}
+
+/* --------------------------------------------------------- status badges --
+ * Restrained pills: a tinted background with a readable, darker text tone.
+ * No saturated fills, no heavy borders — the status must read instantly
+ * without shouting.
+ * ------------------------------------------------------------------------- */
+
+.statusBadge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    padding: 2px 10px;
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-pill);
+    font-size: var(--hrm-fs-xs);
+    font-weight: var(--hrm-fw-semibold);
+    line-height: 1.4;
+    white-space: nowrap;
+}
+
+/* Hover state for status badges - lifts slightly with subtle shadow */
+.statusBadge:hover {
+    border-color: var(--hrm-border-strong);
+    transform: translateY(-1px);
+    box-shadow: var(--hrm-sh-sm);
+    transition: border-color var(--hrm-dur-fast) var(--hrm-ease), transform var(--hrm-dur-fast) var(--hrm-ease), box-shadow var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+/* Active state when clicked/pressed */
+.statusBadge:active {
+    transform: translateY(0);
+    transition: transform var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+/* A small tone dot keeps the badge scannable in long tables. */
+.statusBadge::before {
+    content: '';
+    display: inline-block;
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.75;
+}
+
+.status-success { border-color: var(--hrm-success-border); background: var(--hrm-success-soft); color: var(--hrm-success-text); }
+.status-warning { border-color: var(--hrm-warning-border); background: var(--hrm-warning-soft); color: var(--hrm-warning-text); }
+.status-danger  { border-color: var(--hrm-danger-border);  background: var(--hrm-danger-soft);  color: var(--hrm-danger-text); }
+.status-info    { border-color: var(--hrm-info-border);    background: var(--hrm-info-soft);    color: var(--hrm-info-text); }
+.status-neutral { border-color: var(--hrm-border);         background: var(--hrm-surface-2);   color: var(--hrm-muted); }
+.status-primary { border-color: var(--hrm-primary-border); background: var(--hrm-primary-soft); color: var(--hrm-primary-active); }
+
+/* -------------------------------------------------------------- buttons ---
+ * One system, six intents. Every button shares the same height, radius,
+ * padding and focus treatment so a toolbar can mix them freely.
+ * ------------------------------------------------------------------------- */
+
+.btnPrimary,
+.btnSecondary,
+.btnOutline,
+.btnDanger,
+.btnDangerSolid,
+.btnGhost,
+.btnBlock {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--hrm-sp-2);
+    min-height: var(--hrm-control-h);
+    padding: 0 var(--hrm-sp-4);
+    border: 1px solid transparent;
+    border-radius: var(--hrm-r-md);
+    font-size: var(--hrm-fs-md);
+    font-weight: var(--hrm-fw-semibold);
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+        background var(--hrm-dur-fast) var(--hrm-ease),
+        border-color var(--hrm-dur-fast) var(--hrm-ease),
+        color var(--hrm-dur-fast) var(--hrm-ease),
+        box-shadow var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.btnPrimary:disabled,
+.btnSecondary:disabled,
+.btnOutline:disabled,
+.btnDanger:disabled,
+.btnDangerSolid:disabled,
+.btnGhost:disabled,
+.btnBlock:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Focus-visible ring - matches primary accent for keyboard navigation */
+.btnPrimary:focus-visible,
+.btnSecondary:focus-visible,
+.btnOutline:focus-visible,
+.btnDanger:focus-visible,
+.btnGhost:focus-visible {
+    outline: 2px solid var(--hrm-primary);
+    outline-offset: 2px;
+    background: transparent;
+}
+
+/* Safari fallback */
+.btnPrimary:focus,
+.btnSecondary:focus,
+.btnOutline:focus,
+.btnDanger:focus,
+.btnGhost:focus {
+    outline: 2px solid var(--hrm-primary);
+    outline-offset: 2px;
+    background: transparent;
+}
+
+.btnPrimary {
+    background: var(--hrm-primary);
+    color: var(--hrm-on-primary);
+    box-shadow: var(--hrm-sh-primary);
+}
+.btnPrimary:hover:not(:disabled) { background: var(--hrm-primary-hover); box-shadow: var(--hrm-sh-md); }
+.btnPrimary:active:not(:disabled) { background: var(--hrm-primary-active); box-shadow: var(--hrm-sh-xs); }
+
+.btnSecondary {
+    border-color: var(--hrm-control-border);
+    background: var(--hrm-surface);
+    color: var(--hrm-text-2);
+    box-shadow: var(--hrm-sh-xs);
+}
+.btnSecondary:hover:not(:disabled) { background: var(--hrm-surface-2); border-color: var(--hrm-border-strong); color: var(--hrm-text); }
+
+.btnOutline {
+    border-color: var(--hrm-primary-border);
+    background: transparent;
+    color: var(--hrm-primary);
+}
+.btnOutline:hover:not(:disabled) { background: var(--hrm-primary-soft); border-color: var(--hrm-primary); }
+
+.btnGhost { background: transparent; color: var(--hrm-text-3); }
+.btnGhost:hover:not(:disabled) { background: var(--hrm-hover); color: var(--hrm-text); }
+
+.btnDanger { background: var(--hrm-danger-soft); color: var(--hrm-danger); border-color: var(--hrm-danger-border); }
+.btnDanger:hover:not(:disabled) { background: var(--hrm-danger-border); color: var(--hrm-danger-text); }
+
+.btnDangerSolid { background: var(--hrm-danger); color: var(--hrm-on-primary); box-shadow: var(--hrm-sh-xs); }
+.btnDangerSolid:hover:not(:disabled) { background: var(--hrm-danger-hover); }
+
+.btnBlock { width: 100%; margin-top: var(--hrm-sp-2); }
+
+/* Compact variant for dense toolbars and table headers. */
+.btnSm,
+.btnSecondary.btnSm,
+.btnOutline.btnSm,
+.btnGhost.btnSm,
+.btnPrimary.btnSm {
+    min-height: var(--hrm-control-h-sm);
+    padding: 0 var(--hrm-sp-3);
+    border-radius: var(--hrm-r-sm);
+    font-size: var(--hrm-fs-sm);
+}
+
+/* Badge counter used on toolbar buttons (active filter / hidden columns). */
+.filterCount {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    margin-left: var(--hrm-sp-1);
+    border-radius: var(--hrm-r-pill);
+    background: var(--hrm-primary);
+    color: var(--hrm-on-primary);
+    font-size: var(--hrm-fs-2xs);
+    font-weight: var(--hrm-fw-bold);
+    line-height: 1;
+}
+
+/* ----------------------------------------------------------- icon button -- */
+
+.iconButton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: var(--hrm-control-h-sm);
+    height: var(--hrm-control-h-sm);
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-md);
+    color: var(--hrm-muted);
+    background: var(--hrm-surface);
+    transition:
+        background var(--hrm-dur-fast) var(--hrm-ease),
+        border-color var(--hrm-dur-fast) var(--hrm-ease),
+        color var(--hrm-dur-fast) var(--hrm-ease),
+        box-shadow var(--hrm-dur-fast) var(--hrm-ease);
+    box-shadow: var(--hrm-sh-xs);
+}
+
+.iconButton:hover:not(:disabled) {
+    background: var(--hrm-hover);
+    border-color: var(--hrm-border-strong);
+    color: var(--hrm-text);
+    box-shadow: var(--hrm-sh-sm);
+}
+
+.iconButton:focus-visible {
+    outline: 2px solid var(--hrm-primary);
+    outline-offset: 2px;
+}

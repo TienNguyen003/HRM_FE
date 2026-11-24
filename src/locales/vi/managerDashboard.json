@@ -1,0 +1,72 @@
+{
+    "errors": {
+        "loadFailed": "Không thể tải dữ liệu bảng điều khiển. Vui lòng thử lại.",
+        "loadTitle": "Không thể tải bảng điều khiển"
+    },
+    "header": {
+        "eyebrow": "Bảng điều khiển HR",
+        "title": "Tổng quan",
+        "description": "Các chỉ số quan trọng và hành động nhanh cho chức vụ của bạn."
+    },
+    "empty": {
+        "noTeamTitle": "Không có dữ liệu ban team",
+        "noTeamDescription": "Dữ liệu team sẽ xuất hiện sau khi được phân bổ quản lý."
+    },
+    "welcome": {
+        "title": "Chào mừng {{ department }}",
+        "description": "Bảng điều khiển cá nhân cho bộ phận {{ department }}."
+    },
+    "actions": {
+        "refresh": "Làm mới",
+        "viewAll": "Xem tất cả",
+        "review": "Xem xét",
+        "details": "Chi tiết"
+    },
+    "attendance": {
+        "present": "Có mặt",
+        "lateArrivals": "Đi muộn",
+        "onLeave": "Đang nghỉ phép",
+        "remote": "Làm việc từ nhà",
+        "absent": "Vắng mặt",
+        "title": "Chấm công của team",
+        "description": "Phân bổ chấm công của team hôm nay.",
+        "breakdownAriaLabel": "Phân bổ chấm công của team"
+    },
+    "metrics": {
+        "teamMembers": "Thành viên team",
+        "inYourDepartment": "Trong bộ phận của bạn",
+        "presentToday": "Có mặt hôm nay",
+        "checkedIn": "Đã chấm công",
+        "lateToday": "Đi muộn hôm nay",
+        "arrivedLate": "Đến muộn",
+        "onLeaveToday": "Nghỉ phép hôm nay",
+        "awayFromWork": "Vắng mặt",
+        "absentToday": "Vắng mặt hôm nay",
+        "noAttendanceRecord": "Chưa có chấm công",
+        "pendingApprovals": "Chờ duyệt",
+        "leaveAwaitingReview": "Nghỉ phép chờ xem xét"
+    },
+    "team": {
+        "title": "Team của tôi",
+        "description": "Thành viên trong bộ phận của bạn.",
+        "emptyTitle": "Chưa có thành viên",
+        "emptyDescription": "Chưa có nhân viên nào được phân vào bộ phận của bạn."
+    },
+    "approvals": {
+        "title": "Chờ duyệt",
+        "description": "Đơn nghỉ phép chờ bạn xem xét.",
+        "emptyTitle": "Không có chờ duyệt",
+        "emptyDescription": "Bạn đã xử lý hết các yêu cầu."
+    },
+    "quickActions": {
+        "title": "Thao tác nhanh",
+        "description": "Lối tắt cho công việc hàng ngày.",
+        "reviewLeaveApprovals": "Duyệt nghỉ phép",
+        "teamAttendance": "Chấm công của team",
+        "employeeDirectory": "Danh bạ nhân viên",
+        "teamPerformance": "Hiệu suất team"
+    },
+    "activity": {
+        "daysCount": "{{count}} ngày"
+    }
+}

@@ -9,6 +9,7 @@ import { BASE_URL } from '../../../../config/config';
 import { Page } from '../../../layout/pagination/pagination';
 import { Status } from '../../../layout/status/status';
 import { useAuth } from '../../../../untils/AuthContext';
+import LibrarySelect from '../../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -139,13 +140,13 @@ function Contract() {
                                                                 />
                                                             </div>
                                                             <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <select id="status" className={cx('form-control', 'select')} name="status">
+                                                                <LibrarySelect id="status" className={cx('form-control', 'select')} name="status">
                                                                     <option value="">-- {t('common.Status')} --</option>
                                                                     <option value="0">{t('common.No Active')}</option>
                                                                     <option value="1">{t('common.Active')}</option>
-                                                                </select>
+                                                                </LibrarySelect>
                                                             </div>
-                                                            <div className={cx('pc-2')} style={{ height: '36.6px' }}>
+                                                            <div className={cx('pc-2')}>
                                                                 <button type="submit" className={cx('btn')}>
                                                                     <i className={cx('fa fa-search')}></i> {t('common.Search')}
                                                                 </button>
@@ -167,27 +168,29 @@ function Contract() {
 
                                     <div className={cx('card-body')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center')}>{t('common.Name')}</th>
-                                                    <th className={cx('text-center', 'm-0')}>
+                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Name')}</th>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>
                                                         {t('common.Time')} {t('common.Start')}
                                                     </th>
-                                                    <th className={cx('text-center', 'm-0')}>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>
                                                         {t('common.Time')} {t('common.End')}
                                                     </th>
-                                                    <th className={cx('text-center')}>{t('common.Attachment')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Attachment')}</th>
                                                     {checkRole(state.account.role.permissions, 'CONT_EDIT') && (
                                                         <>
-                                                            <th className={cx('text-center')}>{t('common.Status')}</th>
-                                                            <th className={cx('text-center')}>{t('common.Edit')}</th>
+                                                            <th scope="col" className={cx('text-center')}>{t('common.Status')}</th>
+                                                            <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
                                                         </>
                                                     )}
                                                     {checkRole(state.account.role.permissions, 'CONT_DELETE') && (
-                                                        <th className={cx('text-center')}>{t('common.Delete')}</th>
+                                                        <th scope="col" className={cx('text-center')}>{t('common.Delete')}</th>
                                                     )}
                                                 </tr>
+                                            </thead>
+                                            <tbody>
                                                 {contracts.map((item, index) => (
                                                     <tr className={cx('record-data')} key={item.id}>
                                                         <td className={cx('text-center')}>{(+page.currentPage - 1) * 30 + index + 1}</td>
@@ -230,11 +233,11 @@ function Contract() {
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
                                                 <p>
-                                                    {t('common.Show')} <b>{page.totalItemsPerPage}</b> / <b>{page.totalItems}</b> {t('common.Row')}
+                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page style={{ float: 'right' }} page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
+                                                <Page page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
                                             </div>
                                         </div>
                                     </div>

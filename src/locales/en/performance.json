@@ -1,0 +1,111 @@
+{
+    "eyebrow": "Talent development",
+    "title": "Performance",
+    "description": "Align goals, review progress and support meaningful performance conversations.",
+    "tabs": {
+        "goals": "Goals",
+        "kpis": "KPIs",
+        "reviews": "Reviews",
+        "feedback": "Feedback"
+    },
+    "metrics": {
+        "activeGoals": "Active goals",
+        "activeGoalsDetail": "Across the organization",
+        "onTrack": "On track",
+        "onTrackDetail": "Healthy progress",
+        "atRisk": "At risk",
+        "atRiskDetail": "Needs attention",
+        "pendingReviews": "Pending reviews",
+        "pendingReviewsDetail": "Manager action needed"
+    },
+    "aria": {
+        "sections": "Performance sections"
+    },
+    "actions": {
+        "createGoal": "Create goal",
+        "cancel": "Cancel",
+        "save": "Save",
+        "update": "Update"
+    },
+    "modal": {
+        "title": "Create goal",
+        "description": "Define a measurable outcome for an employee or team."
+    },
+    "form": {
+        "goalTitle": "Goal title *",
+        "goalTitlePlaceholder": "e.g. Improve onboarding completion",
+        "owner": "Owner *",
+        "ownerPlaceholder": "Employee name",
+        "department": "Department",
+        "dueDate": "Due date",
+        "priority": "Priority"
+    },
+    "validation": {
+        "required": "Goal title and owner are required."
+    },
+    "toasts": {
+        "created": "Goal created successfully.",
+        "createError": "Unable to create goal. Please try again.",
+        "reviewLoadError": "Unable to load the review.",
+        "progressUpdated": "Goal progress updated.",
+        "progressError": "Unable to update goal progress."
+    },
+    "goal": {
+        "owner": "Owner",
+        "due": "Due",
+        "priority": "Priority",
+        "progress": "Progress",
+        "progressLabel": "Progress: {{value}}%",
+        "updateProgressAria": "Update progress for {{title}}"
+    },
+    "review": {
+        "modalTitle": "Performance review",
+        "reviewedByOn": "Reviewed by {{reviewer}} on {{date}}",
+        "loading": "Loading review details",
+        "overallScore": "Overall score",
+        "status": "Status",
+        "reviewer": "Reviewer",
+        "pending": "Pending",
+        "reviewerLine": "Reviewer: {{name}}",
+        "view": "View review",
+        "strengths": "Strengths",
+        "noStrengths": "No strengths were recorded for this cycle.",
+        "improvements": "Areas to improve",
+        "noImprovements": "No improvement notes were recorded for this cycle."
+    },
+    "columns": {
+        "kpi": "KPI",
+        "owner": "Owner",
+        "department": "Department",
+        "current": "Current",
+        "target": "Target",
+        "trend": "Trend",
+        "status": "Status"
+    },
+    "states": {
+        "loadError": "Unable to load performance workspace. Please try again.",
+        "loadErrorTitle": "Unable to load performance"
+    },
+    "empty": {
+        "goals": {
+            "title": "No goals yet",
+            "description": "Create a goal to start tracking performance outcomes."
+        },
+        "reviews": {
+            "title": "No reviews available",
+            "description": "Review cycles will appear here when they are created."
+        },
+        "kpis": {
+            "title": "No KPIs defined",
+            "description": "Key performance indicators will appear here once they are defined."
+        },
+        "review": {
+            "title": "Review not completed",
+            "description": "This review is still waiting for the manager to submit feedback."
+        },
+        "feedback": {
+            "title": "No feedback yet",
+            "description": "Feedback will appear here when it is available."
+        }
+    }
+}

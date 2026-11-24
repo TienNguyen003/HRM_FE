@@ -1,0 +1,93 @@
+{
+    "errors": {
+        "loadFailed": "Unable to load dashboard data. Please try again.",
+        "loadTitle": "Unable to load dashboard"
+    },
+    "header": {
+        "eyebrow": "HR Dashboard",
+        "title": "Overview",
+        "description": "Key metrics and quick actions for your role."
+    },
+    "greeting": {
+        "morning": "Good morning",
+        "afternoon": "Good afternoon",
+        "evening": "Good evening",
+        "title": "{{greeting}}, {{name}}"
+    },
+    "welcome": {
+        "description": "Here's what's happening across your organization today."
+    },
+    "metrics": {
+        "totalEmployees": "Total employees",
+        "allRecords": "All records",
+        "activeEmployees": "Active employees",
+        "currentlyActive": "Currently active",
+        "newThisMonth": "New this month",
+        "recentlyJoined": "Recently joined",
+        "onLeave": "On leave",
+        "currentlyAway": "Currently away",
+        "absentToday": "Absent today",
+        "noAttendanceRecord": "No attendance record",
+        "openPositions": "Open positions",
+        "activelyHiring": "Actively hiring",
+        "pendingRequests": "Pending requests",
+        "leaveAwaitingApproval": "Leave awaiting approval",
+        "pendingReviews": "Pending reviews",
+        "performanceCycle": "Performance cycle"
+    },
+    "quickActions": {
+        "title": "Quick actions",
+        "description": "Select an action to get started.",
+        "addEmployee": "Add employee",
+        "reviewLeaveApprovals": "Review leave approvals",
+        "viewReports": "View reports",
+        "manageRoles": "Manage roles"
+    },
+    "roles": {
+        "administrator": "Administrator"
+    },
+    "actions": {
+        "refresh": "Refresh",
+        "viewAll": "View all",
+        "review": "Review",
+        "details": "Details"
+    },
+    "charts": {
+        "employeeGrowth": "Employee growth",
+        "employeeGrowthDescription": "Headcount trend over the last 12 months.",
+        "employeeGrowthAriaLabel": "Employee growth chart",
+        "departmentDistribution": "Department distribution",
+        "departmentDistributionDescription": "Employees grouped by department.",
+        "employeesPerDepartmentAriaLabel": "Employees per department",
+        "attendanceMix": "Attendance mix",
+        "attendanceMixDescription": "Attendance status breakdown for today.",
+        "attendanceMixAriaLabel": "Attendance mix chart",
+        "leaveStatistics": "Leave statistics",
+        "leaveStatisticsDescription": "Leave requests by status.",
+        "leaveStatisticsAriaLabel": "Leave statistics chart",
+        "hiringPipeline": "Hiring pipeline",
+        "hiringPipelineDescription": "Candidates by hiring stage.",
+        "hiringPipelineAriaLabel": "Hiring pipeline chart"
+    },
+    "leave": {
+        "upcomingTitle": "Upcoming leave",
+        "upcomingDescription": "Approved leave starting soon.",
+        "noActivityTitle": "No upcoming leave",
+        "noActivityDescription": "No approved leave in the coming days."
+    },
+    "activity": {
+        "daysCount": "{{count}} days",
+        "recentTitle": "Recent activity",
+        "recentDescription": "Latest updates across the organization.",
+        "noRecentTitle": "No recent activity",
+        "noRecentDescription": "Activity will appear here as it happens."
+    },
+    "notifications": {
+        "title": "Notifications",
+        "unreadDescription": "{{count}} unread notifications",
+        "fallbackTitle": "Notification",
+        "unreadAriaLabel": "Unread notification",
+        "emptyTitle": "No notifications",
+        "emptyDescription": "You're all caught up."
+    }
+}

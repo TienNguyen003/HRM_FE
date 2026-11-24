@@ -103,9 +103,10 @@ function Role() {
             nameRole.value = dataFill.name;
 
             const checkboxes = document.querySelectorAll('input[name="authorizations[]"]');
-            if (dataFill.permissions[0] && dataFill.permissions[0].name === 'ALL') handleClickRole(true);
+            const permissionList = Array.isArray(dataFill.permissions) ? dataFill.permissions : [];
+            if (permissionList[0] && permissionList[0].name === 'ALL') handleClickRole(true);
             else {
-                const permissionNames = dataFill.permissions.map((item) => item.name);
+                const permissionNames = permissionList.map((item) => item.name);
                 checkboxes.forEach((checkbox) => {
                     if (permissionNames.includes(checkbox.value.toUpperCase())) {
                         checkbox.checked = true;
@@ -179,7 +180,7 @@ function Role() {
                     <div className={cx('row', 'no-gutters')}>
                         <div className={cx('pc-12', 'm-12', 't-12')}>
                             <div className={cx('card')}>
-                                <div className={cx('card-header', 'with-border')}>
+                                <div className={cx('card-header')}>
                                     <p className={cx('card-title')}>{t('common.Required field')}</p>
                                 </div>
 

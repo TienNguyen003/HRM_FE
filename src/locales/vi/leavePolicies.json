@@ -1,0 +1,47 @@
+{
+  "eyebrow": "Thời gian",
+  "title": "Chính sách nghỉ phép",
+  "description": "Cấu hình loại nghỉ, quy tắc tích lũy và phép chuyển sang.",
+  "metrics": {
+    "total": { "label": "Tổng số chính sách", "detail": "Chính sách nghỉ phép đã cấu hình" }
+  },
+  "columns": {
+    "leaveType": "Loại nghỉ",
+    "daysPerYear": "Số ngày mỗi năm",
+    "carryOver": "Phép chuyển sang",
+    "accrual": "Tích lũy",
+    "status": "Trạng thái"
+  },
+  "cards": {
+    "accrualLabel": "Tích lũy {{accrual}}",
+    "daysPerYear": "Số ngày / năm",
+    "carryOver": "Phép chuyển sang"
+  },
+  "accrualOptions": {
+    "yearly": "Hằng năm",
+    "monthly": "Hằng tháng",
+    "onDemand": "Theo yêu cầu"
+  },
+  "actions": {
+    "newPolicy": "Tạo chính sách",
+    "cancel": "Hủy",
+    "create": "Thêm mới"
+  },
+  "states": {
+    "loadError": "Không thể tải chính sách nghỉ phép.",
+    "loadErrorTitle": "Không thể tải chính sách nghỉ phép",
+    "emptyTitle": "Chưa có chính sách nghỉ phép",
+    "emptyDescription": "Tạo chính sách nghỉ phép để xác định ngày phép định mức."
+  },
+  "toasts": {
+    "created": "Đã tạo chính sách nghỉ phép.",
+    "createError": "Không thể tạo chính sách nghỉ phép."
+  },
+  "form": {
+    "title": "Chính sách nghỉ phép mới",
+    "leaveType": "Loại nghỉ",
+    "daysPerYear": "Số ngày mỗi năm",
+    "carryOver": "Phép chuyển sang",
+    "accrual": "Tích lũy"
+  }
+}

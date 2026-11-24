@@ -1,4 +1,3 @@
-import React from 'react';
 import classNames from 'classnames/bind';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
@@ -17,18 +16,18 @@ function Holidays() {
     const { t } = useTranslation();
     const [tableData, setTableData] = useState([]);
     const [holiday, setHoliday] = useState([]);
-    const [page, setPage] = useState([]);
+    const [page, setPage] = useState({});
+    const [nameFilter, setNameFilter] = useState('');
     const location = useLocation();
 
     const getHoliday = async () => {
         const urlParams = new URLSearchParams(window.location.search);
-        const page = urlParams.get('page') || 1;
+        const pageNumber = urlParams.get('page') || 1;
         const name = urlParams.get('name') || '';
-
-        document.querySelector('#name').value = name;
+        setNameFilter(name);
 
         try {
-            const response = await fetch(`${BASE_URL}holidays?pageNumber=${page}&name=${name}`, {
+            const response = await fetch(`${BASE_URL}holidays?pageNumber=${pageNumber}&name=${name}`, {
                 method: 'GET',
                 headers: {
                     'Content-Type': 'application/json',
@@ -38,8 +37,8 @@ function Holidays() {
 
             const data = await response.json();
             if (data.code === 303) {
-                setHoliday(data.result);
-                setPage(data.page);
+                setHoliday(data.result || []);
+                setPage(data.page || {});
             }
         } catch (error) {
             console.log(error);
@@ -103,9 +102,11 @@ function Holidays() {
                                                                     name="name"
                                                                     id="name"
                                                                     placeholder={`${t('common.name')} ${t('common.Holiday')}`}
+                                                                    value={nameFilter}
+                                                                    onChange={(e) => setNameFilter(e.target.value)}
                                                                 />
                                                             </div>
-                                                            <div className={cx('pc-2', 'post-form')} style={{ height: '36.6px' }}>
+                                                            <div className={cx('pc-2', 'post-form')}>
                                                                 <button type="submit" className={cx('btn')}>
                                                                     <i className={cx('fa fa-search')}></i> {t('common.Search')}
                                                                 </button>
@@ -123,28 +124,33 @@ function Holidays() {
                                     </div>
 
                                     <div className={cx('card-body')}>
+                                        <div className={cx('table-responsive')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.name')} {t('common.Holiday')}
                                                     </th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.Date')} {t('common.Start')}
                                                     </th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.Date')} {t('common.End')}
                                                     </th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.Total')} {t('common.Time')}
                                                     </th>
-                                                    <th className={cx('text-center')}>{t('common.Edit')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Delete')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Delete')}</th>
                                                 </tr>
-                                                {holiday.map((item, index) => (
-                                                    <tr key={index}>
-                                                        <td className={cx('text-center')}>{(+page.currentPage - 1) * 30 + index + 1}</td>
+                                            </thead>
+                                            <tbody>
+                                                {holiday.length === 0 ? (
+                                                    <tr><td className={cx('text-center')} colSpan={7}>{t('common.No data', 'No data available')}</td></tr>
+                                                ) : holiday.map((item, index) => (
+                                                    <tr key={item.id || index}>
+                                                        <td className={cx('text-center')}>{(+page.currentPage - 1 || 0) * 30 + index + 1}</td>
                                                         <td className={cx('text-center')}>{item.name}</td>
                                                         <td className={cx('text-center')}>{item.startTime}</td>
                                                         <td className={cx('text-center')}>{item.endTime}</td>
@@ -163,14 +169,15 @@ function Holidays() {
                                                 ))}
                                             </tbody>
                                         </table>
+                                        </div>
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
                                                 <p>
-                                                    {t('common.Show')} <b>{page.totalItemsPerPage}</b> / <b>{page.totalItems}</b> {t('common.Row')}
+                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page style={{ float: 'right' }} page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
+                                                <Page page={parseInt(page.currentPage || 1, 10)} total={parseInt(page.totalItems || 0, 10)} />
                                             </div>
                                         </div>
                                     </div>

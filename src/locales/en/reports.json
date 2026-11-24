@@ -1,0 +1,91 @@
+{
+    "eyebrow": "Reports & analytics",
+    "title": "HR reports & analytics",
+    "titleBrief": "HR reports",
+    "description": "A consolidated view of workforce health, attendance, leave, recruitment and performance.",
+    "descriptionBrief": "Workforce insights across people, attendance, leave and hiring.",
+    "metrics": {
+        "totalEmployees": "Total employees",
+        "totalEmployeesDetail": "All records",
+        "active": "Active",
+        "activeDetail": "Currently active",
+        "onLeave": "On leave",
+        "onLeaveDetail": "Currently away",
+        "inactive": "Inactive",
+        "inactiveDetail": "No longer active",
+        "openPositions": "Open positions",
+        "openPositionsDetail": "Actively hiring",
+        "candidates": "Candidates",
+        "hiredCount": "{{count}} hired",
+        "pendingLeave": "Pending leave",
+        "approvedDaysCount": "{{count}} approved days",
+        "pendingReviews": "Pending reviews",
+        "goalsDoneCount": "{{count}} goals done"
+    },
+    "sections": {
+        "headcountTrend": {
+            "title": "Headcount trend",
+            "description": "Monthly employee growth.",
+            "ariaLabel": "Employee growth trend"
+        },
+        "byDepartment": {
+            "title": "By department",
+            "description": "Headcount distribution.",
+            "ariaLabel": "Headcount by department"
+        },
+        "byLocation": {
+            "title": "By location",
+            "description": "Workforce by office.",
+            "ariaLabel": "Headcount by location"
+        },
+        "employmentType": {
+            "title": "Employment type",
+            "description": "Contract mix.",
+            "ariaLabel": "Employment type distribution"
+        },
+        "attendance": {
+            "title": "Attendance",
+            "description": "Status breakdown.",
+            "ariaLabel": "Attendance breakdown"
+        },
+        "leave": {
+            "title": "Leave",
+            "description": "Request status.",
+            "ariaLabel": "Leave status breakdown"
+        },
+        "hiringPipeline": {
+            "title": "Hiring pipeline",
+            "description": "Candidates by stage.",
+            "ariaLabel": "Hiring pipeline"
+        },
+        "performanceGoals": {
+            "title": "Performance goals",
+            "description": "Goal status.",
+            "ariaLabel": "Goal status distribution"
+        },
+        "reviews": {
+            "title": "Reviews",
+            "description": "Review status.",
+            "ariaLabel": "Review status distribution"
+        },
+        "kpis": {
+            "title": "KPIs",
+            "description": "KPI status.",
+            "ariaLabel": "KPI status distribution"
+        },
+        "lateArrivals": {
+            "title": "Late arrivals by department",
+            "description": "Attendance risk.",
+            "ariaLabel": "Late arrivals by department"
+        }
+    },
+    "states": {
+        "errorTitle": "Unable to load reports"
+    },
+    "errors": {
+        "load": "Unable to load reports. Please try again."
+    },
+    "actions": {
+        "refresh": "Refresh"
+    }
+}

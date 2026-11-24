@@ -1,0 +1,182 @@
+{
+    "eyebrow": "Payroll",
+    "title": "Payroll management",
+    "description": "Manage fixed and monthly salary components, categories, tables and formulas.",
+    "tabs": {
+        "monthly": "Monthly salary",
+        "fixed": "Fixed salary",
+        "categories": "Categories",
+        "tables": "Salary tables",
+        "formulas": "Formulas",
+        "ariaLabel": "Payroll sections"
+    },
+    "workspace": {
+        "title": "Payroll workspace",
+        "description": "Switch between salary components, categories and calculation rules."
+    },
+    "searchPlaceholder": "Search...",
+    "searchCategoriesPlaceholder": "Search categories...",
+    "filters": {
+        "employee": "Employee",
+        "allEmployees": "All employees",
+        "category": "Category",
+        "allCategories": "All categories",
+        "month": "Month",
+        "type": "Type",
+        "allTypes": "All types"
+    },
+    "salaryTypes": {
+        "fixed": "Fixed Salary",
+        "monthly": "Monthly Salary"
+    },
+    "states": {
+        "errorTitle": "Unable to load",
+        "monthlyEmptyTitle": "No monthly salary records",
+        "monthlyEmptyDescription": "Create a monthly salary entry to get started.",
+        "fixedEmptyTitle": "No fixed salary records",
+        "fixedEmptyDescription": "Create a fixed salary entry to get started.",
+        "categoriesEmptyTitle": "No salary categories",
+        "categoriesEmptyDescription": "Create a category to get started.",
+        "tablesEmptyTitle": "No salary tables",
+        "tablesEmptyDescription": "Create a salary table to get started.",
+        "formulasEmptyTitle": "No salary formulas",
+        "formulasEmptyDescription": "Create a formula to get started."
+    },
+    "errors": {
+        "load": "Unable to load payroll data. Please try again."
+    },
+    "toasts": {
+        "monthlyUpdated": "Monthly salary updated.",
+        "monthlyCreated": "Monthly salary created.",
+        "fixedUpdated": "Fixed salary updated.",
+        "fixedCreated": "Fixed salary created.",
+        "categoryUpdated": "Category updated.",
+        "categoryCreated": "Category created.",
+        "tableUpdated": "Salary table updated.",
+        "tableCreated": "Salary table created.",
+        "formulaUpdated": "Formula updated.",
+        "formulaCreated": "Formula created.",
+        "saveFailed": "Unable to save. Please try again.",
+        "deleted": "Deleted successfully.",
+        "deleteFailed": "Unable to delete.",
+        "tableDetailFailed": "Unable to load table details."
+    },
+    "validation": {
+        "selectEmployee": "Select an employee.",
+        "selectMonth": "Select a month.",
+        "selectCategory": "Select a category.",
+        "enterAmount": "Enter a valid amount.",
+        "categoryNameRequired": "Category name is required.",
+        "symbolRequired": "Symbol is required.",
+        "selectSalaryType": "Select a salary type.",
+        "tableNameRequired": "Table name is required.",
+        "formulaNameRequired": "Formula name is required.",
+        "expressionRequired": "Expression is required."
+    },
+    "modals": {
+        "monthly": {
+            "edit": "Edit monthly salary",
+            "create": "Add monthly salary",
+            "description": "Assign a monthly salary component to an employee."
+        },
+        "fixed": {
+            "edit": "Edit fixed salary",
+            "create": "Add fixed salary",
+            "description": "Assign a fixed salary component to an employee."
+        },
+        "category": {
+            "edit": "Edit category",
+            "create": "Add category",
+            "description": "Define a salary component category."
+        },
+        "table": {
+            "edit": "Edit salary table",
+            "create": "Add salary table",
+            "description": "Create a salary table grouping multiple components."
+        },
+        "formula": {
+            "edit": "Edit formula",
+            "create": "Add formula",
+            "description": "Define a salary calculation formula."
+        }
+    },
+    "form": {
+        "employee": "Employee *",
+        "selectEmployee": "Select an employee",
+        "month": "Month *",
+        "category": "Category *",
+        "selectCategory": "Select a category",
+        "amount": "Amount (VND) *",
+        "name": "Name *",
+        "namePlaceholder": "e.g. Basic salary",
+        "symbol": "Symbol *",
+        "symbolPlaceholder": "e.g. BASIC",
+        "type": "Type *",
+        "description": "Description",
+        "descriptionPlaceholder": "Optional description",
+        "tableNamePlaceholder": "e.g. Engineering salary table",
+        "expression": "Expression *",
+        "expressionPlaceholder": "e.g. BASIC + ALLOWANCE - TAX",
+        "expressionHint": "Use category symbols like BASIC, ALLOWANCE, TAX. Supported operators: +, -, *, /, (, )"
+    },
+    "confirm": {
+        "deleteCategory": "Delete category",
+        "deleteFormula": "Delete formula",
+        "deleteRecord": "Delete salary record",
+        "message": "This will permanently remove this {{type}} record. This action cannot be undone.",
+        "types": {
+            "monthly": "monthly",
+            "fixed": "fixed",
+            "category": "category",
+            "table": "table",
+            "formula": "formula"
+        }
+    },
+    "tables": {
+        "monthlyCaption": "Monthly salary records, {{count}} records",
+        "fixedCaption": "Fixed salary records, {{count}} records",
+        "categoriesCaption": "Salary categories, {{count}} records",
+        "tablesCaption": "Salary tables, {{count}} records",
+        "formulasCaption": "Salary formulas, {{count}} records"
+    },
+    "columns": {
+        "employee": "Employee",
+        "month": "Month",
+        "category": "Category",
+        "amount": "Amount",
+        "name": "Name",
+        "symbol": "Symbol",
+        "type": "Type",
+        "description": "Description",
+        "expression": "Expression",
+        "actions": "Actions"
+    },
+    "labels": {
+        "employeeId": "Employee ID",
+        "salaryTable": "Salary table",
+        "formula": "Formula"
+    },
+    "detail": {
+        "title": "Salary table",
+        "titleWithName": "Salary table: {{name}}",
+        "noDescription": "No description",
+        "loading": "Loading table details",
+        "components": "Components"
+    },
+    "aria": {
+        "edit": "Edit {{name}}",
+        "delete": "Delete {{name}}",
+        "view": "View {{name}}"
+    },
+    "actions": {
+        "clearFilters": "Clear filters",
+        "add": "Add",
+        "cancel": "Cancel",
+        "create": "Create",
+        "saveChanges": "Save changes",
+        "edit": "Edit",
+        "delete": "Delete",
+        "view": "View",
+        "viewDetails": "View details"
+    }
+}

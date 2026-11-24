@@ -1,63 +1,58 @@
-# HRM FE → BE API Prompt
+# PROMPT CHO BACKEND: Gen toàn bộ API HRM để thay thế mock FE
 
-Tài liệu này tổng hợp các tính năng frontend (FE) **chưa được ghép API** và các tính năng **có thể bổ sung**, để Backend (BE) implement/hoàn thiện API tương ứng.
+> Copy toàn bộ nội dung file này làm prompt cho BE/LLM để generate code backend.
 
-## 1. Tổng quan kiến trúc FE
+---
 
-FE có 2 nhóm tính năng:
+## ROLE
 
-1. **Nhóm đã ghép API (ingredient module)**
-   - Ví dụ: roles, users, bank accounts, contracts, leave letters, checks, advances, salary, holidays, offices, structures, check-cv.
-   - Đã gọi API thực tại `BASE_URL = http://localhost:2003/api/` (xem `src/config/config.js`).
-   - Chuẩn response đang dùng: `{ code: 303, result: ..., page: { currentPage, totalItems, totalItemsPerPage } }`.
+Bạn là backend engineer. Nhiệm vụ: implement REST API cho module HRM của frontend (React) tại base URL `http://localhost:2003/api/`, thay thế hoàn toàn mock service `mockHrmService` của FE. FE đã xóa mock và đang gọi các endpoint bên dưới qua `hrmApiService.js`. Bạn phải gen code backend (controller/service/repository/model) để các endpoint hoạt động, trả dữ liệu đúng shape để FE render không lỗi.
 
-2. **Nhóm chưa ghép API (hrm module)**
-   - Vị trí: `src/component/hrm/*` + `src/services/mockHrmService.js`.
-   - Đang dùng mock in-memory (`mockHrmService`), **chưa gọi BE**.
-   - Bao gồm: Dashboard, Employee directory/profile, Attendance, Leave management, Organization, Recruitment, Performance, Notifications.
+## CONTEXT KIẾN TRÚC
 
-> Mục tiêu: BE cung cấp API cho toàn bộ nhóm hrm để thay thế `mockHrmService`.
+- FE base URL: `http://localhost:2003/api/` (xem `src/config/config.js`).
+- HRM base path: `/hrm/*` (hoặc resource hiện có nếu đã có).
+- Auth: `Authorization: Bearer <token>`. FE lấy token từ `localStorage.authorizationData`, gửi mọi request.
+- Ingredient module (roles, users, bank, contracts, leave letters, checks, advances, salary, holidays, offices, structures, check-cv) ĐÃ ghép API tại base `/api/` với chuẩn response `{ code: 303, result: ..., page: { currentPage, totalItems, totalItemsPerPage } }`.
+- HRM module (dashboard, employee, attendance, leave, organization, recruitment, performance, notifications, reports, benefits, leave-policies, shifts, onboarding, overtime, hr-requests, payroll-runs, salary) ĐANG dùng mock. Cần BE gen API thay thế.
+- FE service: `src/services/hrmApiService.js` gọi `fetch(`${BASE}${path}`)` với `BASE = http://localhost:2003/api/hrm`. Trả `(data.result ?? data)`. Lỗi throw nếu `!res.ok`.
 
-## 2. Quy ước API đề xuất
+## YÊU CẦU CHUNG
 
-Để FE migrate nhanh nhất, BE nên:
+1. Mọi endpoint HRM trả JSON. Khuyến nghị trả **thẳng object như mock** (FE dùng trực tiếp) HOẶC chuẩn `{ code: 303, result, page }`. Nếu dùng chuẩn cũ, FE cần adapter; để migrate nhanh nhất nên trả thẳng object mock shape.
+2. Phân trang: `{ items, page, pageSize, total, totalPages, from, to, allItems }`.
+3. Lỗi: HTTP status + message JSON `{ message }` (FE catch và show toast).
+4. Auth middleware: validate Bearer token; nếu invalid trả 401.
+5. Permissions: reuse cơ chế permission string như ingredient (`state.account.role.permissions`). Gợi ý permission:
+   - Employee: `EMP_VIEW`, `EMP_ADD`, `EMP_EDIT`, `EMP_DELETE`
+   - Attendance: `ATT_VIEW`, `ATT_CHECKIN`
+   - Leave: `LEAVE_VIEW`, `LEAVE_CREATE`, `LEAVE_APPROVE`
+   - Organization: `ORG_VIEW`
+   - Recruitment: `REC_VIEW`, `REC_ADD`, `REC_EDIT`
+   - Performance: `PERF_VIEW`, `PERF_ADD`
+   - Notifications: `NOTI_VIEW`
+6. "Today" nên dùng server date (FE đang hardcode `2026-09-25`).
+7. Date format: FE dùng ISO `YYYY-MM-DD` và display `DD MMM YYYY`.
 
-- Base path đề xuất: `/hrm/*` (hoặc giữ resource hiện có nếu đã có).
-- Auth: `Authorization: Bearer <token>` (giống ingredient).
-- Response **khuyến nghị trả thẳng object như mock** (để FE dùng trực tiếp), hoặc nếu giữ chuẩn `{ code, result, page }` thì FE sẽ cần adapter.
-  - Nếu giữ chuẩn cũ: FE mong đợi `data.result` và `data.page`.
-- Phân trang: `{ items, page, pageSize, total, totalPages, from, to, allItems }` (mock đang trả).
-- Lỗi: trả HTTP status + message; FE đang catch và show toast.
+## DANH SÁCH ENDPOINT CẦN IMPLEMENT
 
-### Quyền (permissions) gợi ý
+Base: `http://localhost:2003/api/hrm`
 
-HRM module nên reuse cơ chế permission string như ingredient (`state.account.role.permissions`). Gợi ý permission:
+### Metadata
+- `GET /filter-options`
+  - Response: `{ departments, locations, employmentTypes, employeeStatuses, positions, attendanceStatuses, leaveTypes, leaveStatuses, recruitmentStages, goalPriorities }`
 
-- Employee: `EMP_VIEW`, `EMP_ADD`, `EMP_EDIT`, `EMP_DELETE`
-- Attendance: `ATT_VIEW`, `ATT_CHECKIN`
-- Leave: `LEAVE_VIEW`, `LEAVE_CREATE`, `LEAVE_APPROVE`
-- Organization: `ORG_VIEW`
-## 3. Danh sách API cần implement (mapping từ mockHrmService)
+### Employee
+- `GET /employees?search&department&status&position&employmentType&location&sort&sortDirection&page&pageSize`
+  - Response: `{ items, page, pageSize, total, totalPages, from, to, allItems, departments, positions, locations, employmentTypes }`
+- `GET /employees/summary` → `{ total, active, onLeave, inactive, departments }`
+- `GET /employees/:id` → employee + `{ attendance[], leave[], balance, documents[], activity[], directReports[] }`
+- `POST /employees` body employee form payload → created employee
+- `PUT /employees/:id` body partial → updated employee
+- `DELETE /employees/:id` → deleted employee
+- `GET /employees/check-id?id=` → boolean
 
-### 3.1 Metadata
-
-| FE method | Method | Endpoint | Response |
-|---|---|---|---|
-| `getFilterOptions` | GET | `/hrm/filter-options` | `{ departments, locations, employmentTypes, employeeStatuses, attendanceStatuses, leaveTypes, leaveStatuses, recruitmentStages, goalPriorities }` |
-
-### 3.2 Employee
-
-| FE method | Method | Endpoint | Query/Body | Response |
-|---|---|---|---|---|
-| `getEmployeeDirectory` | GET | `/hrm/employees` | `search, department, status, position, employmentType, location, sort, sortDirection, page, pageSize` | `{ items, page, pageSize, total, totalPages, from, to, allItems, departments, positions, locations, employmentTypes }` |
-| `getEmployeeSummary` | GET | `/hrm/employees/summary` | - | `{ total, active, onLeave, inactive, departments }` |
-| `getEmployeeById` | GET | `/hrm/employees/:id` | - | employee + `{ attendance[], leave[], balance, documents[], activity[], directReports[] }` |
-| `createEmployee` | POST | `/hrm/employees` | employee form payload | created employee |
-| `updateEmployee` | PUT | `/hrm/employees/:id` | partial employee payload | updated employee |
-| `deleteEmployee` | DELETE | `/hrm/employees/:id` | - | deleted employee |
-| `isEmployeeIdAvailable` | GET | `/hrm/employees/check-id` | `id` | `boolean` |
-
-**Employee form payload (FE gửi):**
+Employee form payload:
 ```json
 {
   "employeeId": "EMP-00124 (optional)",
@@ -79,125 +74,136 @@ HRM module nên reuse cơ chế permission string như ingredient (`state.accoun
 }
 ```
 
-### 3.3 Organization
+### Organization
+- `GET /organization/overview` → `{ departments: [{ name, manager, managerPosition, managerId, headcount, locations, members }], total, locations }`
+- `GET /organization/departments/:name` → `{ name, manager, headcount, locations, positions, employmentTypes, statuses, averageTenureYears, attendanceToday, leavePending, leaveApprovedDays, members[] }`
+- `GET /organization/chart` → `{ root: { id, name, position, department, manager, initials, reports[] }, total }`
 
-| FE method | Method | Endpoint | Query/Body | Response |
-|---|---|---|---|---|
-| `getOrganizationOverview` | GET | `/hrm/organization/overview` | - | `{ departments: [{ name, manager, managerPosition, managerId, headcount, locations, members }], total, locations }` |
-| `getDepartmentDetail` | GET | `/hrm/organization/departments/:name` | - | `{ name, manager, headcount, locations, positions, employmentTypes, statuses, averageTenureYears, attendanceToday, leavePending, leaveApprovedDays, members[] }` |
-| `getOrganizationChart` | GET | `/hrm/organization/chart` | - | `{ root: { id, name, position, department, manager, initials, reports[] }, total }` |
+### Attendance
+- `GET /attendance?date&department&employeeId&status&sort&sortDirection&page&pageSize` → `{ items, page, pageSize, total, totalPages, from, to, allItems }`
+- `GET /attendance/summary` → `{ date, present, late, absent, onLeave, remote, totalEmployees, statusBreakdown, lateEmployees[], departmentBreakdown[] }`
+- `GET /attendance/calendar?month=YYYY-MM&department=` → `{ month, weekdays[], cells: [{ date, day, present, late, absent, onLeave, remote }] }`
+- `POST /attendance/check-in` body `{ employeeId }` → updated record
+- `POST /attendance/check-out` body `{ employeeId }` → updated record
 
-- Recruitment: `REC_VIEW`, `REC_ADD`, `REC_EDIT`
-- Performance: `PERF_VIEW`, `PERF_ADD`
-- Notifications: `NOTI_VIEW`
-### 3.4 Attendance
+### Leave
+- `GET /leave/requests?search&status&type&page&pageSize` → paginated `{ items, page, pageSize, total, totalPages, from, to, allItems }`
+- `GET /leave/summary` → `{ pending, approved, rejected, cancelled, onLeaveToday, byType[] }`
+- `GET /leave/balances?employeeId=` → array balances
+- `GET /leave/requests/:id` → leave request + `{ timeline[] }`
+- `POST /leave/requests` body `{ employeeId, type, start, end, days, reason }` → created
+- `PUT /leave/requests/:id/status` body `{ status, approver }` → updated
 
-| FE method | Method | Endpoint | Query/Body | Response |
-|---|---|---|---|---|
-| `getAttendanceRecords` | GET | `/hrm/attendance` | `date, department, employeeId, status, sort, sortDirection, page, pageSize` | `{ items, page, pageSize, total, totalPages, from, to, allItems }` |
-| `getAttendanceSummary` | GET | `/hrm/attendance/summary` | - | `{ date, present, late, absent, onLeave, remote, totalEmployees, statusBreakdown }` |
-| `getAttendanceCalendar` | GET | `/hrm/attendance/calendar` | `month (YYYY-MM), department` | `{ weekdays[], cells: [{ date, day, present, late, absent, onLeave, remote }] }` |
-| `checkIn` | POST | `/hrm/attendance/check-in` | `{ employeeId }` | updated record |
-| `checkOut` | POST | `/hrm/attendance/check-out` | `{ employeeId }` | updated record |
+### Recruitment
+- `GET /recruitment/overview` → `{ candidates[], positions[] }`
+- `GET /recruitment/candidates/:id` → candidate + `{ interviews[] }`
+- `PUT /recruitment/candidates/:id/stage` body `{ stage }` → updated candidate
+- `POST /recruitment/interviews` body `{ candidateId, date, time, duration, mode, interviewer }` → created interview
+- `POST /recruitment/positions` body `{ title, department, location, type, openings, description }` → created position
+- `GET /recruitment/summary` → `{ openPositions, totalCandidates, interviewing, offers, hired, pipeline[], interviews[] }`
 
-### 3.5 Leave management
+### Performance
+- `GET /performance/overview` → `{ goals[], reviews[], feedback[], kpis[], employees[] }`
+- `POST /performance/goals` body `{ title, owner, department, due, priority, metric, target }` → created goal
+- `PUT /performance/goals/:id/progress` body `{ progress }` → updated goal
+- `GET /performance/reviews/:id` → review
 
-| FE method | Method | Endpoint | Query/Body | Response |
-|---|---|---|---|---|
-| `getLeaveRequests` | GET | `/hrm/leave/requests` | `search, status, type, page, pageSize` | paginated `{ items, ... }` |
-| `getLeaveSummary` | GET | `/hrm/leave/summary` | - | `{ pending, approved, rejected, cancelled, onLeaveToday, byType[] }` |
-| `getLeaveBalances` | GET | `/hrm/leave/balances` | `employeeId (optional)` | array balances |
-| `getLeaveById` | GET | `/hrm/leave/requests/:id` | - | leave request + `timeline[]` |
-| `createLeaveRequest` | POST | `/hrm/leave/requests` | `{ employeeId, type, start, end, days, reason }` | created leave request |
-| `updateLeaveStatus` | PUT | `/hrm/leave/requests/:id/status` | `{ status, approver }` | updated leave request |
+### Documents
+- `POST /employees/:id/documents` body `{ name, type, size, expires }` → created document
+- `DELETE /employees/:employeeId/documents/:documentId` → deleted document
 
-### 3.6 Recruitment
+### Notifications
+- `GET /notifications` → array notifications
+- `GET /notifications/unread-count` → number
+- `PUT /notifications/:id/read` → notification
+- `PUT /notifications/read-all` → array notifications
 
-| FE method | Method | Endpoint | Query/Body | Response |
-|---|---|---|---|---|
-| `getRecruitmentOverview` | GET | `/hrm/recruitment/overview` | - | `{ candidates[], positions[] }` |
-| `getCandidateById` | GET | `/hrm/recruitment/candidates/:id` | - | candidate + `interviews[]` |
-| `updateCandidateStage` | PUT | `/hrm/recruitment/candidates/:id/stage` | `{ stage }` | updated candidate |
-| `scheduleInterview` | POST | `/hrm/recruitment/interviews` | `{ candidateId, date, time, duration, mode, interviewer }` | created interview |
-| `createPosition` | POST | `/hrm/recruitment/positions` | `{ title, department, location, type, openings, description }` | created position |
-| `getRecruitmentSummary` | GET | `/hrm/recruitment/summary` | - | `{ openPositions, totalCandidates, interviewing, offers, hired, pipeline[], interviews[] }` |
+### Dashboard / Reports
+- `GET /dashboard/overview` → `{ metrics, growth[], departmentDistribution[], attendanceBreakdown[], leaveStats[], hiringPipeline[], recentActivity[], upcomingLeave[] }`
+- `GET /reports/overview` → `{ metrics, growth[], departmentDistribution[], locationDistribution[], employmentTypeDistribution[], statusDistribution[], attendanceBreakdown[], leaveStats[], hiringPipeline[], goalStatusDistribution[], reviewStatusDistribution[], kpiStatusDistribution[], lateByDepartment[] }`
 
-### 3.7 Performance
+### Benefits (chưa có)
+- `GET /benefits` → array `{ id, name, type, provider, coverage, status }`
+- `POST /benefits` body `{ name, type, provider, coverage, status }` → created
 
-| FE method | Method | Endpoint | Query/Body | Response |
-|---|---|---|---|---|
-| `getPerformanceOverview` | GET | `/hrm/performance/overview` | - | `{ goals[], reviews[], feedback[], kpis[], employees[] }` |
-| `createGoal` | POST | `/hrm/performance/goals` | `{ title, owner, department, due, priority, metric, target }` | created goal |
-| `updateGoalProgress` | PUT | `/hrm/performance/goals/:id/progress` | `{ progress }` | updated goal |
-| `getReviewById` | GET | `/hrm/performance/reviews/:id` | - | review |
+### Leave policies (chưa có)
+- `GET /leave-policies` → array `{ id, leaveType, daysPerYear, carryOver, accrual, status }`
+- `POST /leave-policies` body `{ leaveType, daysPerYear, carryOver, accrual, status }` → created
 
-### 3.8 Documents
+### Shifts (chưa có)
+- `GET /shifts` → array `{ id, name, startTime, endTime, days, department, status }`
+- `POST /shifts` body `{ name, startTime, endTime, days, department, status }` → created
 
-| FE method | Method | Endpoint | Query/Body | Response |
-|---|---|---|---|---|
-| `addEmployeeDocument` | POST | `/hrm/employees/:id/documents` | `{ name, type, size, expires }` | created document |
-| `removeEmployeeDocument` | DELETE | `/hrm/employees/:employeeId/documents/:documentId` | - | deleted document |
+### Onboarding (chưa có)
+- `GET /onboarding?page&pageSize` → paginated `{ items, page, pageSize, total, totalPages, from, to }` (item: `{ id, employeeId, employeeName, task, owner, dueDate, status }`)
+- `POST /onboarding` body `{ employeeId, task, owner, status, dueDate }` → created
+- `PUT /onboarding/:id/status` body `{ status }` → updated
 
+### Overtime (chưa có)
+- `GET /overtime?search&status&employeeId&page&pageSize` → paginated (item: `{ id, employeeId, employeeName, department, date, startTime, endTime, hours, reason, status }`)
+- `GET /overtime/summary` → `{ pending, approved, rejected, totalHours }`
+- `POST /overtime` body `{ employeeId, date, startTime, endTime, hours, reason }` → created
+- `PUT /overtime/:id/status` body `{ status, approver }` → updated
 
-### 3.11 Reports & analytics (mới)
+### HR Requests (chưa có)
+- `GET /hr-requests?search&status&category&employeeId&page&pageSize` → paginated (item: `{ id, employeeId, employeeName, category, title, priority, status, submitted }`)
+- `POST /hr-requests` body `{ employeeId, category, title, priority }` → created
+- `PUT /hr-requests/:id/status` body `{ status }` → updated
 
-| FE method | Method | Endpoint | Response |
-|---|---|---|---|
-| `getReportsOverview` | GET | `/hrm/reports/overview` | `{ metrics, growth[], departmentDistribution[], locationDistribution[], employmentTypeDistribution[], statusDistribution[], attendanceBreakdown[], leaveStats[], hiringPipeline[], goalStatusDistribution[], reviewStatusDistribution[], kpiStatusDistribution[], lateByDepartment[] }` |
+### Payroll Runs (chưa có)
+- `GET /payroll-runs?search&status&page&pageSize` → paginated (item: `{ id, month, department, totalAmount, status, createdAt }`)
+- `POST /payroll-runs` body `{ month, department, totalAmount, status }` → created
 
-## 7. Tính năng mới đã thêm ở FE (ra dáng HRM)
+### Salary (chưa có)
 
-- **Trang Reports & analytics** (`/reports`, menu Overview): dashboard báo cáo tổng hợp headcount, vị trí, loại hợp đồng, attendance, leave, hiring pipeline, performance goals/reviews/KPI, late arrivals.  
-- Dùng mock service `getReportsOverview`; BE cần implement endpoint tương ứng.  
-- Route + navigation + breadcrumb đã đăng ký.
+Categories:
+- `GET /salary-categories?search&type&page&pageSize` → paginated (item: `{ id, name, symbol, salaryType }`)
+- `POST /salary-categories` body `{ name, symbol, type }` → created
+- `PUT /salary-categories/:id` body partial → updated
+- `DELETE /salary-categories/:id` → deleted
 
-### 3.9 Notifications
+Fixed salaries:
+- `GET /fixed-salaries?search&employeeId&categoryId&page&pageSize` → paginated (item: `{ id, employeeId, employeeName, categoryId, categoryName, amount }`)
+- `POST /fixed-salaries` body `{ employeeId, categoryId, amount }` → created
+- `PUT /fixed-salaries/:id` body partial → updated
+- `DELETE /fixed-salaries/:id` → deleted
 
-| FE method | Method | Endpoint | Query/Body | Response |
-|---|---|---|---|---|
-| `getNotifications` | GET | `/hrm/notifications` | - | array notifications |
-| `getUnreadNotificationCount` | GET | `/hrm/notifications/unread-count` | - | number |
-| `markNotificationRead` | PUT | `/hrm/notifications/:id/read` | - | notification |
-| `markAllNotificationsRead` | PUT | `/hrm/notifications/read-all` | - | array notifications |
+Monthly salaries:
+- `GET /monthly-salaries?search&employeeId&categoryId&month&page&pageSize` → paginated (item: `{ id, employeeId, employeeName, categoryId, categoryName, month, amount }`)
+- `POST /monthly-salaries` body `{ employeeId, categoryId, month, amount }` → created
+- `PUT /monthly-salaries/:id` body partial → updated
+- `DELETE /monthly-salaries/:id` → deleted
 
-### 3.10 Dashboard
+Salary tables:
+- `GET /salary-tables?page&pageSize` → paginated (item: `{ id, name, description, components[] }`)
+- `GET /salary-tables/:id` → table + components
+- `POST /salary-tables` body `{ name, description }` → created
+- `PUT /salary-tables/:id` body partial → updated
+- `DELETE /salary-tables/:id` → deleted
 
-| FE method | Method | Endpoint | Query/Body | Response |
-|---|---|---|---|---|
-| `getDashboardOverview` | GET | `/hrm/dashboard/overview` | - | `{ metrics, growth[], departmentDistribution[], attendanceBreakdown[], leaveStats[], hiringPipeline[], recentActivity[], upcomingLeave[] }` |
+Salary formulas:
+- `GET /salary-formulas?page&pageSize` → paginated (item: `{ id, name, expression, description }`)
+- `POST /salary-formulas` body `{ name, expression, description }` → created
+- `PUT /salary-formulas/:id` body partial → updated
+- `DELETE /salary-formulas/:id` → deleted
 
-## 4. Chức năng có thể bổ sung (FE đã/sẽ làm + BE cần hỗ trợ)
+## MIGRATION NOTES
 
-### 4.1 Đã có thể làm ngay ở FE (không cần BE)
+1. BE implement các endpoint ở trên theo shape mock.
+2. FE đã xóa mock và gọi các endpoint qua `hrmApiService.js` (79 method). Nếu BE trả đúng shape, UI hoạt động.
+3. FE đang tự tính `timeline` cho leave; BE có thể trả sẵn.
+4. Các giá trị date đang hardcode `2026-09-25` cho "today"; BE nên dùng server date.
+5. Upload file thực cho documents: FE hiện gửi metadata; BE cần endpoint upload multipart và trả URL (có thể bổ sung sau).
+6. Nếu BE giữ chuẩn `{ code, result }`, FE cần adapter nhỏ trong service layer.
 
-- **Export Excel** cho Employee directory (FE đã có util `src/component/layout/excel/excel.js`).
-  → Có thể thêm button xuất danh sách nhân viên hiện tại ra file xlsx.
-- **Refresh/Polling** unread notification count ở Shell.
-- **Client-side filtering/sorting** đã có, BE chỉ cần trả dữ liệu.
+## OUTPUT YÊU CẦU
 
-### 4.2 Nên bổ sung ở BE (và FE sẽ dùng)
+Generate code backend (controller + service + repository + model/entity + DTO) cho tất cả endpoint trên, dùng stack backend hiện có (Spring Boot / Node / ...) tương thích với ingredient module. Bao gồm:
+- Entity/model + repository cho Employee, Attendance, Leave, Organization, Recruitment, Performance, Notification, Benefit, LeavePolicy, Shift, Onboarding, Overtime, HrRequest, PayrollRun, SalaryCategory, FixedSalary, MonthlySalary, SalaryTable, SalaryFormula.
+- Controller REST với path `/api/hrm/*`.
+- Auth middleware validate Bearer token.
+- Permission check theo permission string.
+- Seed data demo (tương tự mock) để FE render được ngay.
+- Error handling trả HTTP status + `{ message }`.
 
-1. **Phân quyền theo permission** cho từng endpoint HRM (giống ingredient).
-2. **Upload file thực** cho documents (hiện FE chỉ gửi metadata name/type/size; BE cần endpoint upload multipart và trả URL).
-3. **Realtime notifications** qua WebSocket (BE push event; FE đã có `WebSocketService`).
-4. **Audit log/Activity** persistence (FE đang mock activityLog).
-5. **Export server-side** cho dữ liệu lớn (employee, attendance, leave) trả file.
-6. **Soft delete / restore employee** (hiện delete là hard delete mock).
-7. **Review completion flow** (BE cần API submit review score/strengths/improvements; FE hiện chỉ xem).
-8. **KPI CRUD** (hiện chỉ read).
-9. **Candidate CRUD** (hiện chỉ move stage + schedule interview + create position).
-10. **Leave balance auto-calculation** theo policy (mock đang cộng pending/used đơn giản).
-
-## 5. Migration plan gợi ý
-
-1. BE implement các endpoint ở mục 3 theo shape mock.
-2. FE thay import `mockHrmService` bằng `hrmApiService` gọi fetch (pattern ingredient).
-3. Giữ mock service cho demo/tests (`mockHrmService.test.js`).
-4. Bật feature flag/env để chuyển mock ↔ API.
-
-## 6. Ghi chú
-
-- FE hiện tại dùng mock delay để test loading state; BE không cần delay.
-- Các giá trị date đang hardcode `2026-09-25` cho "today"; BE nên dùng server date.
-- FE đang tự tính `timeline` cho leave; BE có thể trả sẵn.
-- Nếu BE giữ chuẩn `{ code, result }`, FE sẽ cần adapter nhỏ trong service layer.
+Kết thúc: cung cấp danh sách endpoint đã implement + sample request/response.

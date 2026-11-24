@@ -1,0 +1,60 @@
+{
+    "errors": {
+        "loadFailed": "Unable to load dashboard data. Please try again.",
+        "loadTitle": "Unable to load dashboard"
+    },
+    "header": {
+        "eyebrow": "HR Dashboard",
+        "title": "Overview",
+        "description": "Key metrics and quick actions for your role."
+    },
+    "welcome": {
+        "description": "Here's a focused view of the modules you can manage."
+    },
+    "quickLinks": {
+        "employeeDirectory": "Employee directory",
+        "attendance": "Attendance",
+        "leaveManagement": "Leave management",
+        "recruitment": "Recruitment",
+        "performance": "Performance",
+        "organization": "Organization",
+        "leaveApprovals": "Leave approvals"
+    },
+    "actions": {
+        "refresh": "Refresh",
+        "openRecruitment": "Open recruitment"
+    },
+    "metrics": {
+        "totalEmployees": "Total employees",
+        "allRecords": "All records",
+        "active": "Active",
+        "currentlyActive": "Currently active",
+        "onLeave": "On leave",
+        "currentlyAway": "Currently away",
+        "presentToday": "Present today",
+        "checkedIn": "Checked in",
+        "lateToday": "Late today",
+        "arrivedLate": "Arrived late",
+        "absentToday": "Absent today",
+        "noRecord": "No record",
+        "pendingLeave": "Pending leave",
+        "awaitingApproval": "Awaiting approval",
+        "openPositions": "Open positions",
+        "activelyHiring": "Actively hiring",
+        "goals": "Goals",
+        "goalsDetail": "Active goals"
+    },
+    "pipeline": {
+        "title": "Hiring pipeline",
+        "description": "Candidates by stage.",
+        "ariaLabel": "Hiring pipeline chart"
+    },
+    "modules": {
+        "title": "Accessible modules",
+        "description": "Modules available to your role."
+    },
+    "empty": {
+        "noModulesTitle": "No modules available",
+        "noModulesDescription": "Your account does not have access to any modules."
+    }
+}

@@ -1,0 +1,126 @@
+{
+    "eyebrow": "Không gian làm việc của tôi",
+    "title": "Không gian làm việc của tôi",
+    "description": "Thông tin nhân sự cá nhân của bạn.",
+    "loadingDescription": "Đang tải thông tin nhân sự cá nhân của bạn.",
+    "welcome": "Chào mừng đến với không gian làm việc",
+    "greeting": {
+        "morning": "Chào buổi sáng",
+        "afternoon": "Chào buổi chiều",
+        "evening": "Chào buổi tối"
+    },
+    "employee": "Nhân viên",
+    "status": "Trạng thái",
+    "checkedInSuccessfully": "Chấm công vào thành công.",
+    "unableToCheckIn": "Không thể chấm công vào lúc này.",
+    "checkedOutSuccessfully": "Chấm công ra thành công.",
+    "unableToCheckOut": "Không thể chấm công ra lúc này.",
+    "requestLeave": "Yêu cầu nghỉ phép",
+    "myAttendance": "Chấm công của tôi",
+    "mySalary": "Lương của tôi",
+    "myProfile": "Hồ sơ của tôi",
+    "changePassword": "Đổi mật khẩu",
+    "notifications": "Thông báo",
+    "actions": {
+        "checkIn": "Chấm công vào",
+        "checkOut": "Chấm công ra",
+        "requestLeave": "Yêu cầu nghỉ phép",
+        "myAttendance": "Chấm công của tôi",
+        "mySalary": "Lương của tôi",
+        "myProfile": "Hồ sơ của tôi",
+        "changePassword": "Đổi mật khẩu",
+        "notifications": "Thông báo",
+        "newRequest": "Tạo mới",
+        "view": "Xem",
+        "edit": "Chỉnh sửa",
+        "viewAll": "Xem tất cả",
+        "openSalary": "Mở lương"
+    },
+    "today": {
+        "attendance": "Chấm công hôm nay",
+        "noRecordTitle": "Chưa có bản ghi chấm công",
+        "noRecordDesc": "Bạn chưa chấm công hôm nay. Hãy dùng các thao tác bên dưới để ghi nhận chấm công.",
+        "status": "Trạng thái",
+        "checkIn": "Giờ vào",
+        "checkOut": "Giờ ra",
+        "workingHours": "Giờ làm việc",
+        "noCheckIn": "Chưa chấm công vào"
+    },
+    "leaveBalance": {
+        "label": "Dư phép",
+        "detail": "{{used}} đã dùng · {{pending}} chờ duyệt",
+        "total": "Tổng phép năm",
+        "used": "Đã dùng",
+        "pending": "Chờ duyệt",
+        "remaining": "Còn lại"
+    },
+    "pendingRequests": {
+        "label": "Yêu cầu chờ duyệt",
+        "detail": "Đơn nghỉ phép chờ phê duyệt"
+    },
+    "unreadNotifications": {
+        "label": "Thông báo chưa đọc",
+        "detail": "Tin nhắn từ HR và công ty"
+    },
+    "myWorkToday": {
+        "title": "Công việc hôm nay",
+        "subtitle": "Chấm công vào/ra và xem lại bản ghi chấm công hôm nay."
+    },
+    "quickActions": {
+        "title": "Thao tác nhanh",
+        "subtitle": "Các lối tắt đến công việc bạn thường dùng nhất."
+    },
+    "myInformation": {
+        "title": "Thông tin của tôi",
+        "subtitle": "Thông tin cá nhân và việc làm từ hồ sơ nhân sự.",
+        "name": "Họ tên",
+        "position": "Vị trí",
+        "department": "Phòng ban",
+        "manager": "Quản lý",
+        "employmentType": "Loại hình việc làm",
+        "location": "Địa điểm",
+        "joinedDate": "Ngày vào làm",
+        "email": "Email",
+        "phone": "Điện thoại",
+        "noProfileTitle": "Chưa có dữ liệu hồ sơ",
+        "noProfileDesc": "Hồ sơ nhân viên của bạn chưa sẵn sàng.",
+        "edit": "Chỉnh sửa"
+    },
+    "myLeave": {
+        "title": "Nghỉ phép của tôi",
+        "subtitle": "Dư phép và các đơn gần đây.",
+        "newRequest": "Tạo đơn mới",
+        "total": "Tổng phép năm",
+        "used": "Đã dùng",
+        "pending": "Chờ duyệt",
+        "remaining": "Còn lại",
+        "noRequestsTitle": "Không có đơn nghỉ phép",
+        "noRequestsDesc": "Bạn chưa nộp đơn nghỉ phép nào."
+    },
+    "mySalary": {
+        "title": "Lương của tôi",
+        "subtitle": "Thông tin lương và bảng lương có sẵn cho bạn.",
+        "view": "Xem",
+        "emptyTitle": "Chi tiết lương nằm ở mô-đun lương",
+        "emptyDesc": "Mở mô-đun lương để xem lương cố định và bảng lương hàng tháng khi tài khoản có quyền truy cập.",
+        "openSalary": "Mở lương"
+    },
+    "notificationsSection": {
+        "title": "Thông báo",
+        "subtitle": "Tin nhắn gần đây từ HR và công ty.",
+        "viewAll": "Xem tất cả",
+        "emptyTitle": "Không có thông báo",
+        "emptyDesc": "Bạn đã xem hết.",
+        "fallbackTitle": "Thông báo"
+    },
+    "errors": {
+        "loadTitle": "Không thể tải không gian làm việc",
+        "load": "Không thể tải không gian làm việc của bạn. Vui lòng thử lại."
+    },
+    "toasts": {
+        "checkedIn": "Chấm công vào thành công.",
+        "checkInError": "Không thể chấm công vào lúc này.",
+        "checkedOut": "Chấm công ra thành công.",
+        "checkOutError": "Không thể chấm công ra lúc này."
+    }
+}

@@ -81,6 +81,7 @@ const routes = {
     dashboard: '/dashboard',
     attendance: '/attendance',
     leaveManagement: '/leave-management',
+    people: '/people',
 };
 
 export default routes;

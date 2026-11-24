@@ -14,12 +14,23 @@ import { useId } from 'react';
 import classNames from 'classnames/bind';
 
 import styles from './charts.module.scss';
+import { useTranslation } from 'react-i18next';
 
 const cx = classNames.bind(styles);
 
-const PALETTE = ['#1d4ed8', '#0284c7', '#15803d', '#b45309', '#7c3aed', '#0891b2', '#be123c', '#4d7c0f'];
+/**
+ * Chart palette — a single, harmonious set used by every chart so a page
+ * never mixes two colour systems. Indigo leads (it is the product accent),
+ * then the semantic tones, then two supporting hues.
+ */
+const PALETTE = ['#4f46e5', '#0ea5e9', '#16a34a', '#f59e0b', '#7c3aed', '#0891b2', '#e11d48', '#65a30d'];
 const TONE_MAP = {
-    success: '#15803d', warning: '#b45309', danger: '#dc2626', info: '#0284c7', primary: '#1d4ed8', neutral: '#94a3b8',
+    success: '#16a34a',
+    warning: '#f59e0b',
+    danger: '#dc2626',
+    info: '#0ea5e9',
+    primary: '#4f46e5',
+    neutral: '#94a3b8',
 };
 
 const valueOf = (item) => Number(item?.value ?? item?.total ?? 0) || 0;
@@ -27,7 +38,23 @@ const valueOf = (item) => Number(item?.value ?? item?.total ?? 0) || 0;
 /** Area + line chart used for employee growth trends. */
 export function TrendChart({ data = [], xKey = 'month', yKey = 'total', height = 220, tone = 'primary', ariaLabel = 'Trend chart' }) {
     const gradientId = `trend-fill-${useId().replace(/:/g, '')}`;
-    const points = data.map((item) => ({ label: item[xKey], value: Number(item[yKey]) || 0 }));
+    const { i18n } = useTranslation();
+
+    const locale = i18n.language === 'vi' ? 'vi-VN' : 'en-US';
+
+    const formatMonth = (value, locale) => {
+        const date = new Date(value);
+
+        return new Intl.DateTimeFormat(locale, {
+            month: 'short',
+            year: '2-digit',
+        }).format(date);
+    };
+
+    const points = data.map((item) => ({
+        label: formatMonth(item[xKey], locale),
+        value: Number(item[yKey]) || 0,
+    }));
 
     if (points.length < 2) {
         return <p className={cx('chartEmpty')}>Not enough data to draw a trend yet.</p>;
@@ -50,7 +77,7 @@ export function TrendChart({ data = [], xKey = 'month', yKey = 'total', height =
 
     const line = coords.map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ');
     const area = `${line} L${coords[coords.length - 1].x.toFixed(1)},${padding.top + innerHeight} L${coords[0].x.toFixed(1)},${padding.top + innerHeight} Z`;
-    const color = TONE_MAP[tone] || TONE_MAP.primary;
+    const color = TONE_MAP[tone] || TONE_MAP.primary;    
 
     return (
         <figure className={cx('chart', 'trendChart')}>
@@ -62,15 +89,28 @@ export function TrendChart({ data = [], xKey = 'month', yKey = 'total', height =
                     </linearGradient>
                 </defs>
                 {[0, 0.5, 1].map((ratio) => (
-                    <line key={ratio} x1={padding.left} y1={padding.top + innerHeight * ratio} x2={width - padding.right} y2={padding.top + innerHeight * ratio} className={cx('chartGridLine')} />
+                    <line
+                        key={ratio}
+                        x1={padding.left}
+                        y1={padding.top + innerHeight * ratio}
+                        x2={width - padding.right}
+                        y2={padding.top + innerHeight * ratio}
+                        className={cx('chartGridLine')}
+                    />
                 ))}
                 <path d={area} fill={`url(#${gradientId})`} />
                 <path d={line} fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
                 {coords.map((point) => (
                     <g key={point.label}>
-                        <circle cx={point.x} cy={point.y} r="4" fill="#fff" stroke={color} strokeWidth="2" />
-                        <text x={point.x} y={height - 8} textAnchor="middle" className={cx('chartAxisText')}>{point.label}</text>
-                        <text x={point.x} y={point.y - 12} textAnchor="middle" className={cx('chartValueText')}>{point.value}</text>
+                        <circle cx={point.x} cy={point.y} r="4" fill="#fff" stroke={color} strokeWidth="2">
+                            <title>{`${point.label}: ${point.value}`}</title>
+                        </circle>
+                        <text x={point.x} y={height - 8} textAnchor="middle" className={cx('chartAxisText')}>
+                            {point.label}
+                        </text>
+                        <text x={point.x} y={point.y - 12} textAnchor="middle" className={cx('chartValueText')}>
+                            {point.value}
+                        </text>
                     </g>
                 ))}
             </svg>
@@ -142,8 +182,12 @@ export function DonutChart({ data = [], size = 168, thickness = 22, ariaLabel = 
                         return segment;
                     })}
                 </g>
-                <text x="50%" y="47%" textAnchor="middle" className={cx('donutTotal')}>{total}</text>
-                <text x="50%" y="63%" textAnchor="middle" className={cx('donutLabel')}>total</text>
+                <text x="50%" y="47%" textAnchor="middle" className={cx('donutTotal')}>
+                    {total}
+                </text>
+                <text x="50%" y="63%" textAnchor="middle" className={cx('donutLabel')}>
+                    total
+                </text>
             </svg>
             <ul className={cx('donutLegend')}>
                 {items.map((item, index) => (

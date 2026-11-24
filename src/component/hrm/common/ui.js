@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import classNames from 'classnames/bind';
 
 import styles from './ui.module.scss';
+import { useTranslation } from 'react-i18next';
+import LibrarySelect from './LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -13,18 +15,21 @@ const statusTone = {
     Hired: 'success',
     'On Track': 'success',
     Pending: 'warning',
+    'At Risk': 'warning',
+    Late: 'warning',
+    'On Leave': 'info',
     Interview: 'info',
     Screening: 'info',
     Offer: 'info',
-    'At Risk': 'warning',
-    'On Leave': 'warning',
-    Late: 'warning',
     Open: 'info',
+    Scheduled: 'info',
     Rejected: 'danger',
-    Inactive: 'neutral',
     Cancelled: 'danger',
+    Overdue: 'danger',
+    Inactive: 'neutral',
     Draft: 'neutral',
     Archived: 'neutral',
+    Expired: 'neutral',
 };
 
 export function PageHeader({ eyebrow, title, description, actions, children }) {
@@ -41,6 +46,29 @@ export function PageHeader({ eyebrow, title, description, actions, children }) {
     );
 }
 
+/**
+ * Welcome band used by every role dashboard. It replaces the plain page
+ * header there: a greeting, one line of context and the primary actions of
+ * the screen, framed as one calm surface.
+ */
+export function WelcomeBanner({ eyebrow, title, description, icon = 'fas fa-chart-column', tone = 'primary', actions }) {
+    return (
+        <section className={cx('welcomeBanner')}>
+            <div className={cx('welcomeMain')}>
+                <span className={cx('welcomeIcon', `tone-${tone}`)} aria-hidden="true">
+                    <i className={icon} />
+                </span>
+                <div className={cx('welcomeText')}>
+                    {eyebrow && <p className={cx('welcomeEyebrow')}>{eyebrow}</p>}
+                    <h1 className={cx('welcomeTitle')}>{title}</h1>
+                    {description && <p className={cx('welcomeDescription')}>{description}</p>}
+                </div>
+            </div>
+            {actions && <div className={cx('welcomeActions')}>{actions}</div>}
+        </section>
+    );
+}
+
 export function MetricCard({ label, value, detail, icon, tone = 'primary' }) {
     return (
         <article className={cx('metricCard', `tone-${tone}`)}>
@@ -54,18 +82,20 @@ export function MetricCard({ label, value, detail, icon, tone = 'primary' }) {
     );
 }
 
-export function StatusBadge({ status, children }) {
+export function StatusBadge({ status, children, className }) {
     const tone = statusTone[status] || 'neutral';
-    return <span className={cx('statusBadge', `status-${tone}`)}>{children || status}</span>;
+    return <span className={cx('statusBadge', `status-${tone}`, className)}>{children || status}</span>;
 }
 
-export function SearchField({ value, onChange, placeholder = 'Search', label, className }) {
+export function SearchField({ value, onChange, placeholder, label, className }) {
+    const { t } = useTranslation(['ui', 'translation']);
+    const resolvedPlaceholder = placeholder || t('search');
     return (
         <label className={cx('searchField', className)}>
             {label && <span>{label}</span>}
             <span className={cx('searchInputWrap')}>
-                <i className="fas fa-search" aria-hidden="true" />
-                <input type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
+                <i className="fas fa-magnifying-glass" aria-hidden="true" />
+                <input type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder={resolvedPlaceholder} />
             </span>
         </label>
     );
@@ -83,8 +113,9 @@ export function EmptyState({ title, description, action, icon = 'fas fa-inbox' }
 }
 
 export function LoadingState({ rows = 4 }) {
+    const { t } = useTranslation(['ui', 'translation']);
     return (
-        <div className={cx('loadingState')} aria-label="Loading" role="status">
+        <div className={cx('loadingState')} aria-label={t('aria.loading')} role="status">
             {Array.from({ length: rows }).map((_, index) => <span key={index} className={cx('skeletonLine')} />)}
         </div>
     );
@@ -94,17 +125,22 @@ export function ProgressBar({ value, tone = 'primary', label }) {
     const safeValue = Math.min(100, Math.max(0, Number(value) || 0));
     return (
         <div className={cx('progressWrap')}>
-            {label && <div className={cx('progressLabel')}><span>{label}</span><strong>{safeValue}%</strong></div>}
+            {label && <div className={cx('progressLabel')}>
+                <span>{label}</span>
+                <strong>{safeValue}%</strong>
+            </div>}
             <div className={cx('progressTrack')} role="progressbar" aria-valuenow={safeValue} aria-valuemin="0" aria-valuemax="100">
-                <span className={cx(`progress-${tone}`)} style={{ width: `${safeValue}%` }} />
+                <span className={cx('progressFill', `progress-${tone}`)} style={{ width: `${safeValue}%` }} />
             </div>
         </div>
     );
 }
 
-export function Tabs({ items, activeTab, onChange, label = 'Sections' }) {
+export function Tabs({ items, activeTab, onChange, label }) {
+    const { t } = useTranslation(['ui', 'translation']);
+    const resolvedLabel = label || t('aria.sections');
     return (
-        <div className={cx('tabs')} role="tablist" aria-label={label}>
+        <div className={cx('tabs')} role="tablist" aria-label={resolvedLabel}>
             {items.map((item) => (
                 <button
                     key={item.id}
@@ -190,6 +226,7 @@ function useBodyScrollLock(locked) {
 }
 
 export function Modal({ open, title, description, onClose, children, footer, size = 'md' }) {
+    const { t } = useTranslation(['ui', 'translation']);
     const dialogRef = useRef(null);
 
     useEffect(() => {
@@ -223,7 +260,7 @@ export function Modal({ open, title, description, onClose, children, footer, siz
                         <h2>{title}</h2>
                         {description && <p>{description}</p>}
                     </div>
-                    <button type="button" className={cx('iconButton')} onClick={onClose} aria-label="Close dialog">
+                    <button type="button" className={cx('iconButton')} onClick={onClose} aria-label={t('aria.closeDialog')}>
                         <i className="fas fa-xmark" aria-hidden="true" />
                     </button>
                 </header>
@@ -234,9 +271,11 @@ export function Modal({ open, title, description, onClose, children, footer, siz
     );
 }
 
-
 /** Confirmation dialog for destructive or irreversible actions. */
-export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', cancelLabel = 'Cancel', tone = 'danger', loading = false, onConfirm, onClose }) {
+export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel, tone = 'danger', loading = false, onConfirm, onClose }) {
+    const { t } = useTranslation(['ui', 'translation']);
+    const resolvedConfirm = confirmLabel || t('actions.confirm');
+    const resolvedCancel = cancelLabel || t('actions.cancel');
     return (
         <Modal
             open={open}
@@ -245,10 +284,10 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', 
             size="sm"
             footer={(
                 <>
-                    <button type="button" className={cx('btnSecondary')} onClick={onClose} disabled={loading}>{cancelLabel}</button>
+                    <button type="button" className={cx('btnSecondary')} onClick={onClose} disabled={loading}>{resolvedCancel}</button>
                     <button type="button" className={cx(tone === 'danger' ? 'btnDangerSolid' : 'btnPrimary')} onClick={onConfirm} disabled={loading}>
                         {loading && <i className="fas fa-spinner fa-spin" aria-hidden="true" />}
-                        {confirmLabel}
+                        {resolvedConfirm}
                     </button>
                 </>
             )}
@@ -267,6 +306,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel = 'Confirm', 
  * returns focus to the trigger.
  */
 export function ColumnToggle({ columns, visible, onToggle, onReset }) {
+    const { t } = useTranslation(['ui', 'translation']);
     const [open, setOpen] = useState(false);
     const containerRef = useRef(null);
     const triggerRef = useRef(null);
@@ -317,11 +357,11 @@ export function ColumnToggle({ columns, visible, onToggle, onReset }) {
                 aria-haspopup="true"
             >
                 <i className="fas fa-table-columns" aria-hidden="true" />
-                Columns
+                {t('columns.label')}
                 {hiddenCount > 0 && <span className={cx('filterCount')}>{hiddenCount}</span>}
             </button>
             {open && (
-                <div className={cx('columnMenu')} role="group" aria-label="Toggle columns" onKeyDown={onMenuKeyDown}>
+                <div className={cx('columnMenu')} role="group" aria-label={t('aria.toggleColumns')} onKeyDown={onMenuKeyDown}>
                     {columns.map((column) => (
                         <label className={cx('columnOption')} key={column.id}>
                             <input
@@ -334,7 +374,7 @@ export function ColumnToggle({ columns, visible, onToggle, onReset }) {
                         </label>
                     ))}
                     <button type="button" className={cx('columnReset')} onClick={onReset} disabled={hiddenCount === 0}>
-                        Reset to default
+                        {t('columns.reset')}
                     </button>
                 </div>
             )}
@@ -342,25 +382,25 @@ export function ColumnToggle({ columns, visible, onToggle, onReset }) {
     );
 }
 
-
 /** Standard pagination footer shared by every large table. */
 export function PaginationBar({ page = 1, totalPages = 1, total = 0, from = 0, to = 0, pageSize = 10, onPageChange, onPageSizeChange, pageSizeOptions = [5, 10, 20, 50] }) {
+    const { t } = useTranslation(['ui', 'translation']);
     if (total === 0) return null;
     return (
         <div className={cx('paginationBar')}>
             <p className={cx('paginationInfo')}>
-                Showing <strong>{from}</strong>–<strong>{to}</strong> of <strong>{total}</strong> records
+                {t('pagination.showing')} <strong>{from}</strong>–<strong>{to}</strong> {t('pagination.of')} <strong>{total}</strong> {t('pagination.records')}
             </p>
             <div className={cx('paginationControls')}>
                 {onPageSizeChange && (
                     <label className={cx('pageSizeSelect')}>
-                        <span>Rows</span>
-                        <select value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))} aria-label="Rows per page">
+                        <span>{t('pagination.rows')}</span>
+                        <LibrarySelect value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))} aria-label={t('aria.rowsPerPage')}>
                             {pageSizeOptions.map((option) => <option key={option} value={option}>{option}</option>)}
-                        </select>
+                        </LibrarySelect>
                     </label>
                 )}
-                <button type="button" className={cx('pageButton')} onClick={() => onPageChange?.(page - 1)} disabled={page <= 1} aria-label="Previous page">
+                <button type="button" className={cx('pageButton')} onClick={() => onPageChange?.(page - 1)} disabled={page <= 1} aria-label={t('aria.previousPage')}>
                     <i className="fas fa-chevron-left" aria-hidden="true" />
                 </button>
                 {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
@@ -374,7 +414,7 @@ export function PaginationBar({ page = 1, totalPages = 1, total = 0, from = 0, t
                         {number}
                     </button>
                 ))}
-                <button type="button" className={cx('pageButton')} onClick={() => onPageChange?.(page + 1)} disabled={page >= totalPages} aria-label="Next page">
+                <button type="button" className={cx('pageButton')} onClick={() => onPageChange?.(page + 1)} disabled={page >= totalPages} aria-label={t('aria.nextPage')}>
                     <i className="fas fa-chevron-right" aria-hidden="true" />
                 </button>
             </div>
@@ -389,7 +429,7 @@ export function SortableHeader({ label, field, sort, sortDirection, onSort, clas
         <th className={className} aria-sort={isActive ? (sortDirection === 'asc' ? 'ascending' : 'descending') : 'none'}>
             <button type="button" className={cx('sortButton', { active: isActive })} onClick={() => onSort?.(field)}>
                 {label}
-                <i className={cx('sortIcon', isActive && sortDirection === 'desc' ? 'fa-arrow-down' : 'fa-arrow-up')} aria-hidden="true" />
+                {isActive && <i className={sortDirection === 'desc' ? 'fas fa-arrow-down' : 'fas fa-arrow-up'} aria-hidden="true" />}
             </button>
         </th>
     );
@@ -399,14 +439,46 @@ export function Avatar({ initials, name, size = 'md', tone = 'primary' }) {
     return <span className={cx('avatar', `avatar-${size}`, `avatar-${tone}`)} title={name} aria-hidden="true">{initials || 'NA'}</span>;
 }
 
-export function ErrorState({ title = 'Something went wrong', description, onRetry }) {
+export function ErrorState({ title, description, onRetry }) {
+    const { t } = useTranslation(['ui', 'translation']);
+    const resolvedTitle = title || t('errors.defaultTitle');
     return (
         <EmptyState
-            title={title}
+            title={resolvedTitle}
             description={description}
             icon="fas fa-triangle-exclamation"
-            action={onRetry && <button type="button" className={cx('btnPrimary')} onClick={onRetry}><i className="fas fa-rotate" aria-hidden="true" />Try again</button>}
+            action={onRetry && <button type="button" className={cx('btnPrimary')} onClick={onRetry}><i className="fas fa-rotate" aria-hidden="true" />{t('actions.tryAgain')}</button>}
         />
     );
 }
 
+/** Toast/notification helpers */
+export const Toast = {
+    success: (msg) => import('react-toastify').then(({ toast }) => toast.success(msg)),
+    error: (msg) => import('react-toastify').then(({ toast }) => toast.error(msg)),
+    warning: (msg) => import('react-toastify').then(({ toast }) => toast.warning(msg)),
+    info: (msg) => import('react-toastify').then(({ toast }) => toast.info(msg)),
+};
+
+/** Format currency in VND */
+export function formatVND(value) {
+    return Number(value).toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
+}
+
+/** Format number with thousand separators */
+export function formatNumber(value) {
+    return Number(value).toLocaleString('vi-VN');
+}
+
+/** Format date as "25 Sep 2026" */
+export function formatDisplayDate(value) {
+    if (!value) return '';
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return String(value);
+    return parsed.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+}
+
+/** Get initials from name */
+export function getInitials(name = '') {
+    return String(name).trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase() || 'NA';
+}

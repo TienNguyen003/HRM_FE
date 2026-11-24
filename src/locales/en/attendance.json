@@ -1,0 +1,82 @@
+{
+  "eyebrow": "Time & attendance",
+  "title": "Attendance",
+  "description": "Monitor daily attendance, spot late arrivals and keep working hours accurate.",
+  "tabs": {
+    "table": "Table",
+    "calendar": "Calendar"
+  },
+  "metrics": {
+    "presentToday": { "label": "Present today", "detail": "Checked in on time" },
+    "late": { "label": "Late arrivals", "detail": "After the allowed window" },
+    "absent": { "label": "Absent today", "detail": "No attendance record" },
+    "onLeave": { "label": "On leave", "detail": "Approved leave today" }
+  },
+  "punch": {
+    "title": "Quick check-in / check-out",
+    "forEmployee": "Record attendance for {{name}} ({{id}})."
+  },
+  "records": {
+    "title": "Attendance records",
+    "subtitle": "Filter by date, department, employee or status.",
+    "viewLabel": "Attendance view"
+  },
+  "late": {
+    "title": "Recent late arrivals",
+    "subtitle": "Employees who arrived after the standard start time.",
+    "minutes": "+{{count}} min"
+  },
+  "filters": {
+    "date": "Date",
+    "department": "Department",
+    "allDepartments": "All departments",
+    "employee": "Employee",
+    "allEmployees": "All employees",
+    "status": "Status",
+    "allStatuses": "All statuses"
+  },
+  "statusOptions": {
+    "present": "Present",
+    "late": "Late",
+    "absent": "Absent",
+    "onLeave": "On Leave",
+    "workingFromHome": "Working From Home"
+  },
+  "columns": {
+    "date": "Date",
+    "employee": "Employee",
+    "department": "Department",
+    "checkIn": "Check in",
+    "checkOut": "Check out",
+    "hours": "Working hours",
+    "status": "Status"
+  },
+  "calendar": {
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "regionAria": "{{month}} attendance calendar",
+    "present": "{{count}} present",
+    "late": "{{count}} late",
+    "absent": "{{count}} absent",
+    "leave": "{{count}} leave",
+    "remote": "{{count}} remote"
+  },
+  "actions": {
+    "refresh": "Refresh",
+    "checkIn": "Check in",
+    "checkOut": "Check out",
+    "clearSelection": "Clear selection",
+    "clearFilters": "Clear filters"
+  },
+  "states": {
+    "loadError": "Unable to load attendance data. Please try again.",
+    "loadErrorTitle": "Unable to load attendance",
+    "emptyTitle": "No attendance records",
+    "emptyDescription": "No records match the selected filters."
+  },
+  "toasts": {
+    "checkedIn": "Checked in successfully.",
+    "checkedOut": "Checked out successfully.",
+    "punchError": "Unable to record attendance. Please try again."
+  }
+}

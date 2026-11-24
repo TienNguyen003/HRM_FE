@@ -1,0 +1,27 @@
+{
+    "actions": {
+        "addOvertime": "Add overtime",
+        "editOvertime": "Edit overtime",
+        "deleteOvertime": "Delete overtime"
+    },
+    "calendar": {
+        "title": "Overtime Schedule",
+        "selectDate": "Select date"
+    },
+    "columns": {
+        "employee": "Employee",
+        "date": "Date",
+        "hours": "Hours",
+        "status": "Status"
+    },
+    "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+    },
+    "description": {
+        "pending": "Pending approval",
+        "approved": "Approved",
+        "rejected": "Rejected"
+    }
+}

@@ -7,6 +7,7 @@ import styles from '../create.module.scss';
 import { BASE_URL } from '../../../config/config';
 import { getAllUser, getUser } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
+import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -153,13 +154,13 @@ export default function Calendar() {
                                         <span className={cx('text-red')}> *</span>
                                     </label>
                                     <div className={cx('pc-8', 'm-8')}>
-                                        <select id="user_id" className={cx('form-control', 'select')} onChange={(e) => handleChangeEmployee(e)}>
+                                        <LibrarySelect id="user_id" className={cx('form-control', 'select')} onChange={(e) => handleChangeEmployee(e)}>
                                             {user.map((item) => (
                                                 <option data-vacationhours={item.employee.vacationHours} key={item.id} value={item.employee.id}>
                                                     {item.employee.name}
                                                 </option>
                                             ))}
-                                        </select>
+                                        </LibrarySelect>
                                     </div>
                                 </div>
                                 <ScheduleComponent width="100%" height="610px" eventSettings={{ dataSource: dataField }} eventRendered={eventRendered}>

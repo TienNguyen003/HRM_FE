@@ -7,6 +7,7 @@ import routes from '../../../../config/routes';
 import { BASE_URL } from '../../../../config/config';
 import { getAllUser, getUser, handleAlert } from '../../ingredient';
 import { useAuth } from '../../../../untils/AuthContext';
+import LibrarySelect from '../../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -151,14 +152,13 @@ function Bank() {
                                                     <span className={cx('text-red')}> *</span>
                                                 </label>
                                                 <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <select id="user_id" className={cx('form-control', 'select')}>
+                                                    <LibrarySelect id="user_id" className={cx('form-control', 'select')}>
                                                         {user.map((item) => (
                                                             <option key={item.id} value={item.employee.id}>
                                                                 {item.employee.name}
                                                             </option>
                                                         ))}
-                                                    </select>
-                                                    <span className={cx('select2 select2-container select2-container--default')}></span>
+                                                    </LibrarySelect>
                                                 </div>
                                             </div>
                                             <div className={cx('form-group', 'row', 'no-gutters')}>
@@ -194,13 +194,13 @@ function Bank() {
                                                     <span className={cx('text-red')}> *</span>
                                                 </label>
                                                 <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <select id="prioritize" className={cx('form-control', 'select')}>
+                                                    <LibrarySelect id="prioritize" className={cx('form-control', 'select')}>
                                                         <option value="1">1</option>
                                                         <option value="2">2</option>
                                                         <option value="3">3</option>
                                                         <option value="4">4</option>
                                                         <option value="5">5</option>
-                                                    </select>
+                                                    </LibrarySelect>
                                                 </div>
                                             </div>
                                             <div className={cx('alert')}>

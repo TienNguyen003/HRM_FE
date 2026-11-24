@@ -1,26 +1,13 @@
 import routesConfig from '../config/routes';
 
 // pages
-import Home from '../component/ingredient/home/home';
+import People from '../component/hrm/dashboard/People';
 import Login from '../component/ingredient/login/login';
 import { Role, CreateRole } from '../component/ingredient/Role/index';
 import { User, CreateUser, RsPass, Bank, CreateBank, Contract, CreateContract, ChangePass } from '../component/ingredient/User/index';
 import { Leave, CreateLeave, ApproveLeave, HsLeave } from '../component/ingredient/Leave/index';
 import { Calendar, Checks, Create } from '../component/ingredient/Timekeepting/index';
 import { Advances, ApprovelsAd, CreateAd } from '../component/ingredient/Advances/index';
-import {
-    Tables,
-    TableView,
-    TableCreate,
-    Formulas,
-    FormulasCreate,
-    CateSalary,
-    CateSalaryCreate,
-    Dynamic,
-    DynamicCreate,
-    Static,
-    StaticCreate,
-} from '../component/ingredient/Salary/index';
 import { Holidays, DayOff, CreateDayOff, CreateHolidays } from '../component/ingredient/Holidays/index';
 import { Office, Structures, Setups, CreateOffice, CreateStruct } from '../component/ingredient/Office/index';
 import { CheckCV, ListCV } from '../component/ingredient/CheckCV/index';
@@ -34,10 +21,14 @@ import Dashboard from '../component/hrm/dashboard/Dashboard';
 import Reports from '../component/hrm/reports/Reports';
 import Attendance from '../component/hrm/attendance/Attendance';
 import LeaveManagement from '../component/hrm/leave/LeaveManagement';
+import Payroll from '../component/hrm/payroll/Payroll';
 
 // public routes
 const publicRoutes = [
-    { path: routesConfig.home, component: Home },
+    // The legacy landing dashboard lives at `/`. It is superseded by the
+    // role-aware dashboard, so both URLs resolve to the same experience while
+    // existing `/` deep links (and the ErrorBoundary fallback) keep working.
+    { path: routesConfig.home, component: Dashboard },
     { path: routesConfig.login, component: Login },
 
     { path: routesConfig.role, component: Role },
@@ -76,21 +67,22 @@ const publicRoutes = [
     { path: routesConfig.advanceApprovals, component: Advances },
     { path: routesConfig.advanceApprovalsEdit, component: ApprovelsAd },
 
-    { path: routesConfig.salary, component: Static },
-    { path: routesConfig.salaryCreate, component: StaticCreate },
-    { path: routesConfig.salaryEdit, component: StaticCreate },
-    { path: routesConfig.salaryCategories, component: CateSalary },
-    { path: routesConfig.salaryCategoriesCreate, component: CateSalaryCreate },
-    { path: routesConfig.salaryCategoriesEdit, component: CateSalaryCreate },
-    { path: routesConfig.salaryDynamic, component: Dynamic },
-    { path: routesConfig.salaryDynamiCreate, component: DynamicCreate },
-    { path: routesConfig.salaryDynamiEdit, component: DynamicCreate },
-    { path: routesConfig.salaryFormulas, component: Formulas },
-    { path: routesConfig.salaryFormulasCreate, component: FormulasCreate },
-    { path: routesConfig.salaryFormulasEdit, component: FormulasCreate },
-    { path: routesConfig.salaryTable, component: Tables },
-    { path: routesConfig.salaryTableDetail, component: TableView },
-    { path: routesConfig.salaryTableCreate, component: TableCreate },
+    // Modern payroll module replaces legacy salary pages; keep legacy create/edit/detail paths reachable.
+    { path: routesConfig.salary, component: Payroll },
+    { path: routesConfig.salaryCreate, component: Payroll },
+    { path: routesConfig.salaryEdit, component: Payroll },
+    { path: routesConfig.salaryDynamic, component: Payroll },
+    { path: routesConfig.salaryDynamiCreate, component: Payroll },
+    { path: routesConfig.salaryDynamiEdit, component: Payroll },
+    { path: routesConfig.salaryTable, component: Payroll },
+    { path: routesConfig.salaryTableCreate, component: Payroll },
+    { path: routesConfig.salaryTableDetail, component: Payroll },
+    { path: routesConfig.salaryCategories, component: Payroll },
+    { path: routesConfig.salaryCategoriesCreate, component: Payroll },
+    { path: routesConfig.salaryCategoriesEdit, component: Payroll },
+    { path: routesConfig.salaryFormulas, component: Payroll },
+    { path: routesConfig.salaryFormulasCreate, component: Payroll },
+    { path: routesConfig.salaryFormulasEdit, component: Payroll },
 
     { path: routesConfig.holidays, component: Holidays },
     { path: routesConfig.holidaysCreate, component: CreateHolidays },
@@ -114,8 +106,9 @@ const publicRoutes = [
     { path: routesConfig.performance, component: Performance },
     { path: routesConfig.notifications, component: NotificationCenter },
 
-    { path: routesConfig.reports, component: Reports },
+    { path: routesConfig.people, component: People },
     { path: routesConfig.dashboard, component: Dashboard },
+    { path: routesConfig.reports, component: Reports },
     { path: routesConfig.attendance, component: Attendance },
     { path: routesConfig.leaveManagement, component: LeaveManagement },
 ];

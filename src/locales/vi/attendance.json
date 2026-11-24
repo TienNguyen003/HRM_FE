@@ -1,0 +1,82 @@
+{
+  "eyebrow": "Thời gian & chấm công",
+  "title": "Chấm công",
+  "description": "Theo dõi chấm công hằng ngày, phát hiện người đi muộn và đảm bảo giờ làm việc chính xác.",
+  "tabs": {
+    "table": "Bảng",
+    "calendar": "Lịch"
+  },
+  "metrics": {
+    "presentToday": { "label": "Có mặt hôm nay", "detail": "Đã chấm công đúng giờ" },
+    "late": { "label": "Người đi muộn", "detail": "Sau khung giờ cho phép" },
+    "absent": { "label": "Vắng mặt hôm nay", "detail": "Không có bản ghi chấm công" },
+    "onLeave": { "label": "Đang nghỉ phép", "detail": "Nghỉ phép đã phê duyệt hôm nay" }
+  },
+  "punch": {
+    "title": "Chấm công vào / ra nhanh",
+    "forEmployee": "Ghi nhận chấm công cho {{name}} ({{id}})."
+  },
+  "records": {
+    "title": "Bản ghi chấm công",
+    "subtitle": "Lọc theo ngày, phòng ban, nhân viên hoặc trạng thái.",
+    "viewLabel": "Chế độ xem chấm công"
+  },
+  "late": {
+    "title": "Người đi muộn gần đây",
+    "subtitle": "Nhân viên đến sau giờ bắt đầu tiêu chuẩn.",
+    "minutes": "+{{count}} phút"
+  },
+  "filters": {
+    "date": "Ngày",
+    "department": "Phòng ban",
+    "allDepartments": "Tất cả phòng ban",
+    "employee": "Nhân viên",
+    "allEmployees": "Tất cả nhân viên",
+    "status": "Trạng thái",
+    "allStatuses": "Tất cả trạng thái"
+  },
+  "statusOptions": {
+    "present": "Có mặt",
+    "late": "Đi muộn",
+    "absent": "Vắng mặt",
+    "onLeave": "Đang nghỉ phép",
+    "workingFromHome": "Làm việc từ xa"
+  },
+  "columns": {
+    "date": "Ngày",
+    "employee": "Nhân viên",
+    "department": "Phòng ban",
+    "checkIn": "Giờ vào",
+    "checkOut": "Giờ ra",
+    "hours": "Giờ làm việc",
+    "status": "Trạng thái"
+  },
+  "calendar": {
+    "previousMonth": "Tháng trước",
+    "nextMonth": "Tháng sau",
+    "regionAria": "Lịch chấm công {{month}}",
+    "present": "{{count}} có mặt",
+    "late": "{{count}} đi muộn",
+    "absent": "{{count}} vắng mặt",
+    "leave": "{{count}} nghỉ phép",
+    "remote": "{{count}} làm từ xa"
+  },
+  "actions": {
+    "refresh": "Làm mới",
+    "checkIn": "Chấm công vào",
+    "checkOut": "Chấm công ra",
+    "clearSelection": "Bỏ chọn",
+    "clearFilters": "Xóa bộ lọc"
+  },
+  "states": {
+    "loadError": "Không thể tải dữ liệu chấm công. Vui lòng thử lại.",
+    "loadErrorTitle": "Không thể tải chấm công",
+    "emptyTitle": "Không có bản ghi chấm công",
+    "emptyDescription": "Không có bản ghi nào khớp với bộ lọc đã chọn."
+  },
+  "toasts": {
+    "checkedIn": "Chấm công vào thành công.",
+    "checkedOut": "Chấm công ra thành công.",
+    "punchError": "Không thể ghi nhận chấm công. Vui lòng thử lại."
+  }
+}

@@ -1,0 +1,182 @@
+{
+    "eyebrow": "Tính lương",
+    "title": "Quản lý tính lương",
+    "description": "Quản lý lương cố định, lương tháng, danh mục lương, bảng lương và công thức tính lương.",
+    "tabs": {
+        "monthly": "Lương tháng",
+        "fixed": "Lương cố định",
+        "categories": "Danh mục lương",
+        "tables": "Bảng lương",
+        "formulas": "Công thức",
+        "ariaLabel": "Các mục tính lương"
+    },
+    "workspace": {
+        "title": "Khu vực tính lương",
+        "description": "Chuyển đổi giữa các thành phần lương, danh mục lương và quy tắc tính lương."
+    },
+    "searchPlaceholder": "Tìm kiếm...",
+    "searchCategoriesPlaceholder": "Tìm kiếm danh mục...",
+    "filters": {
+        "employee": "Nhân viên",
+        "allEmployees": "Tất cả nhân viên",
+        "category": "Danh mục lương",
+        "allCategories": "Tất cả danh mục",
+        "month": "Tháng",
+        "type": "Loại",
+        "allTypes": "Tất cả loại"
+    },
+    "salaryTypes": {
+        "fixed": "Lương cố định",
+        "monthly": "Lương tháng"
+    },
+    "states": {
+        "errorTitle": "Không thể tải dữ liệu",
+        "monthlyEmptyTitle": "Chưa có bản ghi lương tháng",
+        "monthlyEmptyDescription": "Thêm bản ghi lương tháng để bắt đầu.",
+        "fixedEmptyTitle": "Chưa có bản ghi lương cố định",
+        "fixedEmptyDescription": "Thêm bản ghi lương cố định để bắt đầu.",
+        "categoriesEmptyTitle": "Chưa có danh mục lương",
+        "categoriesEmptyDescription": "Thêm danh mục lương để bắt đầu.",
+        "tablesEmptyTitle": "Chưa có bảng lương",
+        "tablesEmptyDescription": "Thêm bảng lương để bắt đầu.",
+        "formulasEmptyTitle": "Chưa có công thức tính lương",
+        "formulasEmptyDescription": "Thêm công thức tính lương để bắt đầu."
+    },
+    "errors": {
+        "load": "Không thể tải dữ liệu tính lương. Vui lòng thử lại."
+    },
+    "toasts": {
+        "monthlyUpdated": "Đã cập nhật lương tháng.",
+        "monthlyCreated": "Đã thêm lương tháng.",
+        "fixedUpdated": "Đã cập nhật lương cố định.",
+        "fixedCreated": "Đã thêm lương cố định.",
+        "categoryUpdated": "Đã cập nhật danh mục lương.",
+        "categoryCreated": "Đã thêm danh mục lương.",
+        "tableUpdated": "Đã cập nhật bảng lương.",
+        "tableCreated": "Đã thêm bảng lương.",
+        "formulaUpdated": "Đã cập nhật công thức tính lương.",
+        "formulaCreated": "Đã thêm công thức tính lương.",
+        "saveFailed": "Không thể lưu. Vui lòng thử lại.",
+        "deleted": "Đã xóa thành công.",
+        "deleteFailed": "Không thể xóa.",
+        "tableDetailFailed": "Không thể tải chi tiết bảng lương."
+    },
+    "validation": {
+        "selectEmployee": "Vui lòng chọn nhân viên.",
+        "selectMonth": "Vui lòng chọn tháng.",
+        "selectCategory": "Vui lòng chọn danh mục lương.",
+        "enterAmount": "Vui lòng nhập số tiền hợp lệ.",
+        "categoryNameRequired": "Vui lòng nhập tên danh mục.",
+        "symbolRequired": "Vui lòng nhập ký hiệu.",
+        "selectSalaryType": "Vui lòng chọn loại lương.",
+        "tableNameRequired": "Vui lòng nhập tên bảng lương.",
+        "formulaNameRequired": "Vui lòng nhập tên công thức.",
+        "expressionRequired": "Vui lòng nhập biểu thức."
+    },
+    "modals": {
+        "monthly": {
+            "edit": "Sửa lương tháng",
+            "create": "Thêm lương tháng",
+            "description": "Gán thành phần lương tháng cho nhân viên."
+        },
+        "fixed": {
+            "edit": "Sửa lương cố định",
+            "create": "Thêm lương cố định",
+            "description": "Gán thành phần lương cố định cho nhân viên."
+        },
+        "category": {
+            "edit": "Sửa danh mục lương",
+            "create": "Thêm danh mục lương",
+            "description": "Định nghĩa danh mục thành phần lương."
+        },
+        "table": {
+            "edit": "Sửa bảng lương",
+            "create": "Thêm bảng lương",
+            "description": "Tạo bảng lương gộp nhiều thành phần lương."
+        },
+        "formula": {
+            "edit": "Sửa công thức tính lương",
+            "create": "Thêm công thức tính lương",
+            "description": "Định nghĩa công thức tính lương."
+        }
+    },
+    "form": {
+        "employee": "Nhân viên *",
+        "selectEmployee": "Chọn nhân viên",
+        "month": "Tháng *",
+        "category": "Danh mục lương *",
+        "selectCategory": "Chọn danh mục lương",
+        "amount": "Số tiền (VND) *",
+        "name": "Tên *",
+        "namePlaceholder": "VD: Lương cơ bản",
+        "symbol": "Ký hiệu *",
+        "symbolPlaceholder": "VD: BASIC",
+        "type": "Loại *",
+        "description": "Mô tả",
+        "descriptionPlaceholder": "Mô tả (không bắt buộc)",
+        "tableNamePlaceholder": "VD: Bảng lương phòng kỹ thuật",
+        "expression": "Biểu thức *",
+        "expressionPlaceholder": "VD: BASIC + ALLOWANCE - TAX",
+        "expressionHint": "Sử dụng ký hiệu danh mục như BASIC, ALLOWANCE, TAX. Toán tử hỗ trợ: +, -, *, /, (, )"
+    },
+    "confirm": {
+        "deleteCategory": "Xóa danh mục lương",
+        "deleteFormula": "Xóa công thức tính lương",
+        "deleteRecord": "Xóa bản ghi lương",
+        "message": "Thao tác này sẽ xóa vĩnh viễn bản ghi {{type}} này và không thể hoàn tác.",
+        "types": {
+            "monthly": "lương tháng",
+            "fixed": "lương cố định",
+            "category": "danh mục lương",
+            "table": "bảng lương",
+            "formula": "công thức tính lương"
+        }
+    },
+    "tables": {
+        "monthlyCaption": "Bản ghi lương tháng, {{count}} bản ghi",
+        "fixedCaption": "Bản ghi lương cố định, {{count}} bản ghi",
+        "categoriesCaption": "Danh mục lương, {{count}} bản ghi",
+        "tablesCaption": "Bảng lương, {{count}} bản ghi",
+        "formulasCaption": "Công thức tính lương, {{count}} bản ghi"
+    },
+    "columns": {
+        "employee": "Nhân viên",
+        "month": "Tháng",
+        "category": "Danh mục",
+        "amount": "Số tiền",
+        "name": "Tên",
+        "symbol": "Ký hiệu",
+        "type": "Loại",
+        "description": "Mô tả",
+        "expression": "Biểu thức",
+        "actions": "Thao tác"
+    },
+    "labels": {
+        "employeeId": "Mã nhân viên",
+        "salaryTable": "Bảng lương",
+        "formula": "Công thức"
+    },
+    "detail": {
+        "title": "Bảng lương",
+        "titleWithName": "Bảng lương: {{name}}",
+        "noDescription": "Chưa có mô tả",
+        "loading": "Đang tải chi tiết bảng lương",
+        "components": "Thành phần"
+    },
+    "aria": {
+        "edit": "Sửa {{name}}",
+        "delete": "Xóa {{name}}",
+        "view": "Xem {{name}}"
+    },
+    "actions": {
+        "clearFilters": "Xóa bộ lọc",
+        "add": "Thêm",
+        "cancel": "Hủy",
+        "create": "Thêm mới",
+        "saveChanges": "Lưu thay đổi",
+        "edit": "Sửa",
+        "delete": "Xóa",
+        "view": "Xem",
+        "viewDetails": "Xem chi tiết"
+    }
+}

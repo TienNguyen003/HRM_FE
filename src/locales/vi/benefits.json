@@ -1,0 +1,42 @@
+{
+    "eyebrow": "Hệ thống",
+    "title": "Phúc lợi",
+    "description": "Quản lý các chế độ phúc lợi và kế hoạch bảo hiểm của công ty.",
+    "metrics": {
+        "total": "Tổng số phúc lợi",
+        "totalDetail": "Các kế hoạch phúc lợi đã thiết lập"
+    },
+    "columns": {
+        "name": "Tên",
+        "type": "Loại",
+        "provider": "Nhà cung cấp",
+        "coverage": "Phạm vi",
+        "status": "Trạng thái"
+    },
+    "empty": {
+        "title": "Chưa có phúc lợi",
+        "description": "Tạo các kế hoạch phúc lợi cho nhân viên."
+    },
+    "errors": {
+        "loadTitle": "Không thể tải dữ liệu phúc lợi",
+        "load": "Không thể tải dữ liệu phúc lợi."
+    },
+    "toasts": {
+        "created": "Đã thêm phúc lợi.",
+        "createError": "Không thể tạo phúc lợi."
+    },
+    "modal": {
+        "title": "Thêm phúc lợi"
+    },
+    "form": {
+        "name": "Tên",
+        "type": "Loại",
+        "provider": "Nhà cung cấp",
+        "coverage": "Phạm vi"
+    },
+    "actions": {
+        "new": "Thêm phúc lợi",
+        "create": "Thêm mới",
+        "cancel": "Hủy"
+    }
+}

@@ -1,0 +1,111 @@
+{
+    "eyebrow": "Phát triển nhân tài",
+    "title": "Hiệu suất",
+    "description": "Đồng bộ mục tiêu, theo dõi tiến độ và hỗ trợ những buổi trao đổi hiệu suất ý nghĩa.",
+    "tabs": {
+        "goals": "Mục tiêu",
+        "kpis": "KPI",
+        "reviews": "Đánh giá",
+        "feedback": "Phản hồi"
+    },
+    "metrics": {
+        "activeGoals": "Mục tiêu đang thực hiện",
+        "activeGoalsDetail": "Trên toàn tổ chức",
+        "onTrack": "Đúng tiến độ",
+        "onTrackDetail": "Tiến độ tốt",
+        "atRisk": "Có rủi ro",
+        "atRiskDetail": "Cần được chú ý",
+        "pendingReviews": "Đánh giá chờ xử lý",
+        "pendingReviewsDetail": "Quản lý cần xử lý"
+    },
+    "aria": {
+        "sections": "Các phần hiệu suất"
+    },
+    "actions": {
+        "createGoal": "Thêm mục tiêu",
+        "cancel": "Hủy",
+        "save": "Lưu",
+        "update": "Cập nhật"
+    },
+    "modal": {
+        "title": "Thêm mục tiêu",
+        "description": "Xác định kết quả đo lường được cho một nhân viên hoặc nhóm."
+    },
+    "form": {
+        "goalTitle": "Tên mục tiêu *",
+        "goalTitlePlaceholder": "VD: Cải thiện tỷ lệ hoàn thành hội nhập",
+        "owner": "Người phụ trách *",
+        "ownerPlaceholder": "Tên nhân viên",
+        "department": "Phòng ban",
+        "dueDate": "Hạn hoàn thành",
+        "priority": "Mức ưu tiên"
+    },
+    "validation": {
+        "required": "Cần nhập tên mục tiêu và người phụ trách."
+    },
+    "toasts": {
+        "created": "Đã tạo mục tiêu thành công.",
+        "createError": "Không thể tạo mục tiêu. Vui lòng thử lại.",
+        "reviewLoadError": "Không thể tải đánh giá.",
+        "progressUpdated": "Đã cập nhật tiến độ mục tiêu.",
+        "progressError": "Không thể cập nhật tiến độ mục tiêu."
+    },
+    "goal": {
+        "owner": "Người phụ trách",
+        "due": "Hạn",
+        "priority": "Mức ưu tiên",
+        "progress": "Tiến độ",
+        "progressLabel": "Tiến độ: {{value}}%",
+        "updateProgressAria": "Cập nhật tiến độ cho {{title}}"
+    },
+    "review": {
+        "modalTitle": "Đánh giá hiệu suất",
+        "reviewedByOn": "Đánh giá bởi {{reviewer}} vào {{date}}",
+        "loading": "Đang tải chi tiết đánh giá",
+        "overallScore": "Điểm tổng thể",
+        "status": "Trạng thái",
+        "reviewer": "Người đánh giá",
+        "pending": "Chờ xử lý",
+        "reviewerLine": "Người đánh giá: {{name}}",
+        "view": "Xem đánh giá",
+        "strengths": "Điểm mạnh",
+        "noStrengths": "Chưa ghi nhận điểm mạnh cho đợt đánh giá này.",
+        "improvements": "Điểm cần cải thiện",
+        "noImprovements": "Chưa ghi nhận điểm cần cải thiện cho đợt đánh giá này."
+    },
+    "columns": {
+        "kpi": "KPI",
+        "owner": "Người phụ trách",
+        "department": "Phòng ban",
+        "current": "Hiện tại",
+        "target": "Mục tiêu",
+        "trend": "Xu hướng",
+        "status": "Trạng thái"
+    },
+    "states": {
+        "loadError": "Không thể tải không gian làm việc hiệu suất. Vui lòng thử lại.",
+        "loadErrorTitle": "Không thể tải hiệu suất"
+    },
+    "empty": {
+        "goals": {
+            "title": "Chưa có mục tiêu",
+            "description": "Hãy tạo mục tiêu để bắt đầu theo dõi kết quả hiệu suất."
+        },
+        "reviews": {
+            "title": "Chưa có đánh giá",
+            "description": "Các đợt đánh giá sẽ hiển thị tại đây sau khi được tạo."
+        },
+        "kpis": {
+            "title": "Chưa có KPI nào",
+            "description": "Các chỉ số KPI sẽ hiển thị tại đây sau khi được định nghĩa."
+        },
+        "review": {
+            "title": "Đánh giá chưa hoàn thành",
+            "description": "Đánh giá này vẫn đang chờ quản lý gửi phản hồi."
+        },
+        "feedback": {
+            "title": "Chưa có phản hồi",
+            "description": "Phản hồi sẽ hiển thị tại đây khi có sẵn."
+        }
+    }
+}

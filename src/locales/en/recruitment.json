@@ -1,0 +1,147 @@
+{
+    "eyebrow": "Talent acquisition",
+    "title": "Recruitment",
+    "description": "Manage open positions and move candidates through a transparent hiring pipeline.",
+    "metrics": {
+        "openPositions": "Open positions",
+        "openPositionsDetail": "Actively hiring",
+        "totalCandidates": "Total candidates",
+        "totalCandidatesDetail": "In the pipeline",
+        "interviews": "Interviews",
+        "interviewsDetail": "Scheduled or in progress",
+        "offers": "Offers out",
+        "offersDetail": "Awaiting a decision",
+        "hired": "Hired this cycle",
+        "hiredDetail": "Great progress"
+    },
+    "sections": {
+        "pipeline": {
+            "title": "Hiring pipeline",
+            "description": "Keep every candidate moving with a clear next step."
+        },
+        "openPositions": {
+            "title": "Open positions",
+            "description": "Current hiring demand across the organization."
+        },
+        "upcomingInterviews": {
+            "title": "Upcoming interviews",
+            "description": "The next conversations on your interview calendar."
+        }
+    },
+    "positionsCount": "{{count}} positions",
+    "scheduledCount": "{{count}} scheduled",
+    "searchPlaceholder": "Search candidates...",
+    "stages": {
+        "applied": "Applied",
+        "screening": "Screening",
+        "interview": "Interview",
+        "offer": "Offer",
+        "hired": "Hired",
+        "rejected": "Rejected"
+    },
+    "departments": {
+        "engineering": "Engineering",
+        "productDesign": "Product & Design",
+        "peopleCulture": "People & Culture",
+        "finance": "Finance"
+    },
+    "employmentTypes": {
+        "fullTime": "Full-time",
+        "partTime": "Part-time",
+        "contract": "Contract"
+    },
+    "modes": {
+        "googleMeet": "Google Meet",
+        "onSite": "On-site",
+        "phone": "Phone"
+    },
+    "modals": {
+        "createPosition": {
+            "title": "Create job position",
+            "description": "Add a new position to the recruitment workspace."
+        },
+        "candidateDetails": {
+            "title": "Candidate details",
+            "description": "{{role}} · applied {{date}}",
+            "loading": "Loading candidate details"
+        },
+        "scheduleInterview": {
+            "title": "Schedule interview",
+            "description": "Pick a time and interviewer for the candidate."
+        }
+    },
+    "candidate": {
+        "heroMeta": "{{location}} · {{experience}} experience",
+        "stageHistory": "Stage history",
+        "interviews": "Interviews"
+    },
+    "interview": {
+        "datetime": "{{date}} at {{time}}",
+        "meta": "{{mode}} · {{duration}} min · {{interviewer}}"
+    },
+    "labels": {
+        "email": "Email",
+        "phone": "Phone",
+        "source": "Source",
+        "rating": "Rating"
+    },
+    "columns": {
+        "position": "Position",
+        "department": "Department",
+        "location": "Location",
+        "type": "Type",
+        "candidates": "Candidates",
+        "status": "Status",
+        "created": "Created"
+    },
+    "form": {
+        "positionTitle": "Position title *",
+        "positionTitlePlaceholder": "e.g. Product Manager",
+        "department": "Department",
+        "location": "Location",
+        "employmentType": "Employment type",
+        "date": "Date *",
+        "time": "Time",
+        "duration": "Duration (min)",
+        "mode": "Mode",
+        "interviewer": "Interviewer",
+        "interviewerPlaceholder": "e.g. Tran Thi Mai"
+    },
+    "states": {
+        "pipelineErrorTitle": "Unable to load pipeline",
+        "noCandidates": "No candidates found",
+        "noCandidatesDescription": "Try a different search term.",
+        "noCandidatesInStage": "No candidates",
+        "noOpenPositions": "No open positions",
+        "noOpenPositionsDescription": "Create a position to start building your hiring plan.",
+        "noInterviewsYet": "No interviews yet",
+        "noInterviewsYetDescription": "Schedule an interview to keep the process moving.",
+        "noInterviewsScheduled": "No interviews scheduled",
+        "noInterviewsScheduledDescription": "Schedule an interview from a candidate card to see it here."
+    },
+    "errors": {
+        "load": "Unable to load recruitment workspace. Please try again.",
+        "scheduleInterview": "Unable to schedule this interview."
+    },
+    "toasts": {
+        "refreshFailed": "Unable to refresh pipeline metrics.",
+        "stageUpdated": "Candidate stage updated.",
+        "moveFailed": "Unable to move the candidate.",
+        "candidateLoadFailed": "Unable to load candidate details.",
+        "interviewScheduled": "Interview scheduled.",
+        "positionCreated": "Job position created."
+    },
+    "validation": {
+        "interviewDateRequired": "Interview date is required."
+    },
+    "aria": {
+        "viewDetails": "View {{name}} details",
+        "move": "Move {{name}}"
+    },
+    "actions": {
+        "createPosition": "Create position",
+        "cancel": "Cancel",
+        "scheduleInterview": "Schedule interview",
+        "schedule": "Schedule"
+    }
+}

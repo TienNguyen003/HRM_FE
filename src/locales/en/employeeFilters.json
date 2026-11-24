@@ -1,0 +1,12 @@
+{
+    "searchPlaceholder": "Search by name, email or ID",
+    "searchLabel": "Search employees",
+    "departmentLabel": "Department",
+    "statusLabel": "Status",
+    "moreFilters": "More filters",
+    "reset": "Reset",
+    "addEmployee": "Add employee",
+    "positionLabel": "Position",
+    "employmentTypeLabel": "Employment type",
+    "workLocationLabel": "Work location"
+}

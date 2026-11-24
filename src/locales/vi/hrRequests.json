@@ -1,0 +1,54 @@
+{
+    "eyebrow": "Hệ thống",
+    "title": "Yêu cầu hỗ trợ HR",
+    "description": "Gửi và theo dõi yêu cầu hỗ trợ HR.",
+    "metrics": {
+        "total": "Tổng số yêu cầu",
+        "totalDetail": "Tất cả yêu cầu hỗ trợ HR"
+    },
+    "toolbar": {
+        "searchPlaceholder": "Tìm kiếm yêu cầu hỗ trợ HR",
+        "status": "Trạng thái",
+        "allStatuses": "Tất cả trạng thái"
+    },
+    "columns": {
+        "employee": "Nhân viên",
+        "category": "Danh mục",
+        "title": "Tiêu đề",
+        "priority": "Mức ưu tiên",
+        "status": "Trạng thái",
+        "submitted": "Ngày gửi",
+        "actions": "Thao tác"
+    },
+    "empty": {
+        "title": "Chưa có yêu cầu hỗ trợ HR",
+        "description": "Gửi yêu cầu tới bộ phận HR."
+    },
+    "errors": {
+        "loadTitle": "Không thể tải dữ liệu yêu cầu hỗ trợ HR",
+        "load": "Không thể tải dữ liệu yêu cầu hỗ trợ HR."
+    },
+    "toasts": {
+        "submitted": "Đã gửi yêu cầu hỗ trợ HR.",
+        "submitError": "Không thể gửi yêu cầu hỗ trợ HR.",
+        "updated": "Đã cập nhật yêu cầu.",
+        "updateError": "Không thể cập nhật yêu cầu."
+    },
+    "modal": {
+        "title": "Thêm yêu cầu hỗ trợ HR"
+    },
+    "form": {
+        "employee": "Nhân viên",
+        "selectEmployee": "Chọn nhân viên",
+        "category": "Danh mục",
+        "title": "Tiêu đề",
+        "priority": "Mức ưu tiên"
+    },
+    "actions": {
+        "new": "Thêm yêu cầu",
+        "resolve": "Giải quyết",
+        "markResolved": "Đánh dấu đã giải quyết",
+        "submit": "Gửi",
+        "cancel": "Hủy"
+    }
+}

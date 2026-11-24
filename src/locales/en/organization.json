@@ -1,0 +1,79 @@
+{
+    "eyebrow": "Organization",
+    "title": "Organization workspace",
+    "description": "Understand reporting lines, department ownership and workforce distribution at a glance.",
+    "metrics": {
+        "departments": "Departments",
+        "departmentsDetail": "Active organizational units",
+        "employees": "Employees",
+        "employeesDetail": "Across the organization",
+        "locations": "Locations",
+        "locationsDetail": "Work locations",
+        "reportingLines": "Reporting lines",
+        "reportingLinesDetail": "Departments with a manager"
+    },
+    "tabs": {
+        "departments": "Departments",
+        "chart": "Org chart"
+    },
+    "structure": {
+        "title": "Organization structure",
+        "subtitle": "Switch between department cards and the full reporting hierarchy.",
+        "searchPlaceholder": "Search departments...",
+        "viewLabel": "Organization view"
+    },
+    "card": {
+        "active": "Active",
+        "teamMembers": "team members",
+        "locations": "locations",
+        "view": "View department"
+    },
+    "empty": {
+        "hierarchy": {
+            "title": "No hierarchy available",
+            "description": "Reporting lines will appear here once managers are assigned."
+        },
+        "departments": {
+            "title": "No departments found",
+            "description": "Try a different search term.",
+            "clearSearch": "Clear search"
+        },
+        "detail": {
+            "title": "Department not found",
+            "description": "This department no longer has any employees assigned."
+        }
+    },
+    "errors": {
+        "loadTitle": "Unable to load organization",
+        "load": "Unable to load organization workspace. Please try again.",
+        "detailLoadTitle": "Unable to load department",
+        "detailLoad": "Unable to load department details. Please try again."
+    },
+    "actions": {
+        "refresh": "Refresh"
+    },
+    "detail": {
+        "description": "Department profile, roster and workforce context",
+        "headcount": "Headcount",
+        "headcountDetail": "Team members",
+        "tenure": "Avg tenure",
+        "tenureValue": "{{years}} yrs",
+        "tenureDetail": "Across the team",
+        "leavePending": "Leave pending",
+        "leavePendingDetail": "Awaiting approval",
+        "locations": "Locations",
+        "leadTitle": "Department lead",
+        "joined": "Joined {{date}}",
+        "noLead": "No department lead has been assigned yet.",
+        "attendanceTitle": "Today's attendance",
+        "attendance": {
+            "present": "Present",
+            "late": "Late",
+            "remote": "Remote",
+            "onLeave": "On leave",
+            "absent": "Absent"
+        },
+        "rosterTitle": "Roster composition",
+        "membersTitle": "Team members ({{count}})"
+    }
+}

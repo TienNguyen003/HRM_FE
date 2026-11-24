@@ -8,6 +8,7 @@ import { BASE_URL } from '../../../../config/config';
 import { reloadAfterDelay } from '../../../globalstyle/checkToken';
 import { tooglePass, changePassword, clickAutoPassword, getRoles, getStructures, handleAlert } from '../../ingredient';
 import { useAuth } from '../../../../untils/AuthContext';
+import LibrarySelect from '../../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -359,223 +360,233 @@ function Role() {
 
                                     <div className={cx('form-horizontal')}>
                                         <div className={cx('card-body')}>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    {t('common.username')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input
-                                                        id="username"
-                                                        className={cx('form-control')}
-                                                        type="text"
-                                                        placeholder="tiennguyen"
-                                                        onChange={(e) => changeUsername(e)}
-                                                    />
-                                                </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    Email<span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="email" id="email" placeholder="example@xxx.yyy" />
-                                                </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    {t('common.Name')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="text" placeholder="Nguyen Van A" id="fullname" />
-                                                </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    {t('common.Phone Number')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="number" placeholder="0123456789" id="phone" />
-                                                </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    {t('common.Birthday')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <div className={cx('input-group')}>
-                                                        <input type="date" className={cx('form-control')} id="birthday" />
+                                            <section className={cx('formSection')}>
+                                                <h2 className={cx('formSectionTitle')}>
+                                                    <i className="fas fa-id-card" aria-hidden="true" />
+                                                    {t('common.Personal information', 'Personal information')}
+                                                </h2>
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        {t('common.username')}
+                                                        <span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <input
+                                                            id="username"
+                                                            className={cx('form-control')}
+                                                            type="text"
+                                                            placeholder="tiennguyen"
+                                                            onChange={(e) => changeUsername(e)}
+                                                        />
                                                     </div>
                                                 </div>
-                                            </div>
-                                            {/* <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>Địa chỉ</label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="text" placeholder="Berlin" id="address" />
-                                                </div>
-                                            </div> */}
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    {t('common.Date')} {t('common.Join')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <div className={cx('input-group')}>
-                                                        <input type="date" className={cx('form-control')} id="joined_date" placeholder="12/07/2024" />
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        Email<span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <input className={cx('form-control')} type="email" id="email" placeholder="example@xxx.yyy" />
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    {t('common.Department')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <select id="structure_id" className={cx('form-control', 'select')}>
-                                                        {!checkRole(state.account.role.name, 'NHÂN VIÊN') &&
-                                                            structures.map((item) => (
-                                                                <option key={item.id} value={item.id}>
-                                                                    {item.name} - {item.officeI.name}
-                                                                </option>
-                                                            ))}
-                                                    </select>
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        {t('common.Name')}
+                                                        <span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <input className={cx('form-control')} type="text" placeholder="Nguyen Van A" id="fullname" />
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    {t('common.Hours')} {t('common.Need')} {t('common.Work')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input
-                                                        className={cx('form-control')}
-                                                        type="number"
-                                                        name="timekeeper_id"
-                                                        id="timekeeper_id"
-                                                        defaultValue="0"
-                                                    />
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        {t('common.Phone Number')}
+                                                        <span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <input className={cx('form-control')} type="number" placeholder="0123456789" id="phone" />
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    {t('common.Hours')} {t('common.Holiday')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="number" name="sabbatical" id="sabbatical" defaultValue="0" />
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        {t('common.Birthday')}
+                                                        <span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <div className={cx('input-group')}>
+                                                            <input type="date" className={cx('form-control')} id="birthday" />
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    {t('common.Salary Formulas')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <select id="salary_formula_id" className={cx('form-control', 'select')}>
-                                                        {!checkRole(state.account.role.name, 'NHÂN VIÊN') &&
-                                                            formula.map((item) => (
-                                                                <option key={item.id} value={item.id}>
-                                                                    {item.name}
-                                                                </option>
-                                                            ))}
-                                                    </select>
+                                                {/* <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>Địa chỉ</label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <input className={cx('form-control')} type="text" placeholder="Berlin" id="address" />
+                                                    </div>
+                                                </div> */}
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        {t('common.Date')} {t('common.Join')}
+                                                        <span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <div className={cx('input-group')}>
+                                                            <input type="date" className={cx('form-control')} id="joined_date" placeholder="12/07/2024" />
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                            {path.includes('/users/create') && (
-                                                <>
-                                                    <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                        <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                            {t('common.password')}
-                                                            <span className={cx('text-red')}> *</span>
-                                                        </label>
+                                            </section>
 
-                                                        <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                            <div className={cx('input-group', 'row', 'no-gutters')}>
-                                                                <div
-                                                                    className={cx('pc-10', 'm-12', 't-9', 'input-10')}
-                                                                    style={{
-                                                                        border: '1px solid #ced4da',
-                                                                        display: 'flex',
-                                                                        alignItems: 'center',
-                                                                        textAlign: 'center',
-                                                                        cursor: 'pointer',
-                                                                    }}
-                                                                >
-                                                                    <input
-                                                                        type="password"
-                                                                        className={cx('form-control', 'pc-11', 'm-11', 'input-10')}
-                                                                        id="password"
-                                                                        placeholder="Nhập mật khẩu hoặc dùng tính năng tạo tự động"
-                                                                        onChange={(e) => changePassword(e)}
-                                                                        style={{ marginBottom: 0, border: 'unset' }}
-                                                                    />
-                                                                    <i
-                                                                        className={cx('fa-solid fa-eye', 'pc-1')}
-                                                                        id="iconShow"
-                                                                        onClick={() => tooglePass(true)}
-                                                                    ></i>
-                                                                    <i
-                                                                        className={cx('fa-solid fa-eye-slash', 'pc-1', 'hidden')}
-                                                                        id="iconHidden"
-                                                                        onClick={() => tooglePass(false)}
-                                                                    ></i>
-                                                                </div>
-                                                                <span className={cx('input-group-btn', 'pc-2')}>
-                                                                    <button onClick={clickAutoPassword} className={cx('btn', 'btn-primary', 'button-2')}>
-                                                                        {t('common.auto generate')}
-                                                                    </button>
-                                                                </span>
-                                                            </div>
-                                                            <div id="strength">
-                                                                <span className={cx('result')}></span>
-                                                                <span className={cx('str-box')}>
-                                                                    <div className={cx('strong-pass')}></div>
-                                                                </span>
-                                                                <span className={cx('str-box')}>
-                                                                    <div className={cx('strong-pass')}></div>
-                                                                </span>
-                                                                <span className={cx('str-box')}>
-                                                                    <div className={cx('strong-pass')}></div>
-                                                                </span>
-                                                                <span className={cx('str-box')}>
-                                                                    <div className={cx('strong-pass')}></div>
-                                                                </span>
-                                                                <span className={cx('str-box')}>
-                                                                    <div className={cx('strong-pass')}></div>
-                                                                </span>
-                                                            </div>
-                                                        </div>
+                                            <section className={cx('formSection')}>
+                                                <h2 className={cx('formSectionTitle')}>
+                                                    <i className="fas fa-briefcase" aria-hidden="true" />
+                                                    {t('common.Employment', 'Employment')}
+                                                </h2>
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        {t('common.Department')}
+                                                        <span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <LibrarySelect id="structure_id" className={cx('form-control', 'select')}>
+                                                            {!checkRole(state.account.role.name, 'NHÂN VIÊN') &&
+                                                                structures.map((item) => (
+                                                                    <option key={item.id} value={item.id}>
+                                                                        {item.name} - {item.officeI.name}
+                                                                    </option>
+                                                                ))}
+                                                        </LibrarySelect>
                                                     </div>
-                                                    <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                        <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                            {t('common.re-password')}
-                                                            <span className={cx('text-red')}> *</span>
-                                                        </label>
-                                                        <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                            <input className={cx('form-control')} type="password" readOnly id="comfirm_password" />
-                                                        </div>
-                                                    </div>
-                                                </>
-                                            )}
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
-                                                    {t('common.Decentralization')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <select id="role_id" className={cx('form-control', 'select')}>
-                                                        {!checkRole(state.account.role.name, 'NHÂN VIÊN') &&
-                                                            roles.map((item) => (
-                                                                <option key={item.name} value={item.name}>
-                                                                    {item.name}
-                                                                </option>
-                                                            ))}
-                                                    </select>
                                                 </div>
-                                            </div>
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        {t('common.Hours')} {t('common.Need')} {t('common.Work')}
+                                                        <span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <input
+                                                            className={cx('form-control')}
+                                                            type="number"
+                                                            name="timekeeper_id"
+                                                            id="timekeeper_id"
+                                                            defaultValue="0"
+                                                        />
+                                                    </div>
+                                                </div>
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        {t('common.Hours')} {t('common.Holiday')}
+                                                        <span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <input className={cx('form-control')} type="number" name="sabbatical" id="sabbatical" defaultValue="0" />
+                                                    </div>
+                                                </div>
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        {t('common.Salary Formulas')}
+                                                        <span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <LibrarySelect id="salary_formula_id" className={cx('form-control', 'select')}>
+                                                            {!checkRole(state.account.role.name, 'NHÂN VIÊN') &&
+                                                                formula.map((item) => (
+                                                                    <option key={item.id} value={item.id}>
+                                                                        {item.name}
+                                                                    </option>
+                                                                ))}
+                                                        </LibrarySelect>
+                                                    </div>
+                                                </div>
+                                            </section>
+
+                                            <section className={cx('formSection')}>
+                                                <h2 className={cx('formSectionTitle')}>
+                                                    <i className="fas fa-shield-halved" aria-hidden="true" />
+                                                    {t('common.Access & permissions', 'Access & permissions')}
+                                                </h2>
+                                                {path.includes('/users/create') && (
+                                                    <>
+                                                        <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                            <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                                {t('common.password')}
+                                                                <span className={cx('text-red')}> *</span>
+                                                            </label>
+
+                                                            <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                                <div className={cx('input-group', 'row', 'no-gutters')}>
+                                                                    <div className={cx('pc-10', 'm-12', 't-9', 'input-10', 'password-field')}>
+                                                                        <input
+                                                                            type="password"
+                                                                            className={cx('form-control', 'pc-11', 'm-11', 'input-10', 'password-input')}
+                                                                            id="password"
+                                                                            placeholder="Nhập mật khẩu hoặc dùng tính năng tạo tự động"
+                                                                            onChange={(e) => changePassword(e)}
+                                                                        />
+                                                                        <i
+                                                                            className={cx('fa-solid fa-eye', 'pc-1')}
+                                                                            id="iconShow"
+                                                                            onClick={() => tooglePass(true)}
+                                                                        ></i>
+                                                                        <i
+                                                                            className={cx('fa-solid fa-eye-slash', 'pc-1', 'hidden')}
+                                                                            id="iconHidden"
+                                                                            onClick={() => tooglePass(false)}
+                                                                        ></i>
+                                                                    </div>
+                                                                    <span className={cx('input-group-btn', 'pc-2')}>
+                                                                        <button onClick={clickAutoPassword} className={cx('btn', 'btn-primary', 'button-2')}>
+                                                                            {t('common.auto generate')}
+                                                                        </button>
+                                                                    </span>
+                                                                </div>
+                                                                <div id="strength">
+                                                                    <span className={cx('result')}></span>
+                                                                    <span className={cx('str-box')}>
+                                                                        <div className={cx('strong-pass')}></div>
+                                                                    </span>
+                                                                    <span className={cx('str-box')}>
+                                                                        <div className={cx('strong-pass')}></div>
+                                                                    </span>
+                                                                    <span className={cx('str-box')}>
+                                                                        <div className={cx('strong-pass')}></div>
+                                                                    </span>
+                                                                    <span className={cx('str-box')}>
+                                                                        <div className={cx('strong-pass')}></div>
+                                                                    </span>
+                                                                    <span className={cx('str-box')}>
+                                                                        <div className={cx('strong-pass')}></div>
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                        <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                            <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                                {t('common.re-password')}
+                                                                <span className={cx('text-red')}> *</span>
+                                                            </label>
+                                                            <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                                <input className={cx('form-control')} type="password" readOnly id="comfirm_password" />
+                                                            </div>
+                                                        </div>
+                                                    </>
+                                                )}
+                                                <div className={cx('form-group', 'row', 'no-gutters')}>
+                                                    <label className={cx('pc-2', 'm-3', 't-4', 'control-label')}>
+                                                        {t('common.Decentralization')}
+                                                        <span className={cx('text-red')}> *</span>
+                                                    </label>
+                                                    <div className={cx('pc-8', 'm-8', 't-8')}>
+                                                        <LibrarySelect id="role_id" className={cx('form-control', 'select')}>
+                                                            {!checkRole(state.account.role.name, 'NHÂN VIÊN') &&
+                                                                roles.map((item) => (
+                                                                    <option key={item.name} value={item.name}>
+                                                                        {item.name}
+                                                                    </option>
+                                                                ))}
+                                                        </LibrarySelect>
+                                                    </div>
+                                                </div>
+                                            </section>
                                             <div className={cx('alert')}>
                                                 <ul className={cx('pc-11', 't-11', 'm-11')}>
                                                     <li className={cx('alert-content')}>Tên không được để trống.</li>

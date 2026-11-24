@@ -1,28 +1,42 @@
 import { useCallback, useEffect, useState } from 'react';
 import classNames from 'classnames/bind';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
 import { ConfirmDialog, EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar, ProgressBar, SearchField, StatusBadge, Tabs } from '../common/ui';
 import styles from '../hrm-pages.module.scss';
+import LibrarySelect from '../common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
-const leaveTabs = [
-    { id: 'requests', label: 'Requests', icon: 'fas fa-inbox' },
-    { id: 'approvals', label: 'Approvals', icon: 'fas fa-user-check' },
-    { id: 'history', label: 'History', icon: 'fas fa-clock-rotate-left' },
-    { id: 'balance', label: 'Balances', icon: 'fas fa-scale-balanced' },
+const leaveTypes = [
+    { value: 'Annual Leave', key: 'annual' },
+    { value: 'Sick Leave', key: 'sick' },
+    { value: 'Unpaid Leave', key: 'unpaid' },
+    { value: 'Maternity Leave', key: 'maternity' },
+    { value: 'Marriage Leave', key: 'marriage' },
 ];
-
-const leaveTypes = ['Annual Leave', 'Sick Leave', 'Unpaid Leave', 'Maternity Leave', 'Marriage Leave'];
 const emptyRequest = { employeeId: '', type: 'Annual Leave', start: '', end: '', days: 1, reason: '' };
 
 const timelineIcons = { done: 'fas fa-check', current: 'fas fa-spinner', upcoming: 'fas fa-circle' };
 
 export default function LeaveManagement() {
     const { state, redirectLogin } = useAuth();
+    const { t } = useTranslation(['leaveManagement', 'translation']);
+    const leaveTabs = [
+        { id: 'requests', label: t('tabs.requests'), icon: 'fas fa-inbox' },
+        { id: 'approvals', label: t('tabs.approvals'), icon: 'fas fa-user-check' },
+        { id: 'history', label: t('tabs.history'), icon: 'fas fa-clock-rotate-left' },
+        { id: 'balance', label: t('tabs.balances'), icon: 'fas fa-scale-balanced' },
+    ];
+    const statusOptions = [
+        { value: 'Pending', key: 'pending' },
+        { value: 'Approved', key: 'approved' },
+        { value: 'Rejected', key: 'rejected' },
+        { value: 'Cancelled', key: 'cancelled' },
+    ];
     const [tab, setTab] = useState('requests');
     const [requests, setRequests] = useState([]);
     const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: 10 });
@@ -59,11 +73,11 @@ export default function LeaveManagement() {
             setBalances(balanceList);
             setEmployees(directory.allItems || directory.items);
         } catch (loadError) {
-            setError('Unable to load leave data. Please try again.');
+            setError(t('states.loadError'));
         } finally {
             setLoading(false);
         }
-    }, [filters, page, pageSize, tab]);
+    }, [filters, page, pageSize, tab, t]);
 
     useEffect(() => {
         if (!state.isAuthenticated) {
@@ -93,22 +107,22 @@ export default function LeaveManagement() {
     const submitRequest = async (event) => {
         event.preventDefault();
         const errors = {};
-        if (!form.employeeId) errors.employeeId = 'Select an employee.';
-        if (!form.start) errors.start = 'Start date is required.';
-        if (!form.end) errors.end = 'End date is required.';
-        if (form.start && form.end && form.end < form.start) errors.end = 'End date must be after the start date.';
-        if (Number(form.days) < 1) errors.days = 'Days must be at least 1.';
+        if (!form.employeeId) errors.employeeId = t('validation.selectEmployee');
+        if (!form.start) errors.start = t('validation.startDateRequired');
+        if (!form.end) errors.end = t('validation.endDateRequired');
+        if (form.start && form.end && form.end < form.start) errors.end = t('validation.endDateAfterStart');
+        if (Number(form.days) < 1) errors.days = t('validation.daysMinimum');
         setFormErrors(errors);
         if (Object.keys(errors).length) return;
 
         setSubmitting(true);
         try {
             await hrmService.createLeaveRequest(form);
-            toast.success('Leave request submitted successfully.');
+            toast.success(t('toasts.submitted'));
             setModalOpen(false);
             await load();
         } catch (submitError) {
-            toast.error('Unable to submit leave request.');
+            toast.error(t('toasts.submitError'));
         } finally {
             setSubmitting(false);
         }
@@ -119,7 +133,7 @@ export default function LeaveManagement() {
         try {
             setDetail(await hrmService.getLeaveById(id));
         } catch (detailError) {
-            toast.error('Unable to load the leave request.');
+            toast.error(t('toasts.detailError'));
         } finally {
             setDetailLoading(false);
         }
@@ -130,11 +144,11 @@ export default function LeaveManagement() {
         setSubmitting(true);
         try {
             await hrmService.updateLeaveStatus(decision.request.id, decision.status, 'Current manager');
-            toast.success(`Leave request ${decision.status.toLowerCase()}.`);
+            toast.success(decision.status === 'Approved' ? t('toasts.approved') : t('toasts.rejected'));
             setDecision(null);
             await load();
         } catch (decisionError) {
-            toast.error('Unable to update the leave request.');
+            toast.error(t('toasts.decisionError'));
         } finally {
             setSubmitting(false);
         }
@@ -146,31 +160,31 @@ export default function LeaveManagement() {
     return (
         <div className={cx('hrmPage')}>
             <PageHeader
-                eyebrow="Absence management"
-                title="Leave management"
-                description="Track leave balances, review requests and keep the approval workflow moving."
+                eyebrow={t('eyebrow')}
+                title={t('title')}
+                description={t('description')}
                 actions={(
                     <>
-                        <button type="button" className={cx('btnSecondary')} onClick={load}><i className="fas fa-rotate" aria-hidden="true" />Refresh</button>
-                        <button type="button" className={cx('btnPrimary')} onClick={openRequestModal}><i className="fas fa-plus" aria-hidden="true" />New request</button>
+                        <button type="button" className={cx('btnSecondary')} onClick={load}><i className="fas fa-rotate" aria-hidden="true" />{t('actions.refresh')}</button>
+                        <button type="button" className={cx('btnPrimary')} onClick={openRequestModal}><i className="fas fa-plus" aria-hidden="true" />{t('actions.newRequest')}</button>
                     </>
                 )}
             />
 
             <div className={cx('metricGrid')}>
-                <MetricCard label="Pending approval" value={summary?.pending ?? '-'} detail="Needs manager review" icon="fas fa-hourglass-half" tone="warning" />
-                <MetricCard label="Approved" value={summary?.approved ?? '-'} detail="Confirmed leave" icon="fas fa-circle-check" tone="success" />
-                <MetricCard label="Rejected" value={summary?.rejected ?? '-'} detail="Declined requests" icon="fas fa-circle-xmark" tone="danger" />
-                <MetricCard label="On leave today" value={summary?.onLeaveToday ?? '-'} detail="Currently away" icon="fas fa-plane-departure" tone="info" />
+                <MetricCard label={t('metrics.pending.label')} value={summary?.pending ?? '-'} detail={t('metrics.pending.detail')} icon="fas fa-hourglass-half" tone="warning" />
+                <MetricCard label={t('metrics.approved.label')} value={summary?.approved ?? '-'} detail={t('metrics.approved.detail')} icon="fas fa-circle-check" tone="success" />
+                <MetricCard label={t('metrics.rejected.label')} value={summary?.rejected ?? '-'} detail={t('metrics.rejected.detail')} icon="fas fa-circle-xmark" tone="danger" />
+                <MetricCard label={t('metrics.onLeaveToday.label')} value={summary?.onLeaveToday ?? '-'} detail={t('metrics.onLeaveToday.detail')} icon="fas fa-plane-departure" tone="info" />
             </div>
 
             <section className={cx('section')}>
                 <div className={cx('sectionHeader')}>
                     <div>
-                        <h2>Leave workspace</h2>
-                        <p>{pendingCount > 0 ? `${pendingCount} request${pendingCount > 1 ? 's' : ''} waiting for a decision.` : 'No requests are waiting for approval.'}</p>
+                        <h2>{t('workspace.title')}</h2>
+                        <p>{pendingCount > 0 ? t('workspace.pendingCount', { count: pendingCount }) : t('workspace.noneWaiting')}</p>
                     </div>
-                    <Tabs items={leaveTabs} activeTab={tab} onChange={(next) => { setTab(next); setPage(1); }} label="Leave sections" />
+                    <Tabs items={leaveTabs} activeTab={tab} onChange={(next) => { setTab(next); setPage(1); }} label={t('workspace.tabsLabel')} />
                 </div>
 
                 {tab === 'balance' ? (
@@ -178,27 +192,27 @@ export default function LeaveManagement() {
                 ) : (
                     <>
                         <div className={cx('toolbar')}>
-                            <SearchField value={filters.search} onChange={(value) => setFilter('search', value)} placeholder="Search requests..." />
+                            <SearchField value={filters.search} onChange={(value) => setFilter('search', value)} placeholder={t('filters.searchPlaceholder')} />
                             {tab === 'requests' && (
                                 <label className={cx('selectField')}>
-                                    <span>Status</span>
-                                    <select value={filters.status} onChange={(event) => setFilter('status', event.target.value)}>
-                                        <option value="">All statuses</option>
-                                        {['Pending', 'Approved', 'Rejected', 'Cancelled'].map((item) => <option key={item} value={item}>{item}</option>)}
-                                    </select>
+                                    <span>{t('filters.status')}</span>
+                                    <LibrarySelect value={filters.status} onChange={(event) => setFilter('status', event.target.value)}>
+                                        <option value="">{t('filters.allStatuses')}</option>
+                                        {statusOptions.map((item) => <option key={item.value} value={item.value}>{t(`statusOptions.${item.key}`)}</option>)}
+                                    </LibrarySelect>
                                 </label>
                             )}
                             <label className={cx('selectField')}>
-                                <span>Leave type</span>
-                                <select value={filters.type} onChange={(event) => setFilter('type', event.target.value)}>
-                                    <option value="">All types</option>
-                                    {leaveTypes.map((item) => <option key={item} value={item}>{item}</option>)}
-                                </select>
+                                <span>{t('filters.leaveType')}</span>
+                                <LibrarySelect value={filters.type} onChange={(event) => setFilter('type', event.target.value)}>
+                                    <option value="">{t('filters.allTypes')}</option>
+                                    {leaveTypes.map((item) => <option key={item.value} value={item.value}>{t(`leaveTypes.${item.key}`)}</option>)}
+                                </LibrarySelect>
                             </label>
                             {activeFilters > 0 && (
                                 <div className={cx('toolbarActions')}>
                                     <button type="button" className={cx('btnGhost')} onClick={() => { setFilters({ search: '', status: '', type: '' }); setPage(1); }}>
-                                        <i className="fas fa-xmark" aria-hidden="true" />Clear filters
+                                        <i className="fas fa-xmark" aria-hidden="true" />{t('actions.clearFilters')}
                                     </button>
                                 </div>
                             )}
@@ -207,13 +221,13 @@ export default function LeaveManagement() {
                         {loading ? (
                             <LoadingState rows={5} />
                         ) : error ? (
-                            <ErrorState title="Unable to load leave requests" description={error} onRetry={load} />
+                            <ErrorState title={t('states.loadErrorTitle')} description={error} onRetry={load} />
                         ) : requests.length === 0 ? (
                             <EmptyState
-                                title={tab === 'approvals' ? 'No pending approvals' : 'No leave requests found'}
-                                description={tab === 'approvals' ? 'All requests have been reviewed.' : 'Adjust your filters or create a new request.'}
+                                title={tab === 'approvals' ? t('states.noApprovalsTitle') : t('states.emptyTitle')}
+                                description={tab === 'approvals' ? t('states.noApprovalsDescription') : t('states.emptyDescription')}
                                 icon="fas fa-plane-circle-exclamation"
-                                action={<button type="button" className={cx('btnPrimary')} onClick={openRequestModal}>Create request</button>}
+                                action={<button type="button" className={cx('btnPrimary')} onClick={openRequestModal}>{t('actions.createRequest')}</button>}
                             />
                         ) : (
                             <>
@@ -229,51 +243,51 @@ export default function LeaveManagement() {
 
             <Modal
                 open={modalOpen}
-                title="Create leave request"
-                description="Requests are routed to the employee's manager for approval."
+                title={t('modal.title')}
+                description={t('modal.description')}
                 onClose={() => setModalOpen(false)}
                 footer={(
                     <>
-                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)} disabled={submitting}>Cancel</button>
+                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)} disabled={submitting}>{t('actions.cancel')}</button>
                         <button type="submit" form="leave-form" className={cx('btnPrimary')} disabled={submitting}>
-                            {submitting && <i className="fas fa-spinner fa-spin" aria-hidden="true" />}Submit request
+                            {submitting && <i className="fas fa-spinner fa-spin" aria-hidden="true" />}{t('actions.submitRequest')}
                         </button>
                     </>
                 )}
             >
                 <form id="leave-form" className={cx('formGrid')} onSubmit={submitRequest} noValidate>
                     <div className={cx('formField', 'formFieldFull')}>
-                        <span>Employee *</span>
-                        <select name="employeeId" value={form.employeeId} onChange={updateForm}>
-                            <option value="">Select an employee</option>
+                        <span>{t('modal.employee')}</span>
+                        <LibrarySelect name="employeeId" value={form.employeeId} onChange={updateForm}>
+                            <option value="">{t('modal.selectEmployee')}</option>
                             {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name} ({employee.id})</option>)}
-                        </select>
+                        </LibrarySelect>
                         {formErrors.employeeId && <small className={cx('formError')}>{formErrors.employeeId}</small>}
                     </div>
                     <div className={cx('formField')}>
-                        <span>Leave type</span>
-                        <select name="type" value={form.type} onChange={updateForm}>
-                            {leaveTypes.map((item) => <option key={item} value={item}>{item}</option>)}
-                        </select>
+                        <span>{t('modal.leaveType')}</span>
+                        <LibrarySelect name="type" value={form.type} onChange={updateForm}>
+                            {leaveTypes.map((item) => <option key={item.value} value={item.value}>{t(`leaveTypes.${item.key}`)}</option>)}
+                        </LibrarySelect>
                     </div>
                     <div className={cx('formField')}>
-                        <span>Days *</span>
+                        <span>{t('modal.days')}</span>
                         <input type="number" min="1" max="30" name="days" value={form.days} onChange={updateForm} />
                         {formErrors.days && <small className={cx('formError')}>{formErrors.days}</small>}
                     </div>
                     <div className={cx('formField')}>
-                        <span>Start date *</span>
+                        <span>{t('modal.startDate')}</span>
                         <input type="date" name="start" value={form.start} onChange={updateForm} />
                         {formErrors.start && <small className={cx('formError')}>{formErrors.start}</small>}
                     </div>
                     <div className={cx('formField')}>
-                        <span>End date *</span>
+                        <span>{t('modal.endDate')}</span>
                         <input type="date" name="end" value={form.end} onChange={updateForm} />
                         {formErrors.end && <small className={cx('formError')}>{formErrors.end}</small>}
                     </div>
                     <div className={cx('formField', 'formFieldFull')}>
-                        <span>Reason</span>
-                        <textarea name="reason" rows={3} value={form.reason} onChange={updateForm} placeholder="Briefly explain the reason for this request" />
+                        <span>{t('modal.reason')}</span>
+                        <textarea name="reason" rows={3} value={form.reason} onChange={updateForm} placeholder={t('modal.reasonPlaceholder')} />
                     </div>
                 </form>
             </Modal>
@@ -281,9 +295,9 @@ export default function LeaveManagement() {
             <ConfirmDialog
                 open={Boolean(decision)}
                 tone={decision?.status === 'Approved' ? 'primary' : 'danger'}
-                title={decision?.status === 'Approved' ? 'Approve leave request' : 'Reject leave request'}
-                message={decision ? `${decision.request.employeeName} requested ${decision.request.days} day(s) of ${decision.request.type} from ${decision.request.start} to ${decision.request.end}.` : ''}
-                confirmLabel={decision?.status === 'Approved' ? 'Approve request' : 'Reject request'}
+                title={decision?.status === 'Approved' ? t('confirm.approveTitle') : t('confirm.rejectTitle')}
+                message={decision ? t('confirm.message', { name: decision.request.employeeName, days: decision.request.days, type: decision.request.type, start: decision.request.start, end: decision.request.end }) : ''}
+                confirmLabel={decision?.status === 'Approved' ? t('confirm.approveLabel') : t('confirm.rejectLabel')}
                 loading={submitting}
                 onConfirm={applyDecision}
                 onClose={() => setDecision(null)}
@@ -293,41 +307,42 @@ export default function LeaveManagement() {
 }
 
 function LeaveTable({ requests, showActions, onOpen, onApprove, onReject }) {
+    const { t } = useTranslation(['leaveManagement', 'translation']);
     return (
         <>
             <div className={cx('dataTableWrap', 'desktopOnly')}>
                 <table className={cx('dataTable')}>
                     <thead>
                         <tr>
-                            <th>Employee</th>
-                            <th>Type</th>
-                            <th>Period</th>
-                            <th>Days</th>
-                            <th>Approver</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th>{t('columns.employee')}</th>
+                            <th>{t('columns.type')}</th>
+                            <th>{t('columns.period')}</th>
+                            <th>{t('columns.days')}</th>
+                            <th>{t('columns.approver')}</th>
+                            <th>{t('columns.status')}</th>
+                            <th>{t('columns.actions')}</th>
                         </tr>
                     </thead>
                     <tbody>
                         {requests.map((item) => (
                             <tr key={item.id}>
-                                <td><strong>{item.employeeName}</strong><span className={cx('formHint', 'blockHint')}>{item.id} &middot; {item.reason || 'No reason given'}</span></td>
+                                <td><strong>{item.employeeName}</strong><span className={cx('formHint', 'blockHint')}>{item.id} &middot; {item.reason || t('table.noReason')}</span></td>
                                 <td>{item.type}</td>
                                 <td>{item.start} &rarr; {item.end}</td>
                                 <td>{item.days}</td>
                                 <td>{item.approver}</td>
-                                <td><StatusBadge status={item.status} /></td>
+                                <td><StatusBadge status={item.status}>{t(`statusOptions.${item.status.toLowerCase()}`)}</StatusBadge></td>
                                 <td>
                                     <div className={cx('tableActions')}>
-                                        <button type="button" className={cx('tableAction')} title="View request" aria-label={`View leave request for ${item.employeeName}`} onClick={() => onOpen(item.id)}>
+                                        <button type="button" className={cx('tableAction')} title={t('table.viewRequestTitle')} aria-label={t('aria.viewRequest', { name: item.employeeName })} onClick={() => onOpen(item.id)}>
                                             <i className="fas fa-eye" aria-hidden="true" />
                                         </button>
                                         {showActions && (
                                             <>
-                                                <button type="button" className={cx('tableAction')} title="Approve" aria-label={`Approve leave for ${item.employeeName}`} onClick={() => onApprove(item)}>
+                                                <button type="button" className={cx('tableAction')} title={t('table.approveTitle')} aria-label={t('aria.approve', { name: item.employeeName })} onClick={() => onApprove(item)}>
                                                     <i className="fas fa-check" aria-hidden="true" />
                                                 </button>
-                                                <button type="button" className={cx('tableAction', 'dangerAction')} title="Reject" aria-label={`Reject leave for ${item.employeeName}`} onClick={() => onReject(item)}>
+                                                <button type="button" className={cx('tableAction', 'dangerAction')} title={t('table.rejectTitle')} aria-label={t('aria.reject', { name: item.employeeName })} onClick={() => onReject(item)}>
                                                     <i className="fas fa-xmark" aria-hidden="true" />
                                                 </button>
                                             </>
@@ -347,20 +362,20 @@ function LeaveTable({ requests, showActions, onOpen, onApprove, onReject }) {
                                 <strong>{item.employeeName}</strong>
                                 <span>{item.id} · {item.type}</span>
                             </div>
-                            <StatusBadge status={item.status} />
+                            <StatusBadge status={item.status}>{t(`statusOptions.${item.status.toLowerCase()}`)}</StatusBadge>
                         </div>
                         <dl className={cx('entityCardMeta')}>
-                            <div><dt>Period</dt><dd>{item.start} → {item.end}</dd></div>
-                            <div><dt>Days</dt><dd>{item.days}</dd></div>
-                            <div><dt>Approver</dt><dd>{item.approver}</dd></div>
-                            <div><dt>Reason</dt><dd>{item.reason || '—'}</dd></div>
+                            <div><dt>{t('columns.period')}</dt><dd>{item.start} → {item.end}</dd></div>
+                            <div><dt>{t('columns.days')}</dt><dd>{item.days}</dd></div>
+                            <div><dt>{t('columns.approver')}</dt><dd>{item.approver}</dd></div>
+                            <div><dt>{t('detail.reasonTitle')}</dt><dd>{item.reason || '—'}</dd></div>
                         </dl>
                         <div className={cx('entityCardActions')}>
-                            <button type="button" className={cx('btnSecondary')} onClick={() => onOpen(item.id)}><i className="fas fa-eye" aria-hidden="true" />View</button>
+                            <button type="button" className={cx('btnSecondary')} onClick={() => onOpen(item.id)}><i className="fas fa-eye" aria-hidden="true" />{t('actions.view')}</button>
                             {showActions && (
                                 <>
-                                    <button type="button" className={cx('btnPrimary')} onClick={() => onApprove(item)}><i className="fas fa-check" aria-hidden="true" />Approve</button>
-                                    <button type="button" className={cx('btnDanger')} onClick={() => onReject(item)}><i className="fas fa-xmark" aria-hidden="true" />Reject</button>
+                                    <button type="button" className={cx('btnPrimary')} onClick={() => onApprove(item)}><i className="fas fa-check" aria-hidden="true" />{t('actions.approve')}</button>
+                                    <button type="button" className={cx('btnDanger')} onClick={() => onReject(item)}><i className="fas fa-xmark" aria-hidden="true" />{t('actions.reject')}</button>
                                 </>
                             )}
                         </div>
@@ -373,32 +388,33 @@ function LeaveTable({ requests, showActions, onOpen, onApprove, onReject }) {
 
 /** Leave request detail with the approval workflow timeline. */
 function LeaveDetailModal({ detail, loading, onClose }) {
+    const { t } = useTranslation(['leaveManagement', 'translation']);
     if (!loading && !detail) return null;
     return (
         <Modal
             open={loading || Boolean(detail)}
             size="lg"
-            title={detail ? `Leave request ${detail.id}` : 'Leave request'}
-            description={detail ? `${detail.employeeName} · ${detail.type}` : 'Loading request details'}
+            title={detail ? t('detail.titleWithId', { id: detail.id }) : t('detail.title')}
+            description={detail ? t('detail.subtitle', { name: detail.employeeName, type: detail.type }) : t('detail.loading')}
             onClose={onClose}
         >
             {loading || !detail ? <LoadingState rows={5} /> : (
                 <>
                     <div className={cx('infoGrid')}>
                         {[
-                            ['Employee', detail.employeeName],
-                            ['Leave type', detail.type],
-                            ['Period', `${detail.start} → ${detail.end}`],
-                            ['Days', detail.days],
-                            ['Approver', detail.approver],
-                            ['Submitted', detail.submitted],
+                            [t('detail.employee'), detail.employeeName],
+                            [t('detail.leaveType'), detail.type],
+                            [t('detail.period'), `${detail.start} → ${detail.end}`],
+                            [t('detail.days'), detail.days],
+                            [t('detail.approver'), detail.approver],
+                            [t('detail.submitted'), detail.submitted],
                         ].map(([label, value]) => (
                             <div className={cx('infoItem')} key={label}><dt>{label}</dt><dd>{value}</dd></div>
                         ))}
                     </div>
-                    <h3 className={cx('infoSectionTitle')}>Reason</h3>
-                    <p className={cx('reviewNarrative')}>{detail.reason || 'No reason was provided for this request.'}</p>
-                    <h3 className={cx('infoSectionTitle')}>Approval workflow</h3>
+                    <h3 className={cx('infoSectionTitle')}>{t('detail.reasonTitle')}</h3>
+                    <p className={cx('reviewNarrative')}>{detail.reason || t('detail.noReason')}</p>
+                    <h3 className={cx('infoSectionTitle')}>{t('detail.workflowTitle')}</h3>
                     <ol className={cx('workflow')}>
                         {detail.timeline.map((step) => (
                             <li className={cx('workflowStep', `step-${step.state}`)} key={step.label}>
@@ -411,7 +427,7 @@ function LeaveDetailModal({ detail, loading, onClose }) {
                         ))}
                     </ol>
                     <div className={cx('candidateFooterActions')}>
-                        <StatusBadge status={detail.status} />
+                        <StatusBadge status={detail.status}>{t(`statusOptions.${detail.status.toLowerCase()}`)}</StatusBadge>
                     </div>
                 </>
             )}
@@ -420,8 +436,9 @@ function LeaveDetailModal({ detail, loading, onClose }) {
 }
 
 function BalanceList({ balances, loading }) {
+    const { t } = useTranslation(['leaveManagement', 'translation']);
     if (loading) return <LoadingState rows={4} />;
-    if (!balances.length) return <EmptyState title="No leave balances" description="Balances appear once employees are added." icon="fas fa-scale-balanced" />;
+    if (!balances.length) return <EmptyState title={t('balance.emptyTitle')} description={t('balance.emptyDescription')} icon="fas fa-scale-balanced" />;
     return (
         <div className={cx('balanceGrid')}>
             {balances.map((item) => {
@@ -434,14 +451,14 @@ function BalanceList({ balances, loading }) {
                                 <strong>{item.employeeName}</strong>
                                 <span>{item.department}</span>
                             </div>
-                            <span className={cx('statusBadge', annualRemaining > 5 ? 'status-success' : 'status-warning')}>{annualRemaining} days left</span>
+                            <span className={cx('statusBadge', annualRemaining > 5 ? 'status-success' : 'status-warning')}>{t('balance.daysLeft', { count: annualRemaining })}</span>
                         </div>
-                        <ProgressBar value={usedPercent} tone={usedPercent > 80 ? 'warning' : 'primary'} label="Annual leave used" />
+                        <ProgressBar value={usedPercent} tone={usedPercent > 80 ? 'warning' : 'primary'} label={t('balance.annualUsedLabel')} />
                         <dl className={cx('balanceMeta')}>
-                            <div><dt>Annual used</dt><dd>{item.annual.used} / {item.annual.total}</dd></div>
-                            <div><dt>Pending</dt><dd>{item.annual.pending}</dd></div>
-                            <div><dt>Sick used</dt><dd>{item.sick.used} / {item.sick.total}</dd></div>
-                            <div><dt>Unpaid used</dt><dd>{item.unpaid.used} days</dd></div>
+                            <div><dt>{t('balance.annualUsed')}</dt><dd>{item.annual.used} / {item.annual.total}</dd></div>
+                            <div><dt>{t('balance.pending')}</dt><dd>{item.annual.pending}</dd></div>
+                            <div><dt>{t('balance.sickUsed')}</dt><dd>{item.sick.used} / {item.sick.total}</dd></div>
+                            <div><dt>{t('balance.unpaidUsed')}</dt><dd>{t('balance.days', { count: item.unpaid.used })}</dd></div>
                         </dl>
                     </article>
                 );

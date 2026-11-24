@@ -1,0 +1,147 @@
+{
+    "eyebrow": "Tuyển dụng nhân tài",
+    "title": "Tuyển dụng",
+    "description": "Quản lý vị trí đang tuyển và theo dõi ứng viên qua quy trình tuyển dụng minh bạch.",
+    "metrics": {
+        "openPositions": "Vị trí đang tuyển",
+        "openPositionsDetail": "Đang tuyển dụng",
+        "totalCandidates": "Tổng số ứng viên",
+        "totalCandidatesDetail": "Trong quy trình tuyển dụng",
+        "interviews": "Phỏng vấn",
+        "interviewsDetail": "Đã lên lịch hoặc đang diễn ra",
+        "offers": "Thư mời việc làm",
+        "offersDetail": "Chờ quyết định",
+        "hired": "Đã tuyển kỳ này",
+        "hiredDetail": "Tiến triển tốt"
+    },
+    "sections": {
+        "pipeline": {
+            "title": "Quy trình tuyển dụng",
+            "description": "Theo dõi từng ứng viên với bước tiếp theo rõ ràng."
+        },
+        "openPositions": {
+            "title": "Vị trí đang tuyển",
+            "description": "Nhu cầu tuyển dụng hiện tại của tổ chức."
+        },
+        "upcomingInterviews": {
+            "title": "Phỏng vấn sắp tới",
+            "description": "Các buổi phỏng vấn tiếp theo trong lịch của bạn."
+        }
+    },
+    "positionsCount": "{{count}} vị trí",
+    "scheduledCount": "Đã lên lịch {{count}}",
+    "searchPlaceholder": "Tìm kiếm ứng viên...",
+    "stages": {
+        "applied": "Ứng tuyển",
+        "screening": "Sàng lọc",
+        "interview": "Phỏng vấn",
+        "offer": "Thư mời việc làm",
+        "hired": "Đã tuyển",
+        "rejected": "Bị loại"
+    },
+    "departments": {
+        "engineering": "Kỹ thuật",
+        "productDesign": "Sản phẩm & Thiết kế",
+        "peopleCulture": "Nhân sự & Văn hóa",
+        "finance": "Tài chính"
+    },
+    "employmentTypes": {
+        "fullTime": "Toàn thời gian",
+        "partTime": "Bán thời gian",
+        "contract": "Hợp đồng"
+    },
+    "modes": {
+        "googleMeet": "Google Meet",
+        "onSite": "Tại văn phòng",
+        "phone": "Điện thoại"
+    },
+    "modals": {
+        "createPosition": {
+            "title": "Thêm vị trí tuyển dụng",
+            "description": "Thêm vị trí mới vào không gian làm việc tuyển dụng."
+        },
+        "candidateDetails": {
+            "title": "Thông tin ứng viên",
+            "description": "{{role}} · ứng tuyển {{date}}",
+            "loading": "Đang tải thông tin ứng viên"
+        },
+        "scheduleInterview": {
+            "title": "Lên lịch phỏng vấn",
+            "description": "Chọn thời gian và người phỏng vấn cho ứng viên."
+        }
+    },
+    "candidate": {
+        "heroMeta": "{{location}} · {{experience}} kinh nghiệm",
+        "stageHistory": "Lịch sử giai đoạn",
+        "interviews": "Phỏng vấn"
+    },
+    "interview": {
+        "datetime": "{{date}} lúc {{time}}",
+        "meta": "{{mode}} · {{duration}} phút · {{interviewer}}"
+    },
+    "labels": {
+        "email": "Email",
+        "phone": "Điện thoại",
+        "source": "Nguồn",
+        "rating": "Đánh giá"
+    },
+    "columns": {
+        "position": "Vị trí",
+        "department": "Phòng ban",
+        "location": "Địa điểm",
+        "type": "Loại",
+        "candidates": "Ứng viên",
+        "status": "Trạng thái",
+        "created": "Ngày tạo"
+    },
+    "form": {
+        "positionTitle": "Tên vị trí *",
+        "positionTitlePlaceholder": "VD: Quản lý sản phẩm",
+        "department": "Phòng ban",
+        "location": "Địa điểm",
+        "employmentType": "Loại hình làm việc",
+        "date": "Ngày *",
+        "time": "Giờ",
+        "duration": "Thời lượng (phút)",
+        "mode": "Hình thức",
+        "interviewer": "Người phỏng vấn",
+        "interviewerPlaceholder": "VD: Trần Thị Mai"
+    },
+    "states": {
+        "pipelineErrorTitle": "Không thể tải quy trình tuyển dụng",
+        "noCandidates": "Không tìm thấy ứng viên",
+        "noCandidatesDescription": "Hãy thử từ khóa tìm kiếm khác.",
+        "noCandidatesInStage": "Chưa có ứng viên",
+        "noOpenPositions": "Không có vị trí đang tuyển",
+        "noOpenPositionsDescription": "Thêm vị trí để bắt đầu kế hoạch tuyển dụng.",
+        "noInterviewsYet": "Chưa có phỏng vấn",
+        "noInterviewsYetDescription": "Lên lịch phỏng vấn để tiếp tục quy trình.",
+        "noInterviewsScheduled": "Chưa có phỏng vấn nào được lên lịch",
+        "noInterviewsScheduledDescription": "Lên lịch phỏng vấn từ thẻ ứng viên để xem tại đây."
+    },
+    "errors": {
+        "load": "Không thể tải không gian làm việc tuyển dụng. Vui lòng thử lại.",
+        "scheduleInterview": "Không thể lên lịch phỏng vấn này."
+    },
+    "toasts": {
+        "refreshFailed": "Không thể làm mới số liệu quy trình tuyển dụng.",
+        "stageUpdated": "Đã cập nhật giai đoạn của ứng viên.",
+        "moveFailed": "Không thể chuyển ứng viên.",
+        "candidateLoadFailed": "Không thể tải thông tin ứng viên.",
+        "interviewScheduled": "Đã lên lịch phỏng vấn.",
+        "positionCreated": "Đã tạo vị trí tuyển dụng."
+    },
+    "validation": {
+        "interviewDateRequired": "Vui lòng chọn ngày phỏng vấn."
+    },
+    "aria": {
+        "viewDetails": "Xem thông tin của {{name}}",
+        "move": "Chuyển {{name}}"
+    },
+    "actions": {
+        "createPosition": "Thêm vị trí",
+        "cancel": "Hủy",
+        "scheduleInterview": "Lên lịch phỏng vấn",
+        "schedule": "Lên lịch"
+    }
+}

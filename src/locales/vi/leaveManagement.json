@@ -1,0 +1,143 @@
+{
+  "eyebrow": "Quản lý ngày nghỉ",
+  "title": "Quản lý nghỉ phép",
+  "description": "Theo dõi ngày phép định mức, xem xét các yêu cầu và giữ quy trình phê duyệt thông suốt.",
+  "metrics": {
+    "pending": { "label": "Chờ phê duyệt", "detail": "Cần quản lý xem xét" },
+    "approved": { "label": "Đã phê duyệt", "detail": "Nghỉ phép đã xác nhận" },
+    "rejected": { "label": "Đã từ chối", "detail": "Yêu cầu bị từ chối" },
+    "onLeaveToday": { "label": "Hôm nay đang nghỉ", "detail": "Đang vắng mặt" }
+  },
+  "tabs": {
+    "requests": "Yêu cầu",
+    "approvals": "Phê duyệt",
+    "history": "Lịch sử",
+    "balances": "Số dư phép"
+  },
+  "workspace": {
+    "title": "Quản lý đơn nghỉ",
+    "pendingCount_one": "{{count}} yêu cầu đang chờ phê duyệt.",
+    "pendingCount_other": "{{count}} yêu cầu đang chờ phê duyệt.",
+    "noneWaiting": "Không có yêu cầu nào đang chờ phê duyệt.",
+    "tabsLabel": "Các mục nghỉ phép"
+  },
+  "leaveTypes": {
+    "annual": "Nghỉ phép năm",
+    "sick": "Nghỉ ốm",
+    "unpaid": "Nghỉ không lương",
+    "maternity": "Nghỉ thai sản",
+    "marriage": "Nghỉ cưới"
+  },
+  "statusOptions": {
+    "pending": "Đang chờ",
+    "approved": "Đã phê duyệt",
+    "rejected": "Đã từ chối",
+    "cancelled": "Đã hủy"
+  },
+  "filters": {
+    "searchPlaceholder": "Tìm kiếm yêu cầu...",
+    "status": "Trạng thái",
+    "allStatuses": "Tất cả trạng thái",
+    "leaveType": "Loại nghỉ",
+    "allTypes": "Tất cả loại nghỉ"
+  },
+  "columns": {
+    "employee": "Nhân viên",
+    "type": "Loại nghỉ",
+    "period": "Thời gian",
+    "days": "Số ngày",
+    "approver": "Người phê duyệt",
+    "status": "Trạng thái",
+    "actions": "Thao tác"
+  },
+  "actions": {
+    "refresh": "Làm mới",
+    "newRequest": "Tạo yêu cầu",
+    "clearFilters": "Xóa bộ lọc",
+    "createRequest": "Tạo yêu cầu",
+    "view": "Xem",
+    "approve": "Phê duyệt",
+    "reject": "Từ chối",
+    "cancel": "Hủy",
+    "submitRequest": "Gửi yêu cầu"
+  },
+  "states": {
+    "loadError": "Không thể tải dữ liệu nghỉ phép. Vui lòng thử lại.",
+    "loadErrorTitle": "Không thể tải đơn xin nghỉ phép",
+    "noApprovalsTitle": "Không có phê duyệt nào đang chờ",
+    "noApprovalsDescription": "Tất cả yêu cầu đã được xem xét.",
+    "emptyTitle": "Không tìm thấy đơn xin nghỉ phép",
+    "emptyDescription": "Điều chỉnh bộ lọc hoặc tạo yêu cầu mới."
+  },
+  "validation": {
+    "selectEmployee": "Vui lòng chọn nhân viên.",
+    "startDateRequired": "Vui lòng nhập ngày bắt đầu.",
+    "endDateRequired": "Vui lòng nhập ngày kết thúc.",
+    "endDateAfterStart": "Ngày kết thúc phải sau ngày bắt đầu.",
+    "daysMinimum": "Số ngày phải ít nhất là 1."
+  },
+  "toasts": {
+    "submitted": "Gửi đơn xin nghỉ phép thành công.",
+    "submitError": "Không thể gửi đơn xin nghỉ phép.",
+    "detailError": "Không thể tải đơn xin nghỉ phép.",
+    "approved": "Đã phê duyệt đơn xin nghỉ phép.",
+    "rejected": "Đã từ chối đơn xin nghỉ phép.",
+    "decisionError": "Không thể cập nhật đơn xin nghỉ phép."
+  },
+  "modal": {
+    "title": "Tạo đơn xin nghỉ phép",
+    "description": "Yêu cầu sẽ được chuyển đến quản lý của nhân viên để phê duyệt.",
+    "employee": "Nhân viên *",
+    "selectEmployee": "Chọn nhân viên",
+    "leaveType": "Loại nghỉ",
+    "days": "Số ngày *",
+    "startDate": "Ngày bắt đầu *",
+    "endDate": "Ngày kết thúc *",
+    "reason": "Lý do",
+    "reasonPlaceholder": "Nêu ngắn gọn lý do của yêu cầu này"
+  },
+  "confirm": {
+    "approveTitle": "Phê duyệt đơn xin nghỉ phép",
+    "rejectTitle": "Từ chối đơn xin nghỉ phép",
+    "message": "{{name}} yêu cầu {{days}} ngày {{type}} từ {{start}} đến {{end}}.",
+    "approveLabel": "Phê duyệt yêu cầu",
+    "rejectLabel": "Từ chối yêu cầu"
+  },
+  "aria": {
+    "viewRequest": "Xem đơn xin nghỉ phép của {{name}}",
+    "approve": "Phê duyệt nghỉ phép cho {{name}}",
+    "reject": "Từ chối nghỉ phép cho {{name}}"
+  },
+  "table": {
+    "noReason": "Chưa có lý do",
+    "viewRequestTitle": "Xem yêu cầu",
+    "approveTitle": "Phê duyệt",
+    "rejectTitle": "Từ chối"
+  },
+  "detail": {
+    "title": "Đơn xin nghỉ phép",
+    "titleWithId": "Đơn xin nghỉ phép {{id}}",
+    "subtitle": "{{name}} · {{type}}",
+    "loading": "Đang tải chi tiết yêu cầu",
+    "employee": "Nhân viên",
+    "leaveType": "Loại nghỉ",
+    "period": "Thời gian",
+    "days": "Số ngày",
+    "approver": "Người phê duyệt",
+    "submitted": "Ngày gửi",
+    "reasonTitle": "Lý do",
+    "noReason": "Không có lý do cho yêu cầu này.",
+    "workflowTitle": "Quy trình phê duyệt"
+  },
+  "balance": {
+    "emptyTitle": "Không có số dư nghỉ phép",
+    "emptyDescription": "Số dư sẽ hiển thị sau khi thêm nhân viên.",
+    "daysLeft": "{{count}} ngày còn lại",
+    "annualUsedLabel": "Phép năm đã sử dụng",
+    "annualUsed": "Phép năm đã dùng",
+    "pending": "Đang chờ",
+    "sickUsed": "Nghỉ ốm đã dùng",
+    "unpaidUsed": "Không lương đã dùng",
+    "days": "{{count}} ngày"
+  }
+}

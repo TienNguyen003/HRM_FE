@@ -10,6 +10,7 @@ import { getDayOffCate } from '../ingredient';
 import { Page } from '../../layout/pagination/pagination';
 import { useAuth } from '../../../untils/AuthContext';
 import { useLocation } from 'react-router-dom';
+import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
@@ -18,7 +19,8 @@ function Leave() {
     const { t } = useTranslation();
     const [leave, setLeave] = useState([]);
     const [dayOff, setDayOff] = useState([]);
-    const [page, setPage] = useState([]);
+    const [page, setPage] = useState({});
+    const [filters, setFilters] = useState({ name: '', status: '', dayOff: '' });
     const location = useLocation();
     const path = window.location.pathname.replace('/day_off_letters/approvals', 'approvals');
 
@@ -28,16 +30,12 @@ function Leave() {
         const searchParam = urlParams.get('page') || 1;
         const name = urlParams.get('name') || '';
         const status = urlParams.get('status') || '';
-        const dayOff = urlParams.get('dayOff') || '';
+        const dayOffValue = urlParams.get('dayOff') || '';
+        setFilters({ name, status, dayOff: dayOffValue });
 
-        const statusSelect = document.querySelector('#status').querySelector('option[value="' + status + '"]');
-        const dayOffSelect = document.querySelector('#dayOff').querySelector('option[value="' + dayOff + '"]');
-        document.querySelector('#name').value = name;
-        if (statusSelect) statusSelect.selected = true;
-        if (dayOffSelect) dayOffSelect.selected = true;
         try {
             const response = await fetch(
-                `${BASE_URL}day_off_letter?pageNumber=${searchParam}&name=${name}&dayOff=${dayOff}&status=${status}&employeeId=${employeeId}`,
+                `${BASE_URL}day_off_letter?pageNumber=${searchParam}&name=${name}&dayOff=${dayOffValue}&status=${status}&employeeId=${employeeId}`,
                 {
                     method: 'GET',
                     headers: {
@@ -49,8 +47,8 @@ function Leave() {
 
             const data = await response.json();
             if (data.code === 303) {
-                setLeave(data.result);
-                setPage(data.page);
+                setLeave(data.result || []);
+                setPage(data.page || {});
             }
         } catch (error) {
             console.log(error);
@@ -61,7 +59,7 @@ function Leave() {
         !state.isAuthenticated && redirectLogin();
         (async function () {
             await checkRole(state.account.role.permissions, 'REQ_VIEW', true);
-            await getDayOffCate(state.user).then((result) => setDayOff(result));
+            await getDayOffCate(state.user).then((result) => setDayOff(result || []));
             await new Promise((resolve) => setTimeout(resolve, 1));
             await getLeave(checkRole(state.account.role.name, 'NHÂN VIÊN') ? state.account.employee.id : '');
         })();
@@ -93,28 +91,30 @@ function Leave() {
                                                                     name="name"
                                                                     id="name"
                                                                     placeholder={t('common.Name')}
+                                                                    value={filters.name}
+                                                                    onChange={(e) => setFilters((c) => ({ ...c, name: e.target.value }))}
                                                                 />
                                                             </div>
                                                             <div className={cx('pc-3', 'post-form', 'm-5')}>
-                                                                <select className={cx('form-control', 'select')} name="dayOff" id="dayOff">
+                                                                <LibrarySelect className={cx('form-control', 'select')} name="dayOff" id="dayOff" value={filters.dayOff} onChange={(e) => setFilters((c) => ({ ...c, dayOff: e.target.value }))}>
                                                                     <option value="">-- {t('common.Leave Type')} --</option>
                                                                     {dayOff.map((item) => (
                                                                         <option key={item.id} value={item.id}>
                                                                             {item.nameDay}
                                                                         </option>
                                                                     ))}
-                                                                </select>
+                                                                </LibrarySelect>
                                                             </div>
                                                             <div className={cx('pc-3', 'post-form', 'm-5')}>
-                                                                <select className={cx('form-control', 'select')} name="status" id="status">
+                                                                <LibrarySelect className={cx('form-control', 'select')} name="status" id="status" value={filters.status} onChange={(e) => setFilters((c) => ({ ...c, status: e.target.value }))}>
                                                                     <option value="">-- {t('common.Status')} --</option>
                                                                     <option value="0">{t('common.Pending')}</option>
                                                                     <option value="1">{t('common.Approval')}</option>
                                                                     <option value="2">{t('common.Rejected')}</option>
                                                                     <option value="3">{t('common.Cancelled')}</option>
-                                                                </select>
+                                                                </LibrarySelect>
                                                             </div>
-                                                            <div className={cx('pc-2')} style={{ height: '36.6px' }}>
+                                                            <div className={cx('pc-2')}>
                                                                 <button type="submit" className={cx('btn')}>
                                                                     <i className={cx('fa fa-search')}></i> {t('common.Search')}
                                                                 </button>
@@ -135,38 +135,43 @@ function Leave() {
                                     </div>
 
                                     <div className={cx('card-body')}>
+                                        <div className={cx('table-responsive')}>
                                         <table className={cx('table')}>
-                                            <tbody>
+                                            <thead>
                                                 <tr>
-                                                    <th className={cx('text-center')}>STT</th>
-                                                    <th className={cx('text-center')}>{t('common.Name')}</th>
-                                                    <th className={cx('text-center')}>{t('common.Leave Type')}</th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Name')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Leave Type')}</th>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.Time')} {t('common.Start')}
                                                     </th>
-                                                    <th className={cx('text-center')}>
+                                                    <th scope="col" className={cx('text-center')}>
                                                         {t('common.Time')} {t('common.End')}
                                                     </th>
-                                                    <th className={cx('text-center', 'm-0')}>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>
                                                         {t('common.Total')} {t('common.Hours')}
                                                     </th>
-                                                    <th className={cx('text-center', 'm-0')}>
+                                                    <th scope="col" className={cx('text-center', 'm-0')}>
                                                         {t('common.Approval')} {t('common.By')}
                                                     </th>
-                                                    <th className={cx('text-center')}>{t('common.Status')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Status')}</th>
                                                     {checkRole(state.account.role.permissions, 'REQ_APPROVALS') && (
-                                                        <th className={cx('text-center')}>{t('common.Edit')}</th>
+                                                        <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
                                                     )}
                                                 </tr>
-                                                {leave.map((item, index) => (
+                                            </thead>
+                                            <tbody>
+                                                {leave.length === 0 ? (
+                                                    <tr><td className={cx('text-center')} colSpan={9}>{t('common.No data', 'No data available')}</td></tr>
+                                                ) : leave.map((item, index) => (
                                                     <tr key={item.id} className={cx('record-data')}>
-                                                        <td className={cx('text-center')}>{(+page.currentPage - 1) * 30 + index + 1}</td>
-                                                        <td className={cx('text-center')}>{item.employee.name}</td>
-                                                        <td className={cx('text-center')}>{item.dayOffCategories.nameDay}</td>
+                                                        <td className={cx('text-center')}>{(+page.currentPage - 1 || 0) * 30 + index + 1}</td>
+                                                        <td className={cx('text-center')}>{item.employee?.name}</td>
+                                                        <td className={cx('text-center')}>{item.dayOffCategories?.nameDay}</td>
                                                         <td className={cx('text-center')}>{item.startTime}</td>
                                                         <td className={cx('text-center')}>{item.endTime}</td>
                                                         <td className={cx('text-center', 'm-0')}>{item.totalTime}h</td>
-                                                        <td className={cx('text-center', 'm-0')}>{item.approved}</td>
+                                                        <td className={cx('text-center', 'm-0')}>{item.approved || '—'}</td>
                                                         <td className={cx('text-center')}>
                                                             <Status status={item.status} />
                                                         </td>
@@ -189,14 +194,15 @@ function Leave() {
                                                 ))}
                                             </tbody>
                                         </table>
+                                        </div>
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
                                                 <p>
-                                                    {t('common.Show')} <b>{page.totalItemsPerPage}</b> / <b>{page.totalItems}</b> {t('common.Row')}
+                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page style={{ float: 'right' }} page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />
+                                                <Page page={parseInt(page.currentPage || 1, 10)} total={parseInt(page.totalItems || 0, 10)} />
                                             </div>
                                         </div>
                                     </div>

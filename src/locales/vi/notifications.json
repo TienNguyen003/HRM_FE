@@ -1,0 +1,37 @@
+{
+    "eyebrow": "Cập nhật không gian làm việc",
+    "title": "Thông báo",
+    "description": "Luôn nắm bắt yêu cầu, thay đổi nhân sự và công việc cần được xử lý.",
+    "center": {
+        "title": "Trung tâm thông báo",
+        "unreadCount": "{{count}} cập nhật chưa đọc",
+        "all": "Tất cả",
+        "unread": "Chưa đọc"
+    },
+    "groups": {
+        "today": "Hôm nay",
+        "yesterday": "Hôm qua",
+        "earlier": "Trước đó"
+    },
+    "status": {
+        "unread": "Chưa đọc",
+        "read": "Đã đọc"
+    },
+    "empty": {
+        "title": "Bạn đã xem hết thông báo",
+        "description": "Không có thông báo nào để hiển thị trong mục này.",
+        "showAll": "Hiện tất cả thông báo"
+    },
+    "errors": {
+        "loadTitle": "Không thể tải thông báo",
+        "load": "Không thể tải thông báo. Vui lòng thử lại."
+    },
+    "toasts": {
+        "updateError": "Không thể cập nhật thông báo này.",
+        "allRead": "Đã đánh dấu tất cả thông báo là đã đọc.",
+        "markAllError": "Không thể đánh dấu thông báo là đã đọc."
+    },
+    "actions": {
+        "markAllRead": "Đánh dấu tất cả đã đọc"
+    }
+}

@@ -19,51 +19,51 @@
 
 :root {
     /* ---------------------------- 1. COLOR — brand ------------------- */
-    --hrm-primary: #1d4ed8;
-    --hrm-primary-hover: #1e40af;
-    --hrm-primary-active: #1e3a8a;
-    --hrm-primary-soft: #eff6ff;
-    --hrm-primary-soft-2: #dbeafe;
-    --hrm-primary-border: #bfdbfe;
+    --hrm-primary: #4f46e5;
+    --hrm-primary-hover: #4338ca;
+    --hrm-primary-active: #3730a3;
+    --hrm-primary-soft: #eef2ff;
+    --hrm-primary-soft-2: #e0e7ff;
+    --hrm-primary-border: #c7d2fe;
     --hrm-on-primary: #ffffff;
 
     /* ------------------------- 2. COLOR — semantic status ------------ */
-    --hrm-success: #15803d;
-    --hrm-success-hover: #166534;
+    --hrm-success: #16a34a;
+    --hrm-success-hover: #15803d;
     --hrm-success-soft: #f0fdf4;
     --hrm-success-border: #bbf7d0;
-    --hrm-success-text: #14532d;
+    --hrm-success-text: #166534;
 
-    --hrm-warning: #b45309;
-    --hrm-warning-hover: #92400e;
+    --hrm-warning: #f59e0b;
+    --hrm-warning-hover: #d97706;
     --hrm-warning-soft: #fffbeb;
     --hrm-warning-border: #fde68a;
-    --hrm-warning-text: #78350f;
+    --hrm-warning-text: #92400e;
 
     --hrm-danger: #dc2626;
     --hrm-danger-hover: #b91c1c;
     --hrm-danger-soft: #fef2f2;
     --hrm-danger-border: #fecaca;
-    --hrm-danger-text: #7f1d1d;
+    --hrm-danger-text: #991b1b;
 
-    --hrm-info: #0284c7;
-    --hrm-info-hover: #0369a1;
+    --hrm-info: #0ea5e9;
+    --hrm-info-hover: #0284c7;
     --hrm-info-soft: #f0f9ff;
     --hrm-info-border: #bae6fd;
     --hrm-info-text: #075985;
 
-    --hrm-neutral: #475569;
+    --hrm-neutral: #64748b;
     --hrm-neutral-soft: #f1f5f9;
     --hrm-neutral-border: #e2e8f0;
-    --hrm-neutral-text: #1e293b;
+    --hrm-neutral-text: #334155;
 
     /* --------------------- 3. COLOR — surfaces & text ----------------- */
-    --hrm-bg: #f4f6fa;
+    --hrm-bg: #f8fafc;
     --hrm-surface: #ffffff;
     --hrm-surface-2: #f8fafc;
     --hrm-surface-3: #fcfdff;
     --hrm-hover: #f1f5f9;
-    --hrm-selected: #eff6ff;
+    --hrm-selected: #eef2ff;
     --hrm-border: #e2e8f0;
     --hrm-border-soft: #eef2f7;
     --hrm-border-strong: #cbd5e1;
@@ -73,22 +73,37 @@
     --hrm-muted: #64748b;
     --hrm-muted-2: #94a3b8;
 
-    /* --------------------- 4. COLOR — app shell (sidebar/topbar) ------ */
+    /* --------------------- 4. COLOR — app shell (sidebar/topbar) ------
+     * The application chrome keeps its own navy palette. It is intentionally
+     * independent from the content-area brand colour so the rail stays
+     * visually stable while the workspace uses the product accent.
+     * -------------------------------------------------------------------- */
     --hrm-shell-bg: #0f1e33;
     --hrm-shell-bg-2: #14273f;
     --hrm-shell-text: #cbd5e1;
     --hrm-shell-text-dim: #93a4bd;
+    --hrm-shell-text-strong: #ffffff;
+    --hrm-shell-accent: #93c5fd;
+    --hrm-shell-accent-strong: #60a5fa;
     --hrm-shell-border: rgba(255, 255, 255, 0.08);
-    --hrm-shell-hover: rgba(255, 255, 255, 0.07);
+    --hrm-shell-border-strong: rgba(255, 255, 255, 0.16);
+    --hrm-shell-surface: rgba(255, 255, 255, 0.04);
+    --hrm-shell-hover: rgba(255, 255, 255, 0.06);
     --hrm-shell-raised: rgba(255, 255, 255, 0.09);
-    --hrm-shell-active: rgba(37, 99, 235, 0.28);
+    /* Soft brand tint for the active navigation row — restrained enough to
+       keep the rail calm while the accent icon/indicator carries the state. */
+    --hrm-shell-active: rgba(59, 130, 246, 0.16);
+    /* Logo mark colours — pinned so the rail never inherits the content
+       accent and keeps its own identity. */
+    --hrm-shell-brand: #1d4ed8;
+    --hrm-shell-brand-strong: #1e40af;
 
     /* --------------------- 5. COLOR — form control states ------------- */
     --hrm-control-bg: #ffffff;
     --hrm-control-border: #cbd5e1;
     --hrm-control-border-hover: #94a3b8;
-    --hrm-ring: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    --hrm-ring-danger: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    --hrm-ring: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    --hrm-ring-danger: 0 0 0 3px rgba(220, 38, 38, 0.1);
     --hrm-control-disabled-bg: #f1f5f9;
     --hrm-control-disabled-text: #94a3b8;
 
@@ -99,13 +114,16 @@
     --hrm-r-xl: 16px;
     --hrm-r-pill: 999px;
 
-    /* ----------------------------- 7. ELEVATION ---------------------- */
-    --hrm-sh-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
-    --hrm-sh-sm: 0 1px 3px rgba(16, 24, 40, 0.08), 0 1px 2px rgba(16, 24, 40, 0.06);
-    --hrm-sh-md: 0 4px 12px rgba(16, 24, 40, 0.08);
-    --hrm-sh-lg: 0 12px 32px rgba(16, 24, 40, 0.12);
-    --hrm-sh-xl: 0 20px 50px rgba(15, 23, 42, 0.2);
-
+    /* ----------------------------- 7. ELEVATION ----------------------
+     * Layered, low-contrast shadows — depth without the heavy "material"
+     * look. Hairline borders do most of the separation work.
+     * ------------------------------------------------------------------ */
+    --hrm-sh-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+    --hrm-sh-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+    --hrm-sh-md: 0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+    --hrm-sh-lg: 0 12px 32px -8px rgba(15, 23, 42, 0.14), 0 4px 10px -4px rgba(15, 23, 42, 0.06);
+    --hrm-sh-xl: 0 24px 56px -12px rgba(15, 23, 42, 0.2);
+    --hrm-sh-primary: 0 1px 2px rgba(79, 70, 229, 0.24), 0 4px 12px -2px rgba(79, 70, 229, 0.18);
 
     /* --------------------- 8. SPACING — 4/8/12/16/20/24/32/40/48 ------- */
     --hrm-sp-1: 4px;
@@ -120,7 +138,7 @@
 
     /* --------------------------- 9. TYPOGRAPHY ------------------------ */
     --hrm-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    --hrm-font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+    --hrm-font-roboto: 'Roboto Slab', serif;
 
     /* 1rem = 10px, so these read as exact pixel sizes */
     --hrm-fs-2xs: 1.05rem; /* uppercase eyebrow  */
@@ -130,7 +148,7 @@
     --hrm-fs-base: 1.4rem; /* body              */
     --hrm-fs-lg: 1.5rem; /* lead description  */
     --hrm-fs-xl: 1.6rem; /* card title        */
-    --hrm-fs-2xl: 1.9rem; /* section title     */
+    --hrm-fs-2xl: 1.7rem; /* section title     */
     --hrm-fs-3xl: 2.2rem; /* page title mobile */
     --hrm-fs-4xl: 2.6rem; /* page title desktop*/
     --hrm-fs-5xl: 3.2rem; /* display metric    */
@@ -158,8 +176,22 @@
     --hrm-control-h-sm: 32px;
     --hrm-control-h: 40px;
     --hrm-control-h-lg: 44px;
-    --hrm-content-max: 1560px;
+    --hrm-content-max: 1440px;
 
+    /* --------------------------- 11. Z-INDEX -------------------------- */
+    --hrm-z-sidebar: 40;
+    --hrm-z-header: 50;
+    --hrm-z-overlay: 60;
+    --hrm-z-dropdown: 70;
+    --hrm-z-modal: 80;
+    --hrm-z-toast: 90;
+
+    /* --------------------------- 12. MOTION -------------------------- */
+    --hrm-dur-fast: 120ms;
+    --hrm-dur-base: 180ms;
+    --hrm-dur-slow: 260ms;
+    --hrm-ease: cubic-bezier(0.4, 0, 0.2, 1);
+}
 
 /* ============================================================================
  * GLOBAL BASE LAYER
@@ -184,10 +216,13 @@ html {
     text-size-adjust: 100%;
 }
 
+/* `height: 100%` here used to cap the body at 100vh and turn it into an
+   inner scroll container (overflow-x: hidden forces overflow-y to compute as
+   auto), which broke document scrolling, full-page capture and print. */
 html,
 body,
 #root {
-    height: 100%;
+    min-height: 100%;
 }
 
 body {
@@ -214,17 +249,31 @@ body {
     max-width: 100%;
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     margin: 0;
     font-weight: var(--hrm-fw-bold);
     line-height: var(--hrm-lh-tight);
     color: var(--hrm-text);
 }
 
-p { margin: 0; }
-ul, ol { margin: 0; padding: 0; }
+p {
+    margin: 0;
+}
+ul,
+ol {
+    margin: 0;
+    padding: 0;
+}
 
-a[href] {
+/* :where() drops the specificity to zero so component classes (e.g. sidebar
+   nav links) always win; a bare `a[href]` has specificity (0,1,1) and used to
+   override every single-class color rule in the product. */
+:where(a[href]) {
     color: inherit;
     text-decoration: none;
 }
@@ -237,7 +286,7 @@ svg {
 code,
 pre,
 kbd {
-    font-family: var(--hrm-font-mono);
+    font-family: var(--hrm-font-roboto);
 }
 
 button,
@@ -266,7 +315,9 @@ textarea {
     border: none;
 }
 
-textarea { resize: vertical; }
+textarea {
+    resize: vertical;
+}
 
 /* Placeholder colour is consistent across every control in the product. */
 ::placeholder {
@@ -353,12 +404,30 @@ body.hrm-scroll-locked {
     padding: 12px 16px;
 }
 
-.Toastify__toast--success { background: var(--hrm-success-soft); color: var(--hrm-success-text); border-color: var(--hrm-success-border); }
-.Toastify__toast--error   { background: var(--hrm-danger-soft);  color: var(--hrm-danger-text);  border-color: var(--hrm-danger-border); }
-.Toastify__toast--warning { background: var(--hrm-warning-soft); color: var(--hrm-warning-text); border-color: var(--hrm-warning-border); }
-.Toastify__toast--info    { background: var(--hrm-info-soft);    color: var(--hrm-info-text);    border-color: var(--hrm-info-border); }
+.Toastify__toast--success {
+    background: var(--hrm-success-soft);
+    color: var(--hrm-success-text);
+    border-color: var(--hrm-success-border);
+}
+.Toastify__toast--error {
+    background: var(--hrm-danger-soft);
+    color: var(--hrm-danger-text);
+    border-color: var(--hrm-danger-border);
+}
+.Toastify__toast--warning {
+    background: var(--hrm-warning-soft);
+    color: var(--hrm-warning-text);
+    border-color: var(--hrm-warning-border);
+}
+.Toastify__toast--info {
+    background: var(--hrm-info-soft);
+    color: var(--hrm-info-text);
+    border-color: var(--hrm-info-border);
+}
 
-.Toastify__progress-bar { background: currentColor; }
+.Toastify__progress-bar {
+    background: currentColor;
+}
 
 /* -------------------------------- reduced motion -------------------------- */
 @media (prefers-reduced-motion: reduce) {
@@ -370,21 +439,6 @@ body.hrm-scroll-locked {
         transition-duration: 0.01ms;
         scroll-behavior: auto;
     }
-}
-
-    /* --------------------------- 11. Z-INDEX -------------------------- */
-    --hrm-z-sidebar: 40;
-    --hrm-z-header: 50;
-    --hrm-z-overlay: 60;
-    --hrm-z-dropdown: 70;
-    --hrm-z-modal: 80;
-    --hrm-z-toast: 90;
-
-    /* --------------------------- 12. MOTION -------------------------- */
-    --hrm-dur-fast: 120ms;
-    --hrm-dur-base: 180ms;
-    --hrm-dur-slow: 260ms;
-    --hrm-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* ----------------------------------------------------------------------------
@@ -401,3 +455,208 @@ body.hrm-scroll-locked {
  *   2xl  1440px+ wide desktop
  * -------------------------------------------------------------------------- */
 
+/* ============================================================================
+ * UTILITY CLASSES — minimal, token-driven, available globally
+ * ============================================================================ */
+
+/* Screen reader only */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* Flex helpers */
+.flex {
+    display: flex;
+}
+.flex-col {
+    flex-direction: column;
+}
+.items-center {
+    align-items: center;
+}
+.justify-between {
+    justify-content: space-between;
+}
+.gap-1 {
+    gap: var(--hrm-sp-1);
+}
+.gap-2 {
+    gap: var(--hrm-sp-2);
+}
+.gap-3 {
+    gap: var(--hrm-sp-3);
+}
+.gap-4 {
+    gap: var(--hrm-sp-4);
+}
+.gap-5 {
+    gap: var(--hrm-sp-5);
+}
+.gap-6 {
+    gap: var(--hrm-sp-6);
+}
+
+/* Text helpers */
+.text-primary {
+    color: var(--hrm-primary);
+}
+.text-success {
+    color: var(--hrm-success);
+}
+.text-warning {
+    color: var(--hrm-warning);
+}
+.text-danger {
+    color: var(--hrm-danger);
+}
+.text-info {
+    color: var(--hrm-info);
+}
+.text-muted {
+    color: var(--hrm-muted);
+}
+.text-muted-2 {
+    color: var(--hrm-muted-2);
+}
+
+.fw-medium {
+    font-weight: var(--hrm-fw-medium);
+}
+.fw-semibold {
+    font-weight: var(--hrm-fw-semibold);
+}
+.fw-bold {
+    font-weight: var(--hrm-fw-bold);
+}
+
+/* Spacing helpers */
+.p-2 {
+    padding: var(--hrm-sp-2);
+}
+.p-3 {
+    padding: var(--hrm-sp-3);
+}
+.p-4 {
+    padding: var(--hrm-sp-4);
+}
+.p-5 {
+    padding: var(--hrm-sp-5);
+}
+.p-6 {
+    padding: var(--hrm-sp-6);
+}
+
+.mt-2 {
+    margin-top: var(--hrm-sp-2);
+}
+.mt-3 {
+    margin-top: var(--hrm-sp-3);
+}
+.mt-4 {
+    margin-top: var(--hrm-sp-4);
+}
+.mt-5 {
+    margin-top: var(--hrm-sp-5);
+}
+.mt-6 {
+    margin-top: var(--hrm-sp-6);
+}
+
+.mb-2 {
+    margin-bottom: var(--hrm-sp-2);
+}
+.mb-3 {
+    margin-bottom: var(--hrm-sp-3);
+}
+.mb-4 {
+    margin-bottom: var(--hrm-sp-4);
+}
+.mb-5 {
+    margin-bottom: var(--hrm-sp-5);
+}
+.mb-6 {
+    margin-bottom: var(--hrm-sp-6);
+}
+
+/* Border helpers */
+.border {
+    border: 1px solid var(--hrm-border);
+}
+.border-soft {
+    border: 1px solid var(--hrm-border-soft);
+}
+.border-strong {
+    border: 1px solid var(--hrm-border-strong);
+}
+.rounded-sm {
+    border-radius: var(--hrm-r-sm);
+}
+.rounded-md {
+    border-radius: var(--hrm-r-md);
+}
+.rounded-lg {
+    border-radius: var(--hrm-r-lg);
+}
+.rounded-xl {
+    border-radius: var(--hrm-r-xl);
+}
+.rounded-pill {
+    border-radius: var(--hrm-r-pill);
+}
+
+/* Shadow helpers */
+.shadow-xs {
+    box-shadow: var(--hrm-sh-xs);
+}
+.shadow-sm {
+    box-shadow: var(--hrm-sh-sm);
+}
+.shadow-md {
+    box-shadow: var(--hrm-sh-md);
+}
+.shadow-lg {
+    box-shadow: var(--hrm-sh-lg);
+}
+.shadow-xl {
+    box-shadow: var(--hrm-sh-xl);
+}
+
+/* Background helpers */
+.bg-surface {
+    background: var(--hrm-surface);
+}
+.bg-surface-2 {
+    background: var(--hrm-surface-2);
+}
+.bg-surface-3 {
+    background: var(--hrm-surface-3);
+}
+.bg-hover {
+    background: var(--hrm-hover);
+}
+.bg-selected {
+    background: var(--hrm-selected);
+}
+.bg-primary-soft {
+    background: var(--hrm-primary-soft);
+}
+.bg-success-soft {
+    background: var(--hrm-success-soft);
+}
+.bg-warning-soft {
+    background: var(--hrm-warning-soft);
+}
+.bg-danger-soft {
+    background: var(--hrm-danger-soft);
+}
+.bg-info-soft {
+    background: var(--hrm-info-soft);
+}

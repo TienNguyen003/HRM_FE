@@ -21,6 +21,11 @@
     font-size: var(--hrm-fs-md);
 }
 
+/* Office/structure tables keep the status toggle column at a fixed width. */
+.statusCol {
+    width: 120px;
+}
+
 /* Small screen: the actions column stacks under the row content. */
 @media (max-width: 640px) {
     .record-data {

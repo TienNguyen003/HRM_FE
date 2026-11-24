@@ -39,7 +39,7 @@ export const AuthProvider = ({ children }) => {
         localStorage.setItem('authorizationData', user.token);
         dispatch({ type: 'LOGIN', payload: user });
         await getInfo(user.token);
-        window.location.href = '/';
+        window.location.href = '/dashboard';
     };
 
     const logout = useCallback(() => {

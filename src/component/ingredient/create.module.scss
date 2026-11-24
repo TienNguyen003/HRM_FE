@@ -9,14 +9,91 @@
  */
 @use './legacy-base';
 
-/* ---------------------------------------------------------------- alerts -- */
-.alert {
-    display: block;
+/* Form pages: a narrower measure than table pages keeps a handful of
+   fields from being spread across the full canvas, and the card body gets
+   proper padding (the base rule renders flush for tables). */
+.container-fluid {
+    max-width: 900px;
 }
 
+.content > .row {
+    max-width: 900px;
+}
+
+.card-body {
+    padding: var(--hrm-sp-6);
+}
+
+/* The page is a stack of titled sections — the wrapper must not read as a
+   card around cards. */
+.card {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.card > .card-header {
+    padding: 0 0 var(--hrm-sp-4);
+    border-bottom: 0;
+}
+
+.card > .card-header .card-title {
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-sm);
+    font-weight: var(--hrm-fw-medium);
+}
+
+/* Native date / time pickers get the same treatment as every other control. */
+input[type='date'],
+input[type='time'],
+input[type='datetime-local'] {
+    color-scheme: light;
+}
+
+input[type='date']::-webkit-calendar-picker-indicator,
+input[type='time']::-webkit-calendar-picker-indicator,
+input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.5;
+    transition: opacity var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+input[type='date']:hover::-webkit-calendar-picker-indicator,
+input[type='time']:hover::-webkit-calendar-picker-indicator,
+input[type='datetime-local']:hover::-webkit-calendar-picker-indicator {
+    opacity: 1;
+}
+
+/* A form group that carries its own heading reads as a titled section. */
+.form-group.sectionGroup {
+    padding: var(--hrm-sp-5) var(--hrm-sp-6) 0;
+    margin-bottom: var(--hrm-sp-5);
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-lg);
+    background: var(--hrm-surface-2);
+}
+
+.form-group.sectionGroup > label,
+.form-group.sectionGroup > .control-label {
+    margin-bottom: var(--hrm-sp-4);
+    color: var(--hrm-text);
+    font-size: var(--hrm-fs-lg);
+    font-weight: var(--hrm-fw-semibold);
+}
+
+@media (max-width: 640px) {
+    .card-body {
+        padding: var(--hrm-sp-4);
+    }
+}
+
+/* ---------------------------------------------------------------- alerts --
+ * `.alert` itself stays hidden until a state class (`alert-danger`,
+ * `alert-success`, `alert-warning`) is added — see `_legacy-base.scss`.
+ * ------------------------------------------------------------------------- */
 .alert-content {
     display: block;
-    padding: 0 var(--hrm-sp-4);
+    padding: 0;
 }
 
 /* ------------------------------------------------------------ close icon -- */
@@ -31,10 +108,28 @@
     font-size: var(--hrm-fs-xl);
     line-height: 1;
     cursor: pointer;
-    transition: background var(--hrm-dur-fast) var(--hrm-ease), color var(--hrm-dur-fast) var(--hrm-ease);
+    transition:
+        background var(--hrm-dur-fast) var(--hrm-ease),
+        color var(--hrm-dur-fast) var(--hrm-ease);
 }
 
-.close:hover { background: var(--hrm-hover); color: var(--hrm-text); }
+.close:hover {
+    background: var(--hrm-hover);
+    color: var(--hrm-text);
+}
+
+.password-field {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--hrm-control-border);
+    text-align: center;
+    cursor: pointer;
+}
+
+.password-input {
+    margin-bottom: 0;
+    border: unset;
+}
 
 /* ---------------------------------------------------------- input groups -- */
 .input-group {
@@ -74,7 +169,10 @@
 }
 
 /* ----------------------------------------------------------- form layout -- */
-.form-horizontal { display: grid; gap: 0; }
+.form-horizontal {
+    display: grid;
+    gap: 0;
+}
 
 .str-box {
     display: flex;
@@ -90,31 +188,77 @@
 }
 
 .well {
-    margin-bottom: var(--hrm-sp-4);
-    padding: var(--hrm-sp-4);
+    margin-bottom: var(--hrm-sp-5);
+    padding: var(--hrm-sp-5) var(--hrm-sp-6);
     border: 1px solid var(--hrm-border);
-    border-radius: var(--hrm-r-md);
+    border-radius: var(--hrm-r-lg);
     background: var(--hrm-surface-2);
     color: var(--hrm-text-3);
     font-size: var(--hrm-fs-base);
 }
 
+/* The action bar of a form: separated by a hairline, actions right-aligned. */
 .box-footer {
     display: flex;
     align-items: center;
     gap: var(--hrm-sp-2);
+    margin-top: var(--hrm-sp-6);
     padding: var(--hrm-sp-4) 0 0;
     border-top: 1px solid var(--hrm-border-soft);
 }
 
-.controls { display: flex; align-items: center; gap: var(--hrm-sp-3); flex-wrap: wrap; }
-.fl { display: flex; }
+.controls {
+    display: flex;
+    align-items: center;
+    gap: var(--hrm-sp-3);
+    flex-wrap: wrap;
+}
+.fl {
+    display: flex;
+}
 
-.employee_name { color: var(--hrm-text-2); font-size: var(--hrm-fs-md); font-weight: var(--hrm-fw-semibold); }
-.ipTime { font-family: var(--hrm-font-mono); font-size: var(--hrm-fs-md); }
+/* The action row of a legacy form: the primary action on the right, the
+   secondary action next to it, separated from the fields by a hairline. */
+.card-body > .text-center {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--hrm-sp-2);
+    margin-top: var(--hrm-sp-6);
+    padding-top: var(--hrm-sp-4);
+    border-top: 1px solid var(--hrm-border-soft);
+}
+
+.card-body > .text-center .btn {
+    margin: 0;
+}
+
+.employee_name {
+    color: var(--hrm-text-2);
+    font-size: var(--hrm-fs-md);
+    font-weight: var(--hrm-fw-semibold);
+}
+.ipTime {
+    font-family: var(--hrm-font-roboto);
+    font-size: var(--hrm-fs-md);
+}
+
+/* Office setup page: info-accented card and trailing "add time slot" button. */
+.cardInfoTop {
+    border-top: 3px solid var(--hrm-info);
+}
+.addTimeBtn {
+    margin: 0 0 var(--hrm-sp-3);
+}
 
 /* ------------------------------------------------------- file upload ------ */
-.custom-file { position: relative; display: flex; align-items: center; width: 100%; }
+.custom-file {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
 
 .custom-file-input {
     position: relative;
@@ -144,7 +288,6 @@
     box-shadow: var(--hrm-ring);
 }
 
-
 /* ------------------------------------------------- salary formula layout -- */
 .list_formula_categories {
     margin: 0 10px;
@@ -170,21 +313,27 @@
     color: var(--hrm-primary);
 }
 
-.item_formula_category .title { font-size: var(--hrm-fs-lg); }
+.item_formula_category .title {
+    font-size: var(--hrm-fs-lg);
+}
 
 /* ------------------------------------------------------- salary tables --- */
 .price {
-    font-family: var(--hrm-font-mono);
+    font-family: var(--hrm-font-roboto);
     font-size: var(--hrm-fs-md);
     text-align: center;
 }
 
-.body { display: block; }
+.body {
+    display: block;
+}
 
 /* `.fa` is used as a scoping hook for FontAwesome classes injected by the
    Office setup page; keeping it in the module means the glyphs are not
    stripped when the global Font Awesome CSS fails to load. */
-.fa { font-style: normal; }
+.fa {
+    font-style: normal;
+}
 
 /* Legacy status badge (used by the leave history list). */
 .badge {
@@ -199,11 +348,25 @@
     white-space: nowrap;
 }
 
-.badge::before { content: none; }
+.badge::before {
+    content: none;
+}
 
-.badge.approved { border-color: var(--hrm-success-border); background: var(--hrm-success-soft); color: var(--hrm-success-text); }
-.badge.rejected { border-color: var(--hrm-danger-border);  background: var(--hrm-danger-soft);  color: var(--hrm-danger-text); }
-.badge.pending  { border-color: var(--hrm-warning-border); background: var(--hrm-warning-soft); color: var(--hrm-warning-text); }
+.badge.approved {
+    border-color: var(--hrm-success-border);
+    background: var(--hrm-success-soft);
+    color: var(--hrm-success-text);
+}
+.badge.rejected {
+    border-color: var(--hrm-danger-border);
+    background: var(--hrm-danger-soft);
+    color: var(--hrm-danger-text);
+}
+.badge.pending {
+    border-color: var(--hrm-warning-border);
+    background: var(--hrm-warning-soft);
+    color: var(--hrm-warning-text);
+}
 
 /* Password-strength meter helper written by `ingredient.js`. */
 .text-result {
@@ -211,12 +374,18 @@
     font-weight: var(--hrm-fw-semibold);
 }
 
-.float-right { float: right; }
+.float-right {
+    float: right;
+}
 
 /* --------------------------------------------------------------- modals --
  * The previous implementation hard-coded `width: 550px; height: 400px`, which
  * forced a fixed-size dialog that clipped longer forms and overflowed any
  * viewport under ~600px wide.
+ *
+ * The dialog now follows the shared `Modal` component in `common/ui.js`:
+ * same radius, same header/footer rhythm, same backdrop, and a bottom-sheet
+ * presentation on phones.
  * ------------------------------------------------------------------------- */
 .modal {
     position: fixed;
@@ -226,12 +395,23 @@
     align-items: center;
     justify-content: center;
     padding: var(--hrm-sp-6);
-    background: rgba(15, 23, 42, 0.5);
+    background: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(2px);
+    animation: modalFadeIn var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
 }
 
 .modal-dialog {
     position: relative;
-    width: min(550px, 100%);
+    width: min(560px, 100%);
     max-width: 100%;
 }
 
@@ -244,26 +424,39 @@
     max-height: 90dvh;
     overflow: hidden;
     border: 1px solid var(--hrm-border);
-    border-radius: var(--hrm-r-xl);
+    border-radius: var(--hrm-r-lg);
     background: var(--hrm-surface);
     box-shadow: var(--hrm-sh-xl);
+    animation: modalRiseIn var(--hrm-dur-base) var(--hrm-ease);
+}
+
+@keyframes modalRiseIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .modal-header {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: var(--hrm-sp-4);
     flex: none;
     padding: var(--hrm-sp-4) var(--hrm-sp-5);
-    border-bottom: 1px solid var(--hrm-border);
+    border-bottom: 1px solid var(--hrm-border-soft);
 }
 
 .modal-header h4 {
     margin: 0;
     color: var(--hrm-text);
-    font-size: var(--hrm-fs-lg);
-    font-weight: var(--hrm-fw-bold);
+    font-size: var(--hrm-fs-xl);
+    font-weight: var(--hrm-fw-semibold);
+    letter-spacing: var(--hrm-ls-tight);
 }
 
 .modal-body {
@@ -279,13 +472,18 @@
     justify-content: flex-end;
     gap: var(--hrm-sp-2);
     flex: none;
-    padding: var(--hrm-sp-4) var(--hrm-sp-5);
-    border-top: 1px solid var(--hrm-border);
+    padding: var(--hrm-sp-3) var(--hrm-sp-5);
+    border-top: 1px solid var(--hrm-border-soft);
     background: var(--hrm-surface-2);
 }
 
-.modal p { margin-bottom: var(--hrm-sp-4); }
-.modal-notif { color: var(--hrm-muted); font-size: var(--hrm-fs-md); }
+.modal p {
+    margin-bottom: var(--hrm-sp-4);
+}
+.modal-notif {
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-md);
+}
 
 .image-vietqr {
     width: 100%;
@@ -311,21 +509,45 @@
     cursor: pointer;
 }
 
-.minimal { background: transparent; border: 0; box-shadow: none; }
+.minimal {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+}
 
 /* ---------------------------------------------------------- responsive ---- */
 @media (max-width: 768px) {
-    .box-footer { flex-direction: column; align-items: stretch; }
-    .box-footer .btn { width: 100%; }
+    .box-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .box-footer .btn {
+        width: 100%;
+    }
 
     /* Bottom-sheet presentation, matching the shared Modal component. */
-    .modal { align-items: flex-end; padding: 0; }
-    .modal-dialog { width: 100%; }
+    .modal {
+        align-items: flex-end;
+        padding: 0;
+    }
+    .modal-dialog {
+        width: 100%;
+    }
 
     .modal-content {
         max-height: 92vh;
         max-height: 92dvh;
         border-radius: var(--hrm-r-xl) var(--hrm-r-xl) 0 0;
     }
-}
 
+    .modal-header,
+    .modal-body {
+        padding: var(--hrm-sp-4);
+    }
+
+    .modal-footer {
+        position: sticky;
+        bottom: 0;
+        padding: var(--hrm-sp-3) var(--hrm-sp-4);
+    }
+}
