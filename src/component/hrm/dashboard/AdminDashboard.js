@@ -152,9 +152,9 @@ export default function AdminDashboard() {
 
             <section className={cx('section')} style={{ marginBottom: '2.4rem' }}>
                 <div className={cx('sectionHeader')}>
-                    <div>
-                        <h2>{t('quickActions.title')}</h2>
-                        <p>{t('quickActions.description')}</p>
+                    <div style={{ display: 'flex', gap: '1rem', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <h2>{t('quickActions.title')}</h2> <span style={{ color: 'var(--hrm-muted)' }}>|</span>
+                        <p style={{ margin: 0 }}>{t('quickActions.description')}</p>
                     </div>
                 </div>
                 <div className={cx('quickActionGrid')}>
@@ -316,9 +316,9 @@ export default function AdminDashboard() {
                         <h2>{t('notifications.title')}</h2>
                         <p>{t('notifications.unreadDescription', { count: unreadCount })}</p>
                     </div>
-                <Link className={cx('btnSecondary')} to={routes.notifications}>
-                    {t('actions.viewAll')}
-                </Link>
+                    <Link className={cx('btnSecondary')} to={routes.notifications}>
+                        {t('actions.viewAll')}
+                    </Link>
                 </div>
                 {notifications.length ? (
                     <ul className={cx('activityList')}>

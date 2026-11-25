@@ -46,7 +46,7 @@ function Role() {
 
     const saveRoles = async (selectedValues) => {
         const nameRole = document.querySelector('#name-role');
-        const alert = document.querySelector(`.${cx('alert')}`);
+        const alert = document.querySelector(`.${cx('alert_head')}`);
         const alertCt = document.querySelector(`.${cx('alert-content')}`);
 
         if (nameRole.value !== '') {
@@ -131,7 +131,7 @@ function Role() {
 
     const handleClickUpdate = async (selectedValues) => {
         const nameRole = document.querySelector('#name-role');
-        const alert = document.querySelector(`.${cx('alert')}`);
+        const alert = document.querySelector(`.${cx('alert_head')}`);
         const alertCt = document.querySelector(`.${cx('alert-content')}`);
 
         const response = await fetch(`${BASE_URL}roles?name=${nameRole.value}`, {
@@ -159,7 +159,7 @@ function Role() {
     };
 
     const clickClose = () => {
-        const alert = document.querySelector(`.${cx('alert')}`);
+        const alert = document.querySelector(`.${cx('alert_head')}`);
         alert.classList.add(`${cx('hidden')}`);
     };
 
@@ -662,7 +662,7 @@ function Role() {
                                                 </div>
                                             </div>
                                         </div>
-                                        <div className={cx('alert')}>
+                                        <div className={cx('alert_head')}>
                                             <ul className={cx('pc-11', 't-11', 'm-11')}>
                                                 <li className={cx('alert-content')}>Tên không được để trống.</li>
                                             </ul>

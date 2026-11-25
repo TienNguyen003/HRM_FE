@@ -39,7 +39,8 @@
     "status": "Trạng thái",
     "allStatuses": "Tất cả trạng thái",
     "leaveType": "Loại nghỉ",
-    "allTypes": "Tất cả loại nghỉ"
+    "allTypes": "Tất cả loại nghỉ",
+    "search": "Tìm kiếm"
   },
   "columns": {
     "employee": "Nhân viên",

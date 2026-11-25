@@ -192,7 +192,9 @@ export default function LeaveManagement() {
                 ) : (
                     <>
                         <div className={cx('toolbar')}>
-                            <SearchField value={filters.search} onChange={(value) => setFilter('search', value)} placeholder={t('filters.searchPlaceholder')} />
+                            <div style={{ alignSelf: 'end'}}>
+                                <SearchField value={filters.search} onChange={(event) => setFilter('search', event.target.value)} placeholder={t('filters.searchPlaceholder')} />
+                            </div>
                             {tab === 'requests' && (
                                 <label className={cx('selectField')}>
                                     <span>{t('filters.status')}</span>

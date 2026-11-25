@@ -136,49 +136,70 @@ function Role() {
                                         <table className={cx('table')}>
                                             <thead>
                                                 <tr className={cx('non-bg')}>
-                                                    <th scope="col" className={cx('text-center')}>STT</th>
-                                                    <th scope="col" className={cx('text-center')}>{t('common.Belonging to module')}</th>
-                                                    <th scope="col" className={cx('text-center')}>{t('common.Describe')}</th>
-                                                    <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
-                                                    <th scope="col" className={cx('text-center')}>{t('common.Delete')}</th>
+                                                    <th scope="col" className={cx('text-center')}>
+                                                        STT
+                                                    </th>
+                                                    <th scope="col" className={cx('text-center')}>
+                                                        {t('common.Belonging to module')}
+                                                    </th>
+                                                    <th scope="col" className={cx('text-center')}>
+                                                        {t('common.Describe')}
+                                                    </th>
+                                                    <th scope="col" className={cx('text-center')}>
+                                                        {t('common.Edit')}
+                                                    </th>
+                                                    <th scope="col" className={cx('text-center')}>
+                                                        {t('common.Delete')}
+                                                    </th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {roles.length === 0 ? (
-                                                    <tr><td className={cx('text-center')} colSpan={5}>{t('common.No data', 'No data available')}</td></tr>
-                                                ) : roles.map((item, index) => (
-                                                    <tr
-                                                        key={item.name}
-                                                        className={cx('record-data')}
-                                                        id={`record-${item.name}`}
-                                                        data-id={item.name}
-                                                        data-table="roles"
-                                                    >
-                                                        <td className={cx('text-center')}>{index + 1}</td>
-                                                        <td>{item.name}</td>
-                                                        <td>{item.des || '—'}</td>
-                                                        <td className={cx('text-center')}>
-                                                            <a className={cx('edit-record')} href={routes.roleEdit.replace(':name', item.name)}>
-                                                                <i className={cx('fas fa-edit')}></i>
-                                                            </a>
-                                                        </td>
-                                                        <td className={cx('text-center')}>
-                                                            <button type="button" className={cx('delete-record')} onClick={(e) => clickDelete(e, item.name)}>
-    <i className="fas fa-trash" aria-hidden="true"></i>
-</button>
+                                                    <tr>
+                                                        <td className={cx('text-center')} colSpan={5}>
+                                                            {t('common.No data', 'No data available')}
                                                         </td>
                                                     </tr>
-                                                ))}
+                                                ) : (
+                                                    roles.map((item, index) => (
+                                                        <tr
+                                                            key={item.name}
+                                                            className={cx('record-data')}
+                                                            id={`record-${item.name}`}
+                                                            data-id={item.name}
+                                                            data-table="roles"
+                                                        >
+                                                            <td className={cx('text-center')}>{index + 1}</td>
+                                                            <td>{item.name}</td>
+                                                            <td>{item.des || '—'}</td>
+                                                            <td className={cx('text-center')}>
+                                                                <a className={cx('edit-record')} href={routes.roleEdit.replace(':name', item.name)}>
+                                                                    <i className={cx('fas fa-edit')}></i>
+                                                                </a>
+                                                            </td>
+                                                            <td className={cx('text-center')}>
+                                                                <button
+                                                                    type="button"
+                                                                    className={cx('delete-record')}
+                                                                    onClick={(e) => clickDelete(e, item.name)}
+                                                                >
+                                                                    <i className="fas fa-trash" aria-hidden="true"></i>
+                                                                </button>
+                                                            </td>
+                                                        </tr>
+                                                    ))
+                                                )}
                                             </tbody>
                                         </table>
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
                                                 <p>
-                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
+                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of{' '}
+                                                    <b>{page.totalItems || 0}</b> records
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page page={parseInt(page.currentPage || 1, 10)} total={parseInt(page.totalItems || 0, 10)} />
+                                                <Page page={parseInt(page.currentPage || 1, 10)} total={parseInt(page.totalPages || 0, 10)} />
                                             </div>
                                         </div>
                                     </div>

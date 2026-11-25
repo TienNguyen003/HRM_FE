@@ -37,7 +37,7 @@
     },
     "quickActions": {
         "title": "Thao tác nhanh",
-        "description": "Chọn một thao tác để bắt đầu.",
+        "description": "Công việc thường dùng, ngay trong tầm tay.",
         "addEmployee": "Thêm nhân viên",
         "reviewLeaveApprovals": "Duyệt nghỉ phép",
         "viewReports": "Xem báo cáo",

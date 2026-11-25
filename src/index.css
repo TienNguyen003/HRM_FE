@@ -229,7 +229,7 @@ body {
     margin: 0;
     /* REMOVED: `user-select: none` — it made employee names, emails and
        table data unselectable, which is unacceptable in a data product. */
-    font-family: var(--hrm-font-sans);
+    /* font-family: var(--hrm-font-sans); */
     font-size: var(--hrm-fs-base);
     line-height: var(--hrm-lh-base);
     font-weight: var(--hrm-fw-normal);
