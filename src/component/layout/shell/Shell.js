@@ -2,11 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import classNames from 'classnames/bind';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'react-toastify';
 
 import routesConfig from '../../../config/routes';
 import { useAuth } from '../../../untils/AuthContext';
+import { hasAnyPermission } from '../../../untils/permissions';
 import { hrmService } from '../../../services/hrmService';
-import { NAVIGATION_GROUPS, NAVIGATION_ITEMS, isItemActive, resolveBreadcrumbs } from '../navigation';
+import { NAVIGATION_GROUPS, NAVIGATION_ITEMS, canAccessRoute, isItemActive, resolveBreadcrumbs } from '../navigation';
 import i18next from 'i18next';
 import { normalizeLanguage } from '../../../config/config_translation';
 import styles from './shell.module.scss';
@@ -15,6 +17,12 @@ import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 const sx = classNames.bind(sidebarStyles);
+
+/** Account avatar: prefer the employee photo, fall back to the initial. */
+function UserAvatar({ className, image, initial, label }) {
+    if (image) return <img className={className} src={image} alt={label} />;
+    return <span className={className} aria-hidden="true">{initial}</span>;
+}
 
 /* --------------------------------------------------------------- hooks --- */
 
@@ -103,7 +111,7 @@ function SidebarItem({ item, isActive, isOpen, railMode, currentPath, onToggle, 
 
     // A parent row is only highlighted when the route does not belong to one of
     // its own children — otherwise the parent and the matching child would
-    // light up at the same time (e.g. "Payroll" + "Fixed salary" on /salary).
+    // light up at the same time (e.g. "CV screening" + "Filter CV").
     const childIsActive = (child) => child.href === currentPath || currentPath.startsWith(`${child.href}/`);
     const hasActiveChild = hasChildren && item.children.some(childIsActive);
     const active = isActive && !hasActiveChild;
@@ -187,6 +195,7 @@ function SidebarUserMenu({ collapsed, onNavigate }) {
     const userName = state.account?.employee?.name || state.account?.username || t('common.user', 'User');
     const roleName = state.account?.role?.name || '';
     const userInitial = (userName || '?').trim().charAt(0).toUpperCase();
+    const userImage = state.account?.employee?.image || '';
 
     const follow = () => {
         close();
@@ -203,9 +212,7 @@ function SidebarUserMenu({ collapsed, onNavigate }) {
                 aria-label={`${userName} — account menu`}
                 onClick={() => setOpen((value) => !value)}
             >
-                <span className={sx('userAvatar')} aria-hidden="true">
-                    {userInitial}
-                </span>
+                <UserAvatar className={sx('userAvatar')} image={userImage} initial={userInitial} label={userName} />
                 {!collapsed && (
                     <span className={sx('userMeta')}>
                         <strong>{userName}</strong>
@@ -217,9 +224,7 @@ function SidebarUserMenu({ collapsed, onNavigate }) {
             {open && (
                 <div className={sx('userMenu')} role="menu" aria-label="Account">
                     <div className={sx('userMenuHead')}>
-                        <span className={sx('userAvatar', 'lg')} aria-hidden="true">
-                            {userInitial}
-                        </span>
+                        <UserAvatar className={sx('userAvatar', 'lg')} image={userImage} initial={userInitial} label={userName} />
                         <div className={sx('userMenuId')}>
                             <strong>{userName}</strong>
                             <small>{state.account?.username || roleName}</small>
@@ -241,7 +246,6 @@ function SidebarUserMenu({ collapsed, onNavigate }) {
 }
 
 function Sidebar({ collapsed, isMobile, open, expanded, currentPath, permissions, onToggleGroup, onToggleCollapse, onNavigate, onClose }) {
-    const { state, checkRole, checkRolePermission } = useAuth();
     const { t } = useTranslation();
     const [tip, setTip] = useState(null);
     const tipTimer = useRef(null);
@@ -251,21 +255,21 @@ function Sidebar({ collapsed, isMobile, open, expanded, currentPath, permissions
     // fully expanded.
     const railMode = collapsed && !isMobile;
 
-    // Permission filtering is identical to the previous implementation —
-    // only the presentation (groups, nesting, labels) changed.
+    // Every item except Dashboard declares a permission list. Empty groups are
+    // dropped as well, so a low-privilege account never sees an empty heading.
     const groups = useMemo(
         () =>
             NAVIGATION_GROUPS.map((group) => ({
                 ...group,
                 items: group.items
-                    .filter((item) => !item.permission || (state.user && checkRolePermission(permissions, item.permission)))
+                    .filter((item) => hasAnyPermission(permissions, item.permission))
                     .map((item) => ({
                         ...item,
-                        children: item.children?.filter((child) => !child.role || checkRole(permissions, child.role, false)),
+                        children: item.children?.filter((child) => hasAnyPermission(permissions, child.permission || (child.role ? [child.role] : null))),
                     }))
                     .filter((item) => !item.children || item.children.length > 0),
             })).filter((group) => group.items.length > 0),
-        [checkRole, checkRolePermission, permissions, state.user],
+        [permissions],
     );
 
     const hideTip = useCallback(() => {
@@ -444,6 +448,7 @@ function Topbar({ currentPath, isMobile, drawerOpen, onToggleDrawer, onToggleCol
     const crumbs = resolveBreadcrumbs(currentPath);
     const userName = state.account?.employee?.name || state.account?.username || t('common.user', 'User');
     const userInitial = (userName || '?').trim().charAt(0).toUpperCase();
+    const userImage = state.account?.employee?.image || '';
 
     return (
         <header className={cx('topbar')}>
@@ -527,9 +532,7 @@ function Topbar({ currentPath, isMobile, drawerOpen, onToggleDrawer, onToggleCol
                         aria-expanded={menuOpen}
                         onClick={() => setMenuOpen((open) => !open)}
                     >
-                        <span className={cx('userAvatar')} aria-hidden="true">
-                            {userInitial}
-                        </span>
+                        <UserAvatar className={cx('userAvatar')} image={userImage} initial={userInitial} label={userName} />
                         <span className={cx('userText')}>
                             <strong>{userName}</strong>
                             <small>{state.account?.role?.name || ''}</small>
@@ -540,9 +543,7 @@ function Topbar({ currentPath, isMobile, drawerOpen, onToggleDrawer, onToggleCol
                     {menuOpen && (
                         <div className={cx('dropdown')} role="menu" aria-label={t('shell.account', 'Account')}>
                             <div className={cx('dropdownHead')}>
-                                <span className={cx('userAvatar', 'lg')} aria-hidden="true">
-                                    {userInitial}
-                                </span>
+                                <UserAvatar className={cx('userAvatar', 'lg')} image={userImage} initial={userInitial} label={userName} />
                                 <div>
                                     <strong>{userName}</strong>
                                     <small>{state.account?.username || ''}</small>
@@ -575,7 +576,7 @@ function Topbar({ currentPath, isMobile, drawerOpen, onToggleDrawer, onToggleCol
 function QuickSearch({ open, query, onQueryChange, onClose }) {
     const navigate = useNavigate();
     const { t } = useTranslation();
-    const { state, checkRole, checkRolePermission } = useAuth();
+    const { state } = useAuth();
     const inputRef = useRef(null);
     const [activeIndex, setActiveIndex] = useState(0);
 
@@ -585,10 +586,13 @@ function QuickSearch({ open, query, onQueryChange, onClose }) {
 
     const items = useMemo(() => {
         if (!state.user) return [];
-        return NAVIGATION_ITEMS.filter((item) => !item.role || checkRole(permissions, item.role, false))
-            .filter((item) => !item.permission || checkRolePermission(permissions, item.permission))
-            .filter((item) => !item.parentPermission || checkRolePermission(permissions, item.parentPermission));
-    }, [checkRole, checkRolePermission, permissions, state.user]);
+        return NAVIGATION_ITEMS.filter(
+            (item) =>
+                hasAnyPermission(permissions, item.permission) &&
+                hasAnyPermission(permissions, item.parentPermission) &&
+                hasAnyPermission(permissions, item.role && [item.role]),
+        );
+    }, [permissions, state.user]);
 
     const results = useMemo(() => {
         const term = query.trim().toLowerCase();
@@ -715,6 +719,7 @@ export default function AppShell({ children }) {
     const { state } = useAuth();
     const { t } = useTranslation();
     const location = useLocation();
+    const navigate = useNavigate();
 
     // 1024px is the canonical "compact" breakpoint from the design system.
     const isMobile = useMediaQuery('(max-width: 1024px)');
@@ -726,6 +731,15 @@ export default function AppShell({ children }) {
 
     const currentPath = location.pathname;
     const permissions = useMemo(() => state.account?.role?.permissions || [], [state.account?.role?.permissions]);
+
+    // Hiding a sidebar row is not enough — the same route must not be reachable
+    // by typing its URL. Only paths that map to a gated module are affected;
+    // Dashboard, account pages and unknown URLs keep their existing behaviour.
+    useEffect(() => {
+        if (!state.isAuthenticated || canAccessRoute(currentPath, permissions)) return;
+        toast.warning(t('shell.accessDenied', 'You do not have access to that screen.'));
+        navigate(routesConfig.dashboard, { replace: true });
+    }, [currentPath, navigate, permissions, state.isAuthenticated, t]);
 
     // Leaving the mobile breakpoint must never leave a hidden drawer behind.
     useEffect(() => {

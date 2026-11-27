@@ -1,204 +1,267 @@
 import classNames from 'classnames/bind';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
 
-import styles from '../list.module.scss';
-import routes from '../../../config/routes';
-import Status from '../../globalstyle/Status/status';
+import styles from '../../hrm/hrm-pages.module.scss';
 import { BASE_URL } from '../../../config/config';
-import { Page } from '../../layout/pagination/pagination';
 import { formatter } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
+import { EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar, StatusBadge, Tabs } from '../../hrm/common/ui';
 import LibrarySelect from '../../hrm/common/LibrarySelect.js';
+import { ApprovelsAd, CreateAd } from './index';
 
 const cx = classNames.bind(styles);
 
-export default function Advances() {
-    const { state, redirectLogin, checkRole } = useAuth();
-    const { t } = useTranslation();
-    const [advances, setAdvances] = useState([]);
-    const [pages, setPages] = useState({});
-    const [filters, setFilters] = useState({ name: '', status: '' });
-    const path = window.location.pathname.replace('/advances/approvals', 'approvals');
-    const location = useLocation();
+const emptyFilters = { name: '', status: '' };
+const statusOptions = [
+    { value: '0', key: '0' },
+    { value: '1', key: '1' },
+    { value: '2', key: '2' },
+    { value: '3', key: '3' },
+];
+const statusTone = { 0: 'Pending', 1: 'Approved', 2: 'Rejected', 3: 'Cancelled' };
 
-    //láº¥y don ung luong
-    const fetchData = async (id) => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const searchParam = urlParams.get('page') || 1;
-        const name = urlParams.get('name') || '';
-        const status = urlParams.get('status') || '';
-        setFilters({ name, status });
+const formatDateTime = (value) => (value ? `${String(value).slice(0, 10)} ${String(value).slice(11, 16)}` : '—');
 
+function Advances() {
+    const { state, redirectLogin, checkRole, isSelfScoped } = useAuth();
+    const { t } = useTranslation(['advances', 'translation']);
+
+    // Old deep links to the removed approval page still open the matching tab.
+    const initialTab = window.location.pathname.includes('/advances/approvals') ? 'approvals' : 'requests';
+
+    const [records, setRecords] = useState([]);
+    const [pageInfo, setPageInfo] = useState({ currentPage: 1, totalItems: 0, totalItemsPerPage: 30 });
+    const [filters, setFilters] = useState(emptyFilters);
+    const [applied, setApplied] = useState(emptyFilters);
+    const [tab, setTab] = useState(initialTab);
+    const [page, setPage] = useState(1);
+    const [editor, setEditor] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+
+    const isApprovals = tab === 'approvals';
+    const advanceTabs = [
+        { id: 'requests', label: t('tabs.requests'), icon: 'fas fa-inbox' },
+        { id: 'approvals', label: t('tabs.approvals'), icon: 'fas fa-user-check' },
+    ];
+    const permissions = state.account?.role?.permissions ?? [];
+    const roleName = state.account?.role?.name ?? '';
+    const ownEmployeeId = roleName && isSelfScoped() ? state.account?.employee?.id || '' : '';
+
+    const load = useCallback(async () => {
+        setLoading(true);
+        setError('');
         try {
-            const response = await fetch(`${BASE_URL}advances?pageNumber=${searchParam}&name=${name}&status=${status}&id=${id}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
+            const query = new URLSearchParams({
+                pageNumber: String(page),
+                name: applied.name,
+                status: isApprovals ? '0' : applied.status,
+                id: ownEmployeeId,
             });
-
-            if (!response.ok) {
-                throw new Error('Failed to fetch roles');
-            }
-
+            const response = await fetch(`${BASE_URL}advances?${query.toString()}`, {
+                method: 'GET',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
+            });
             const data = await response.json();
-            if (data.code === 303) {
-                setPages(data.page || {});
-                setAdvances(data.result || []);
-            }
-        } catch (error) {
-            console.error('Error fetching roles:', error.message);
+            if (data.code !== 303 && !Array.isArray(data.result)) throw new Error('LOAD_FAILED');
+            setRecords(data.result || []);
+            setPageInfo(data.page || { currentPage: page, totalItems: 0, totalItemsPerPage: 30 });
+        } catch {
+            setError(t('loadError'));
+        } finally {
+            setLoading(false);
         }
-    };
+    }, [applied, isApprovals, ownEmployeeId, page, state.user, t]);
 
     useEffect(() => {
-        !state.isAuthenticated && redirectLogin();
-        (async function () {
-            await checkRole(state.account.role.permissions, 'ADV_VIEW', true);
-            await new Promise((resolve) => setTimeout(resolve, 1));
-            await fetchData(checkRole(state.account.role.name, 'NHÃ‚N VIÃŠN') ? state.account.employee.id : '');
-        })();
-    }, [state.isAuthenticated, state.loading, location]);
+        if (!state.isAuthenticated) {
+            redirectLogin();
+            return;
+        }
+        checkRole(permissions, 'ADV_VIEW', true);
+        setPage(Number(new URLSearchParams(window.location.search).get('page')) || 1);
+    }, [state.isAuthenticated, state.loading]);
+
+    useEffect(() => {
+        if (state.isAuthenticated && !state.loading) load();
+    }, [load, state.isAuthenticated, state.loading]);
+
+    const submit = (event) => {
+        event.preventDefault();
+        setPage(1);
+        setApplied({ ...filters });
+    };
+
+    const clear = () => {
+        setFilters(emptyFilters);
+        setApplied(emptyFilters);
+        setPage(1);
+    };
+
+    const canCreate = checkRole(permissions, 'ADV_ADD') && !ownEmployeeId && !isApprovals;
+    const totalItems = Number(pageInfo.totalItems) || 0;
+    const perPage = Number(pageInfo.totalItemsPerPage) || 30;
+    const pendingCount = records.filter((item) => Number(item.status) === 0).length;
+    const closeEditor = () => { setEditor(null); load(); };
+
+    const openItem = (item) => {
+        if (isApprovals) setEditor({ kind: 'approval', itemId: item.id, title: t('form.edit') });
+        else setEditor({ kind: 'form', itemId: item.id, title: t('form.edit') });
+    };
 
     return (
-        <>
-            <div className={cx('content-wrapper')}>
-                <section className={cx('content')}>
-                    <div className={cx('container-fluid')}>
-                        <section className={cx('content-header')}>
-                            <h1>
-                                {t('common.Salary Advance')} <small>{t('common.List')}</small>
-                            </h1>
-                        </section>
-                        <div className={cx('row', 'no-gutters')}>
-                            <div className={cx('pc-12', 'm-12')}>
-                                <div className={cx('card')}>
-                                    <div className={cx('card-header')}>
-                                        <div className={cx('row', 'no-gutters')}>
-                                            <div className={cx('pc-10', 'm-12')}>
-                                                <div id="search">
-                                                    <form>
-                                                        <div className={cx('row', 'form-group', 'no-gutters')}>
-                                                            <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <input
-                                                                    type="text"
-                                                                    className={cx('form-control')}
-                                                                    name="name"
-                                                                    id="name"
-                                                                    placeholder={t('common.Name')}
-                                                                    value={filters.name}
-                                                                    onChange={(e) => setFilters((c) => ({ ...c, name: e.target.value }))}
-                                                                />
-                                                            </div>
-                                                            <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <LibrarySelect
-                                                                    className={cx('form-control', 'select')}
-                                                                    name="status"
-                                                                    id="status"
-                                                                    value={filters.status}
-                                                                    onChange={(e) => setFilters((c) => ({ ...c, status: e.target.value }))}
-                                                                >
-                                                                    <option value="">-- {t('common.Status')} --</option>
-                                                                    <option value="0">{t('common.Pending')}</option>
-                                                                    <option value="1">{t('common.Approval')}</option>
-                                                                    <option value="2">{t('common.Rejected')}</option>
-                                                                    <option value="3">{t('common.Cancelled')}</option>
-                                                                </LibrarySelect>
-                                                            </div>
-                                                            <div className={cx('pc-2')}>
-                                                                <button type="submit" className={cx('btn')}>
-                                                                    <i className={cx('fa fa-search')}></i> {t('common.Search')}
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                            <div className={cx('pc-2', 'text-right')}>
-                                                <a href={routes.advanceCreate} className={cx('btn')}>
-                                                    <i className={cx('fa fa-plus')}></i> {t('common.button.create')}
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
+        <div className={cx('hrmPage')}>
+            <PageHeader
+                eyebrow={t('eyebrow')}
+                title={isApprovals ? t('approvalsTitle') : t('title')}
+                description={isApprovals ? t('approvalsSubtitle') : t('subtitle')}
+                actions={
+                    <>
+                        {canCreate && (
+                            <button type="button" className={cx('btnPrimary')} onClick={() => setEditor({ kind: 'form', title: t('form.new') })}>
+                                <i className="fas fa-plus" aria-hidden="true" />{t('new')}
+                            </button>
+                        )}
+                        <button type="button" className={cx('btnSecondary')} onClick={load} disabled={loading}>
+                            <i className="fas fa-rotate" aria-hidden="true" />{t('refresh')}
+                        </button>
+                    </>
+                }
+            />
 
-                                    <div className={cx('card-body')}>
-                                        <div className={cx('table-responsive')}>
-                                        <table className={cx('table')}>
-                                            <thead>
-                                                <tr>
-                                                    <th scope="col" className={cx('text-center')}>STT</th>
-                                                    <th scope="col" className={cx('text-center')}>{t('common.Name')}</th>
-                                                    <th scope="col" className={cx('text-center', 'm-0')}>
-                                                        {t('common.Time')} {t('common.Request')}
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center')}>{t('common.Money')}</th>
-                                                    <th scope="col" className={cx('text-center')}>
-                                                        {t('common.Approval')} {t('common.By')}
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center', 'm-0')}>
-                                                        {t('common.Time')} {t('common.Approval')}
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center')}>{t('common.Status')}</th>
-                                                    <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {advances.length === 0 ? (
-                                                    <tr><td className={cx('text-center')} colSpan={8}>{t('common.No data', 'No data available')}</td></tr>
-                                                ) : advances.map((item, index) => (
-                                                    <tr className={cx('record-data')} key={item.id || index}>
-                                                        <td className={cx('text-center')}>{(+pages.currentPage - 1 || 0) * 30 + index + 1}</td>
-                                                        <td className={cx('text-center')}>{item.employee?.name}</td>
-                                                        <td className={cx('text-center', 'm-0')}>
-                                                            {item.requestTime?.slice(0, 10)} {item.requestTime?.slice(11, 16)}
-                                                        </td>
-                                                        <td className={cx('text-center')}>{formatter.format(item.money)}</td>
-                                                        <td className={cx('text-center')}>{item.approvedBy || 'â€”'}</td>
-                                                        <td className={cx('text-center', 'm-0')}>
-                                                            {item.approvalTime
-                                                                ? `${item.approvalTime.slice(0, 10)} ${item.approvalTime.slice(11, 16)}`
-                                                                : 'â€”'}
-                                                        </td>
-                                                        <td className={cx('text-center')}>
-                                                            <Status status={item.status} />
-                                                        </td>
-                                                        <td className={cx('text-center')}>
-                                                            {path.includes('approvals') ? (
-                                                                <a href={routes.advanceApprovalsEdit.replace(':name', item.id)}>
-                                                                    <i className={cx('fas fa-eye')}></i>
-                                                                </a>
-                                                            ) : (
-                                                                <a href={routes.advanceEdit.replace(':name', item.id)}>
-                                                                    <i className={cx('fas fa-edit')}></i>
-                                                                </a>
-                                                            )}
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                        </div>
-                                        <div className={cx('pagination', 'pc-12')}>
-                                            <div className={cx('pc-7')}>
-                                                <p>
-                                                    Showing <b>{Math.min((pages.currentPage || 1) * (pages.totalItemsPerPage || 0), pages.totalItems || 0)}</b> of <b>{pages.totalItems || 0}</b> records
-                                                </p>
-                                            </div>
-                                            <div className={cx('pc-5')}>
-                                                <Page page={parseInt(pages.currentPage || 1, 10)} total={parseInt(pages.totalItems || 0, 10)} />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+            <div className={cx('metricGrid', 'metricGridCompact')}>
+                <MetricCard label={t('metrics.total.label')} value={records.length} detail={t('metrics.total.detail')} icon="fas fa-hand-holding-dollar" tone="info" />
+                <MetricCard label={t('metrics.pending.label')} value={pendingCount} detail={t('metrics.pending.detail')} icon="fas fa-hourglass-half" tone="warning" />
             </div>
-        </>
+
+            <section className={cx('section')}>
+                <div className={cx('sectionHeader')}>
+                    <div>
+                        <h2>{t('records.title')}</h2>
+                        <p>{isApprovals ? t('approvalsSubtitle') : t('records.subtitle')}</p>
+                    </div>
+                    <Tabs
+                        items={advanceTabs}
+                        activeTab={tab}
+                        onChange={(next) => { setTab(next); setPage(1); setEditor(null); }}
+                        label={t('records.title')}
+                    />
+                </div>
+
+                <form className={cx('toolbar')} onSubmit={submit}>
+                    <label className={cx('formField')}>
+                        <span>{t('columns.employee')}</span>
+                        <input type="search" value={filters.name} placeholder={t('searchName')} onChange={(event) => setFilters((current) => ({ ...current, name: event.target.value }))} />
+                    </label>
+                    {!isApprovals && (
+                        <label className={cx('formField')}>
+                            <span>{t('columns.status')}</span>
+                            <LibrarySelect value={filters.status} onChange={(event) => setFilters((current) => ({ ...current, status: event.target.value }))}>
+                                <option value="">{t('allStatuses')}</option>
+                                {statusOptions.map((option) => <option key={option.value} value={option.value}>{t(`statuses.${option.key}`)}</option>)}
+                            </LibrarySelect>
+                        </label>
+                    )}
+                    <div className={cx('toolbarActions')}>
+                        <button type="submit" className={cx('btnPrimary')}><i className="fas fa-magnifying-glass" aria-hidden="true" />{t('search')}</button>
+                        {(applied.name || applied.status) && <button type="button" className={cx('btnGhost')} onClick={clear}><i className="fas fa-xmark" aria-hidden="true" />{t('clearFilters')}</button>}
+                    </div>
+                </form>
+
+                {loading ? (
+                    <LoadingState rows={6} />
+                ) : error ? (
+                    <ErrorState title={t('loadErrorTitle')} description={error} onRetry={load} />
+                ) : records.length === 0 ? (
+                    <EmptyState
+                        title={t('emptyTitle')}
+                        description={t('emptyDescription')}
+                        icon="fas fa-hand-holding-dollar"
+                        action={(applied.name || applied.status) ? <button type="button" className={cx('btnSecondary')} onClick={clear}>{t('clearFilters')}</button> : null}
+                    />
+                ) : (
+                    <>
+                        <div className={cx('dataTableWrap', 'desktopOnly')}>
+                            <table className={cx('dataTable')}>
+                                <thead>
+                                    <tr>
+                                        <th>{t('columns.no')}</th>
+                                        <th>{t('columns.employee')}</th>
+                                        <th>{t('columns.requestTime')}</th>
+                                        <th>{t('columns.money')}</th>
+                                        <th>{t('columns.approvedBy')}</th>
+                                        <th>{t('columns.approvalTime')}</th>
+                                        <th>{t('columns.status')}</th>
+                                        <th className={cx('actionsHead')}>{t('columns.actions')}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {records.map((item, index) => (
+                                        <tr key={item.id || index}>
+                                            <td>{(Number(pageInfo.currentPage || page) - 1) * perPage + index + 1}</td>
+                                            <td><strong>{item.employee?.name || '—'}</strong></td>
+                                            <td>{formatDateTime(item.requestTime)}</td>
+                                            <td>{formatter.format(item.money || 0)}</td>
+                                            <td>{item.approvedBy || '—'}</td>
+                                            <td>{formatDateTime(item.approvalTime)}</td>
+                                            <td><StatusBadge status={statusTone[item.status] || 'Pending'}>{t(`statuses.${item.status ?? 0}`)}</StatusBadge></td>
+                                            <td>
+                                                <div className={cx('tableActions')}>
+                                                    <button type="button" className={cx('tableAction')} onClick={() => openItem(item)} aria-label={t('form.edit')}>
+                                                        <i className={isApprovals ? 'fas fa-eye' : 'fas fa-pen'} aria-hidden="true" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className={cx('cardList', 'mobileOnly')}>
+                            {records.map((item, index) => (
+                                <article className={cx('entityCard')} key={item.id || index}>
+                                    <div className={cx('entityCardTop')}>
+                                        <div className={cx('entityCardText')}>
+                                            <strong>{item.employee?.name || '—'}</strong>
+                                            <span>{formatDateTime(item.requestTime)}</span>
+                                        </div>
+                                        <StatusBadge status={statusTone[item.status] || 'Pending'}>{t(`statuses.${item.status ?? 0}`)}</StatusBadge>
+                                    </div>
+                                    <dl className={cx('entityCardMeta')}>
+                                        <div><dt>{t('columns.money')}</dt><dd>{formatter.format(item.money || 0)}</dd></div>
+                                        <div><dt>{t('columns.approvedBy')}</dt><dd>{item.approvedBy || '—'}</dd></div>
+                                    </dl>
+                                    <div className={cx('entityCardActions')}>
+                                        <button type="button" className={cx('btnSecondary', 'btnSm')} onClick={() => openItem(item)}><i className={isApprovals ? 'fas fa-eye' : 'fas fa-pen'} aria-hidden="true" />{t('form.edit')}</button>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+
+                        <PaginationBar
+                            page={Number(pageInfo.currentPage || page)}
+                            totalPages={Math.max(1, Math.ceil(totalItems / perPage))}
+                            total={totalItems}
+                            from={(Number(pageInfo.currentPage || page) - 1) * perPage + 1}
+                            to={Math.min(Number(pageInfo.currentPage || page) * perPage, totalItems)}
+                            pageSize={perPage}
+                            onPageChange={setPage}
+                        />
+                    </>
+                )}
+            </section>
+
+            <Modal open={Boolean(editor)} size="lg" title={editor?.title || t('form.new')} onClose={closeEditor}>
+                {editor?.kind === 'approval' ? (
+                    <ApprovelsAd itemId={editor.itemId} onDone={closeEditor} />
+                ) : editor ? (
+                    <CreateAd itemId={editor.itemId} mode={editor.itemId ? 'edit' : 'create'} onDone={closeEditor} />
+                ) : null}
+            </Modal>
+        </div>
     );
 }
+
+export default Advances;

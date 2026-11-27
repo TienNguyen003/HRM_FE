@@ -35,6 +35,7 @@
     "cancelled": "Cancelled"
   },
   "filters": {
+    "search": "Search",
     "searchPlaceholder": "Search requests...",
     "status": "Status",
     "allStatuses": "All statuses",

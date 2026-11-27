@@ -1,0 +1,75 @@
+{
+    "eyebrow": "Payroll",
+    "title": "Salary advances",
+    "subtitle": "Manage employee advance requests and their approvals.",
+    "new": "New request",
+    "refresh": "Refresh",
+    "search": "Search",
+    "searchName": "Employee name",
+    "allStatuses": "All statuses",
+    "clearFilters": "Clear filters",
+    "delete": "Delete",
+    "statuses": {
+        "0": "Pending",
+        "1": "Approved",
+        "2": "Rejected",
+        "3": "Cancelled"
+    },
+    "tabs": {
+        "requests": "All requests",
+        "approvals": "Approvals"
+    },
+    "records": {
+        "title": "Request list",
+        "subtitle": "Review and manage employee advance requests."
+    },
+    "approvalsTitle": "Advance approvals",
+    "approvalsSubtitle": "Review the request details and update its approval status.",
+    "emptyTitle": "No advance requests",
+    "emptyDescription": "Try changing the filters or create a new request.",
+    "loadErrorTitle": "Unable to load advance requests",
+    "loadError": "Unable to load data. Please try again.",
+    "metrics": {
+        "total": { "label": "Requests", "detail": "On the current page" },
+        "pending": { "label": "Pending", "detail": "On the current page" }
+    },
+    "columns": {
+        "no": "No.",
+        "employee": "Employee",
+        "requestTime": "Requested at",
+        "money": "Amount",
+        "approvedBy": "Approved by",
+        "approvalTime": "Approved at",
+        "status": "Status",
+        "actions": "Actions"
+    },
+    "form": {
+        "new": "New advance request",
+        "edit": "Edit request",
+        "subtitle": "Enter the employee, amount and a note for the advance request.",
+        "employee": "Employee",
+        "selectEmployee": "Select an employee",
+        "money": "Amount",
+        "moneyPlaceholder": "0",
+        "note": "Note",
+        "notePlaceholder": "Add a note (optional)",
+        "employeeRequired": "Please select an employee.",
+        "moneyRequired": "Amount is required.",
+        "moneyInvalid": "Amount can only contain digits.",
+        "comment": "Approval comment",
+        "commentPlaceholder": "Add a comment (optional)",
+        "status": "Approval status",
+        "approve": "Approve",
+        "reject": "Reject",
+        "cancel": "Cancel request",
+        "save": "Save",
+        "close": "Close",
+        "created": "Advance request created.",
+        "updated": "Advance request updated.",
+        "approved": "Approval updated.",
+        "saveError": "Unable to save data. Please try again.",
+        "loadError": "Unable to load data for editing.",
+        "notFound": "Advance request not found",
+        "notFoundDescription": "This request may have been processed already or does not exist."
+    }
+}

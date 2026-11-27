@@ -1,215 +1,220 @@
-import classNames from 'classnames/bind';
+﻿import classNames from 'classnames/bind';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
-import styles from '../list.module.scss';
-import routes from '../../../config/routes';
+import styles from '../../hrm/hrm-pages.module.scss';
 import { BASE_URL } from '../../../config/config';
-import { Page } from '../../layout/pagination/pagination';
 import { useAuth } from '../../../untils/AuthContext';
+import { ConfirmDialog, EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar } from '../../hrm/common/ui';
+import { CreateRole } from './index';
 
 const cx = classNames.bind(styles);
 
 function Role() {
     const { state, redirectLogin, checkRole } = useAuth();
-    const { t } = useTranslation();
-    const [tableData, setTableData] = useState([]);
+    const { t } = useTranslation(['permissions', 'translation']);
+
     const [roles, setRoles] = useState([]);
-    const [page, setPage] = useState({});
-    const [nameParam, setNameParam] = useState('');
-    const location = useLocation();
+    const [pageInfo, setPageInfo] = useState({ currentPage: 1, totalItems: 0, totalItemsPerPage: 30 });
+    const [name, setName] = useState('');
+    const [appliedName, setAppliedName] = useState('');
+    const [page, setPage] = useState(1);
+    const [editor, setEditor] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [confirmTarget, setConfirmTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
 
-    // lấy role
-    const fetchData = async () => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const searchParam = urlParams.get('page') || 1;
-        const name = (urlParams.get('name') || '').toUpperCase();
+    const permissions = state.account?.role?.permissions ?? [];
 
-        setNameParam(name);
+    const load = useCallback(async () => {
+        setLoading(true);
+        setError('');
         try {
-            const response = await fetch(`${BASE_URL}roles?pageNumber=${searchParam}&name=${name}`, {
+            const query = new URLSearchParams({ pageNumber: String(page), name: appliedName.toUpperCase() });
+            const response = await fetch(`${BASE_URL}roles?${query.toString()}`, {
                 method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
             });
-
-            if (!response.ok) {
-                throw new Error('Failed to fetch roles');
-            }
-
             const data = await response.json();
-            if (data.code === 303) {
-                setRoles(data.result || []);
-                setPage(data.page || {});
-            }
-        } catch (error) {
-            console.error('Error fetching roles:', error.message);
+            if (data.code !== 303 && !Array.isArray(data.result)) throw new Error('LOAD_FAILED');
+            setRoles(data.result || []);
+            setPageInfo(data.page || { currentPage: page, totalItems: 0, totalItemsPerPage: 30 });
+        } catch {
+            setError(t('loadError'));
+        } finally {
+            setLoading(false);
         }
-    };
+    }, [appliedName, page, state.user, t]);
 
     useEffect(() => {
-        !state.isAuthenticated && redirectLogin();
-        (async function () {
-            await checkRole(state.account.role.permissions, 'PERM_VIEW', true);
-            await fetchData();
-        })();
-    }, [state.user, tableData, state.isAuthenticated, state.loading, location]);
+        if (!state.isAuthenticated) {
+            redirectLogin();
+            return;
+        }
+        checkRole(permissions, 'PERM_VIEW', true);
+        setPage(Number(new URLSearchParams(window.location.search).get('page')) || 1);
+    }, [state.isAuthenticated, state.loading]);
 
-    const clickDelete = async (event, name) => {
+    useEffect(() => {
+        if (state.isAuthenticated && !state.loading) load();
+    }, [load, state.isAuthenticated, state.loading]);
+
+    const submit = (event) => {
         event.preventDefault();
-        const result = window.confirm('Bạn có chắc chắn muốn xóa?');
-        if (result) handleClickDelete(name);
+        setPage(1);
+        setAppliedName(name.toUpperCase());
     };
 
-    const handleClickDelete = async (name) => {
+    const clear = () => {
+        setName('');
+        setAppliedName('');
+        setPage(1);
+    };
+
+    const confirmDelete = async () => {
+        if (!confirmTarget) return;
+        setDeleting(true);
         try {
-            const response = await fetch(`${BASE_URL}roles?name=${name}`, {
+            const response = await fetch(`${BASE_URL}roles?name=${encodeURIComponent(confirmTarget)}`, {
                 method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
             });
-
-            if (!response.ok) {
-                throw new Error('Failed to fetch roles');
-            }
-
             const data = await response.json();
-
-            if (data.code === 303) setTableData((prevData) => prevData.filter((item) => item.name !== name));
-        } catch (error) {
-            console.error('Error fetching roles:', error.message);
+            if (data.code !== 303) throw new Error('DELETE_FAILED');
+            setConfirmTarget(null);
+            toast.success(t('deleted'));
+            await load();
+        } catch {
+            toast.error(t('deleteError'));
+        } finally {
+            setDeleting(false);
         }
     };
 
-    return (
-        <>
-            <div className={cx('content-wrapper')}>
-                <section className={cx('content')}>
-                    <div className={cx('container-fluid')}>
-                        <section className={cx('content-header')}>
-                            <h1>
-                                {t('common.Decentralization')} <small>{t('common.List')}</small>
-                            </h1>
-                        </section>
-                        <div className={cx('row', 'no-gutters')}>
-                            <div className={cx('pc-12', 'm-12')}>
-                                <div className={cx('card')}>
-                                    <div className={cx('card-header')}>
-                                        <div className={cx('row', 'no-gutters')}>
-                                            <div className={cx('pc-10', 'm-12')}>
-                                                <div id="search">
-                                                    <form>
-                                                        <div className={cx('row', 'no-gutters', 'form-group', 'mb-0')}>
-                                                            <div className={cx('pc-3', 'post-form')}>
-                                                                <input
-                                                                    type="text"
-                                                                    className={cx('form-control', 'form-control-sm')}
-                                                                    placeholder={t('common.Belonging to module')}
-                                                                    name="name"
-                                                                    value={nameParam}
-                                                                    onChange={(e) => setNameParam(e.target.value.toUpperCase())}
-                                                                />
-                                                            </div>
-                                                            <div className={cx('pc-2')}>
-                                                                <button type="submit" className={cx('btn')}>
-                                                                    <i className={cx('fa fa-search')}></i> {t('common.Search')}
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                            <div className={cx('pc-2', 'text-right')}>
-                                                <a className={cx('btn')} href={routes.roleCreate}>
-                                                    <i className={cx('fa fa-plus')}></i> {t('common.button.create')}
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
+    const canAdd = checkRole(permissions, 'PERM_ADD');
+    const totalItems = Number(pageInfo.totalItems) || 0;
+    const perPage = Number(pageInfo.totalItemsPerPage) || 30;
+    const closeEditor = () => { setEditor(null); load(); };
 
-                                    <div className={cx('card-body', 'table-responsive')}>
-                                        <table className={cx('table')}>
-                                            <thead>
-                                                <tr className={cx('non-bg')}>
-                                                    <th scope="col" className={cx('text-center')}>
-                                                        STT
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center')}>
-                                                        {t('common.Belonging to module')}
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center')}>
-                                                        {t('common.Describe')}
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center')}>
-                                                        {t('common.Edit')}
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center')}>
-                                                        {t('common.Delete')}
-                                                    </th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {roles.length === 0 ? (
-                                                    <tr>
-                                                        <td className={cx('text-center')} colSpan={5}>
-                                                            {t('common.No data', 'No data available')}
-                                                        </td>
-                                                    </tr>
-                                                ) : (
-                                                    roles.map((item, index) => (
-                                                        <tr
-                                                            key={item.name}
-                                                            className={cx('record-data')}
-                                                            id={`record-${item.name}`}
-                                                            data-id={item.name}
-                                                            data-table="roles"
-                                                        >
-                                                            <td className={cx('text-center')}>{index + 1}</td>
-                                                            <td>{item.name}</td>
-                                                            <td>{item.des || '—'}</td>
-                                                            <td className={cx('text-center')}>
-                                                                <a className={cx('edit-record')} href={routes.roleEdit.replace(':name', item.name)}>
-                                                                    <i className={cx('fas fa-edit')}></i>
-                                                                </a>
-                                                            </td>
-                                                            <td className={cx('text-center')}>
-                                                                <button
-                                                                    type="button"
-                                                                    className={cx('delete-record')}
-                                                                    onClick={(e) => clickDelete(e, item.name)}
-                                                                >
-                                                                    <i className="fas fa-trash" aria-hidden="true"></i>
-                                                                </button>
-                                                            </td>
-                                                        </tr>
-                                                    ))
-                                                )}
-                                            </tbody>
-                                        </table>
-                                        <div className={cx('pagination', 'pc-12')}>
-                                            <div className={cx('pc-7')}>
-                                                <p>
-                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of{' '}
-                                                    <b>{page.totalItems || 0}</b> records
-                                                </p>
-                                            </div>
-                                            <div className={cx('pc-5')}>
-                                                <Page page={parseInt(page.currentPage || 1, 10)} total={parseInt(page.totalPages || 0, 10)} />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+    return (
+        <div className={cx('hrmPage')}>
+            <PageHeader
+                eyebrow={t('eyebrow')}
+                title={t('title')}
+                description={t('subtitle')}
+                actions={
+                    <>
+                        {canAdd && <button type="button" className={cx('btnPrimary')} onClick={() => setEditor({ mode: 'create', title: t('form.new') })}><i className="fas fa-plus" aria-hidden="true" />{t('new')}</button>}
+                        <button type="button" className={cx('btnSecondary')} onClick={load} disabled={loading}><i className="fas fa-rotate" aria-hidden="true" />{t('refresh')}</button>
+                    </>
+                }
+            />
+
+            <div className={cx('metricGrid', 'metricGridCompact')}>
+                <MetricCard label={t('metrics.total.label')} value={roles.length} detail={t('metrics.total.detail')} icon="fas fa-user-shield" tone="info" />
             </div>
-        </>
+
+            <section className={cx('section')}>
+                <form className={cx('toolbar')} onSubmit={submit}>
+                    <label className={cx('formField')}>
+                        <span>{t('columns.name')}</span>
+                        <input type="search" value={name} placeholder={t('searchPlaceholder')} onChange={(event) => setName(event.target.value.toUpperCase())} />
+                    </label>
+                    <div className={cx('toolbarActions')}>
+                        <button type="submit" className={cx('btnPrimary')}><i className="fas fa-magnifying-glass" aria-hidden="true" />{t('search')}</button>
+                        {appliedName && <button type="button" className={cx('btnGhost')} onClick={clear}><i className="fas fa-xmark" aria-hidden="true" />{t('clearFilters')}</button>}
+                    </div>
+                </form>
+
+                {loading ? (
+                    <LoadingState rows={5} />
+                ) : error ? (
+                    <ErrorState title={t('loadErrorTitle')} description={error} onRetry={load} />
+                ) : roles.length === 0 ? (
+                    <EmptyState title={t('emptyTitle')} description={t('emptyDescription')} icon="fas fa-user-shield" action={appliedName ? <button type="button" className={cx('btnSecondary')} onClick={clear}>{t('clearFilters')}</button> : null} />
+                ) : (
+                    <>
+                        <div className={cx('dataTableWrap', 'desktopOnly')}>
+                            <table className={cx('dataTable')}>
+                                <thead>
+                                    <tr>
+                                        <th>{t('columns.no')}</th>
+                                        <th>{t('columns.name')}</th>
+                                        <th>{t('columns.description')}</th>
+                                        <th>{t('columns.permissions')}</th>
+                                        <th className={cx('actionsHead')}>{t('columns.actions')}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {roles.map((item, index) => (
+                                        <tr key={item.name || index}>
+                                            <td>{(Number(pageInfo.currentPage || page) - 1) * perPage + index + 1}</td>
+                                            <td><strong>{item.name}</strong></td>
+                                            <td>{item.des || '—'}</td>
+                                            <td>{Array.isArray(item.permissions) ? item.permissions.length : 0}</td>
+                                            <td>
+                                                <div className={cx('tableActions')}>
+                                                    <button type="button" className={cx('tableAction')} onClick={() => setEditor({ mode: 'edit', itemId: item.name, title: t('form.edit') })} aria-label={t('form.edit')}>
+                                                        <i className="fas fa-pen" aria-hidden="true" />
+                                                    </button>
+                                                    <button type="button" className={cx('tableAction')} onClick={() => setConfirmTarget(item.name)} aria-label={t('delete')}>
+                                                        <i className="fas fa-trash-can" aria-hidden="true" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className={cx('cardList', 'mobileOnly')}>
+                            {roles.map((item, index) => (
+                                <article className={cx('entityCard')} key={item.name || index}>
+                                    <div className={cx('entityCardTop')}>
+                                        <div className={cx('entityCardText')}>
+                                            <strong>{item.name}</strong>
+                                            <span>{item.des || '—'}</span>
+                                        </div>
+                                        <span className="statusBadge status-info">{Array.isArray(item.permissions) ? item.permissions.length : 0}</span>
+                                    </div>
+                                    <div className={cx('entityCardActions')}>
+                                        <button type="button" className={cx('btnSecondary', 'btnSm')} onClick={() => setEditor({ mode: 'edit', itemId: item.name, title: t('form.edit') })}><i className="fas fa-pen" aria-hidden="true" />{t('form.edit')}</button>
+                                        <button type="button" className={cx('btnDanger', 'btnSm')} onClick={() => setConfirmTarget(item.name)}><i className="fas fa-trash-can" aria-hidden="true" />{t('delete')}</button>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+
+                        <PaginationBar
+                            page={Number(pageInfo.currentPage || page)}
+                            totalPages={Math.max(1, Math.ceil(totalItems / perPage))}
+                            total={totalItems}
+                            from={(Number(pageInfo.currentPage || page) - 1) * perPage + 1}
+                            to={Math.min(Number(pageInfo.currentPage || page) * perPage, totalItems)}
+                            pageSize={perPage}
+                            onPageChange={setPage}
+                        />
+                    </>
+                )}
+            </section>
+
+            <Modal open={Boolean(editor)} size="lg" title={editor?.title || t('form.new')} onClose={closeEditor}>
+                {editor && <CreateRole mode={editor.mode} name={editor.itemId} onDone={closeEditor} />}
+            </Modal>
+
+            <ConfirmDialog
+                open={Boolean(confirmTarget)}
+                title={t('delete')}
+                message={t('confirmDelete')}
+                confirmLabel={t('delete')}
+                loading={deleting}
+                onConfirm={confirmDelete}
+                onClose={() => setConfirmTarget(null)}
+            />
+        </div>
     );
 }
 

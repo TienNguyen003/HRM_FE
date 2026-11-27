@@ -10,14 +10,20 @@ import styles from '../hrm-pages.module.scss';
 import LibrarySelect from '../common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
+
+// Filter options may be plain strings or `{ name/id }` objects depending on the endpoint.
+const optionValue = (item) => (typeof item === 'string' ? item : item?.name || item?.id || '');
+const optionLabel = (item) => (typeof item === 'string' ? item : item?.name || item?.label || optionValue(item));
+
 const stages = ['Applied', 'Screening', 'Interview', 'Offer', 'Hired', 'Rejected'];
-const initialPosition = { title: '', department: 'Engineering', location: 'Ho Chi Minh City', type: 'Full-time', openings: 1, description: '' };
+const initialPosition = { title: '', department: '', location: '', type: 'Full-time', openings: 1, description: '' };
 const emptyInterview = { date: '', time: '10:00', duration: 60, mode: 'Google Meet', interviewer: '' };
 
 export default function Recruitment() {
     const { state, redirectLogin } = useAuth();
     const { t } = useTranslation(['recruitment', 'translation']);
     const [overview, setOverview] = useState({ candidates: [], positions: [] });
+    const [options, setOptions] = useState({ departments: [], locations: [] });
     const [summary, setSummary] = useState({ openPositions: 0, totalCandidates: 0, interviewing: 0, offers: 0, hired: 0, interviews: [] });
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -38,12 +44,22 @@ export default function Recruitment() {
         try {
             // Pipeline aggregates and upcoming interviews come from the service so
             // the page never derives HR metrics from raw records itself.
-            const [data, aggregates] = await Promise.all([
+            const [data, aggregates, filterOptions] = await Promise.all([
                 hrmService.getRecruitmentOverview(),
                 hrmService.getRecruitmentSummary(),
+                hrmService.getFilterOptions(),
             ]);
             setOverview(data);
             setSummary(aggregates);
+            setOptions({
+                departments: filterOptions?.departments || [],
+                locations: filterOptions?.locations || [],
+            });
+            setPositionForm((current) => ({
+                ...current,
+                department: current.department || filterOptions?.departments?.[0] || '',
+                location: current.location || filterOptions?.locations?.[0] || '',
+            }));
         } catch (loadError) {
             setError(t('errors.load'));
         } finally {
@@ -129,11 +145,13 @@ export default function Recruitment() {
         await loadOverview();
     };
 
-    return <RecruitmentView {...{ t, overview, summary, loading, error, search, setSearch, loadOverview, filteredCandidates, moveCandidate, modalOpen, setModalOpen, positionForm, setPositionForm, createPosition, candidate, candidateLoading, openCandidate, setCandidate, interviewModalOpen, setInterviewModalOpen, interviewForm, setInterviewForm, interviewError, scheduleInterview, submitting }} />;
+    return <RecruitmentView {...{ t, overview, summary, options, loading, error, search, setSearch, loadOverview, filteredCandidates, moveCandidate, modalOpen, setModalOpen, positionForm, setPositionForm, createPosition, candidate, candidateLoading, openCandidate, setCandidate, interviewModalOpen, setInterviewModalOpen, interviewForm, setInterviewForm, interviewError, scheduleInterview, submitting }} />;
 }
 
 
-function RecruitmentView({ t, overview, summary, loading, error, search, setSearch, loadOverview, filteredCandidates, moveCandidate, modalOpen, setModalOpen, positionForm, setPositionForm, createPosition, candidate, candidateLoading, openCandidate, setCandidate, interviewModalOpen, setInterviewModalOpen, interviewForm, setInterviewForm, interviewError, scheduleInterview, submitting }) {
+function RecruitmentView({ t, overview, summary, options, loading, error, search, setSearch, loadOverview, filteredCandidates, moveCandidate, modalOpen, setModalOpen, positionForm, setPositionForm, createPosition, candidate, candidateLoading, openCandidate, setCandidate, interviewModalOpen, setInterviewModalOpen, interviewForm, setInterviewForm, interviewError, scheduleInterview, submitting }) {
+    const departments = options.departments?.length ? options.departments : ['Engineering', 'Product & Design', 'People & Culture', 'Finance'];
+    const locations = options.locations || [];
     return <div className={cx('hrmPage')}>
         <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('description')} actions={<button type="button" className={cx('btnPrimary')} onClick={() => setModalOpen(true)}><i className="fas fa-plus" aria-hidden="true" />{t('actions.createPosition')}</button>} />
         <div className={cx('metricGrid', 'metricGridFive')}>
@@ -146,7 +164,11 @@ function RecruitmentView({ t, overview, summary, loading, error, search, setSear
         <section className={cx('section')}><div className={cx('sectionHeader')}><div><h2>{t('sections.pipeline.title')}</h2><p>{t('sections.pipeline.description')}</p></div><SearchField value={search} onChange={setSearch} placeholder={t('searchPlaceholder')} /></div>{loading ? <LoadingState rows={5} /> : error ? <ErrorState title={t('states.pipelineErrorTitle')} description={error} onRetry={loadOverview} /> : filteredCandidates.length === 0 ? <EmptyState title={t('states.noCandidates')} description={t('states.noCandidatesDescription')} icon="fas fa-user-slash" /> : <Pipeline candidates={filteredCandidates} onMove={moveCandidate} onOpen={openCandidate} />}</section>
         <section className={cx('section')}><div className={cx('sectionHeader')}><div><h2>{t('sections.openPositions.title')}</h2><p>{t('sections.openPositions.description')}</p></div><span className={cx('statusBadge', 'status-info')}>{t('positionsCount', { count: overview.positions.length })}</span></div>{loading ? <LoadingState rows={3} /> : <PositionTable positions={overview.positions} />}</section>
         <section className={cx('section')}><div className={cx('sectionHeader')}><div><h2>{t('sections.upcomingInterviews.title')}</h2><p>{t('sections.upcomingInterviews.description')}</p></div><span className={cx('statusBadge', 'status-warning')}>{t('scheduledCount', { count: summary.interviews.length })}</span></div>{loading ? <LoadingState rows={3} /> : <InterviewList interviews={summary.interviews} />}</section>
-        <Modal open={modalOpen} title={t('modals.createPosition.title')} description={t('modals.createPosition.description')} onClose={() => setModalOpen(false)} footer={<><button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>{t('actions.cancel')}</button><button type="submit" form="position-form" className={cx('btnPrimary')}>{t('actions.createPosition')}</button></>}><form id="position-form" className={cx('formGrid')} onSubmit={createPosition}><Field label={t('form.positionTitle')} name="title" value={positionForm.title} onChange={(event) => setPositionForm((current) => ({ ...current, title: event.target.value }))} placeholder={t('form.positionTitlePlaceholder')} /><label className={cx('formField')}><span>{t('form.department')}</span><LibrarySelect value={positionForm.department} onChange={(event) => setPositionForm((current) => ({ ...current, department: event.target.value }))}><option value="Engineering">{t('departments.engineering')}</option><option value="Product & Design">{t('departments.productDesign')}</option><option value="People & Culture">{t('departments.peopleCulture')}</option><option value="Finance">{t('departments.finance')}</option></LibrarySelect></label><Field label={t('form.location')} name="location" value={positionForm.location} onChange={(event) => setPositionForm((current) => ({ ...current, location: event.target.value }))} /><label className={cx('formField')}><span>{t('form.employmentType')}</span><LibrarySelect value={positionForm.type} onChange={(event) => setPositionForm((current) => ({ ...current, type: event.target.value }))}><option value="Full-time">{t('employmentTypes.fullTime')}</option><option value="Part-time">{t('employmentTypes.partTime')}</option><option value="Contract">{t('employmentTypes.contract')}</option></LibrarySelect></label></form></Modal>
+        <Modal open={modalOpen} title={t('modals.createPosition.title')} description={t('modals.createPosition.description')} onClose={() => setModalOpen(false)} footer={<><button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>{t('actions.cancel')}</button><button type="submit" form="position-form" className={cx('btnPrimary')}>{t('actions.createPosition')}</button></>}><form id="position-form" className={cx('formGrid')} onSubmit={createPosition}><Field label={t('form.positionTitle')} name="title" value={positionForm.title} onChange={(event) => setPositionForm((current) => ({ ...current, title: event.target.value }))} placeholder={t('form.positionTitlePlaceholder')} /><label className={cx('formField')}><span>{t('form.department')}</span><LibrarySelect value={positionForm.department} onChange={(event) => setPositionForm((current) => ({ ...current, department: event.target.value }))}>{departments.map((item) => { const value = optionValue(item); return <option key={value} value={value}>{optionLabel(item)}</option>; })}</LibrarySelect></label>{locations.length ? (
+    <label className={cx('formField')}><span>{t('form.location')}</span><LibrarySelect name="location" value={positionForm.location} onChange={(event) => setPositionForm((current) => ({ ...current, location: event.target.value }))}>{locations.map((item) => { const value = optionValue(item); return <option key={value} value={value}>{optionLabel(item)}</option>; })}</LibrarySelect></label>
+) : (
+    <Field label={t('form.location')} name="location" value={positionForm.location} onChange={(event) => setPositionForm((current) => ({ ...current, location: event.target.value }))} />
+)}<label className={cx('formField')}><span>{t('form.employmentType')}</span><LibrarySelect value={positionForm.type} onChange={(event) => setPositionForm((current) => ({ ...current, type: event.target.value }))}><option value="Full-time">{t('employmentTypes.fullTime')}</option><option value="Part-time">{t('employmentTypes.partTime')}</option><option value="Contract">{t('employmentTypes.contract')}</option></LibrarySelect></label></form></Modal>
         <CandidateDetailModal
             candidate={candidate}
             loading={candidateLoading}

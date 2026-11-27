@@ -42,8 +42,16 @@ const MANAGER_PERMISSIONS = [
     'REC_EDIT',
 ];
 
-const hasAny = (permissions, candidates) =>
-    Array.isArray(permissions) && candidates.some((permission) => permissions.includes(permission));
+const hasAny = (permissions, candidates) => {
+    if (!Array.isArray(permissions)) return false;
+    // ALL is the super permission: never hardcode a role name, and always give
+    // a super user the broadest experience.
+    const names = permissions.map((permission) =>
+        typeof permission === 'string' ? permission : permission?.name,
+    );
+    if (names.includes('ALL')) return true;
+    return candidates.some((permission) => names.includes(permission));
+};
 
 export const getRoleProfile = (permissions = []) => {
     // Broadest scope first: access-control or people management.

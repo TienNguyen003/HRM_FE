@@ -11,7 +11,7 @@ import NotFound from './component/layout/404/404.js';
 import ErrorBoundary from './component/layout/ErrorBoundary';
 import AppShell from './component/layout/shell/Shell';
 import { publicRoutes } from '../src/routes/routes';
-import { BASE_URL } from './config/config.js';
+import { apiFetch, apiUrl, getToken, setToken } from './services/apiClient.js';
 import { AuthProvider } from './untils/AuthContext.js';
 
 import '../node_modules/@syncfusion/ej2-base/styles/material.css';
@@ -64,7 +64,7 @@ function App() {
         };
     }, []);
 
-    useTokenRefresh(Boolean(localStorage.getItem('authorizationData')));
+    useTokenRefresh(Boolean(getToken()));
 
     return (
         <ErrorBoundary>
@@ -129,22 +129,18 @@ function useTokenRefresh(enabled) {
     const refreshingRef = useRef(false);
 
     const refresh = useCallback(async () => {
-        const token = localStorage.getItem('authorizationData');
+        const token = getToken();
         if (!token || refreshingRef.current) return;
         refreshingRef.current = true;
         try {
-            const response = await fetch(`${BASE_URL}auth/refresh`, {
+            const result = await apiFetch(apiUrl('auth/refresh'), {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
                 body: JSON.stringify({ token }),
-            });
-            const data = await response.json();
-            if (data.code === 303 && data.result?.token) {
-                localStorage.setItem('authorizationData', data.result.token);
-            }
+            }, { retryOn401: false, toast: false });
+            if (result?.token) setToken(result.token);
         } catch (error) {
             // A failed refresh must never break the UI; the next API call will
-            // be rejected and AuthContext will handle the logout.
+            // be rejected and the central layer will send the user to login.
             console.error('Token refresh failed:', error.message);
         } finally {
             refreshingRef.current = false;

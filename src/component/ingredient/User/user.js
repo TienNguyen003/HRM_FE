@@ -11,6 +11,7 @@ import { Page } from '../../layout/pagination/pagination';
 import { Status } from '../../layout/status/status';
 import { useAuth } from '../../../untils/AuthContext';
 import LibrarySelect from '../../hrm/common/LibrarySelect.js';
+import { ConfirmDialog } from '../../hrm/common/ui';
 
 const cx = classNames.bind(styles);
 
@@ -26,6 +27,8 @@ function User() {
     // React and THREW a TypeError whenever a <LibrarySelect> had no matching
     // <option> (e.g. a stale bookmark or a role the user can no longer see).
     const [filters, setFilters] = useState({ name: '', username: '', role: '', department: '' });
+    const [confirmTarget, setConfirmTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
     const location = useLocation();
 
     //lấy thông tin user
@@ -85,17 +88,12 @@ function User() {
         })();
     }, [user, state.isAuthenticated, state.loading, location]);
 
-    // sự kiện xóa người dùng
-    const clickDelete = async (event, name) => {
-        event.preventDefault();
-        const result = window.confirm('Bạn có chắc chắn muốn xóa?');
-        if (result) handleClickDelete(name);
-    };
-
-    // xóa người dùng
-    const handleClickDelete = async (name) => {
+    // xóa người dùng (xác nhận bằng ConfirmDialog)
+    const confirmDelete = async () => {
+        if (!confirmTarget) return;
+        setDeleting(true);
         try {
-            const response = await fetch(`${BASE_URL}users?userId=${name}`, {
+            const response = await fetch(`${BASE_URL}users?userId=${confirmTarget}`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
@@ -105,9 +103,14 @@ function User() {
 
             const data = await response.json();
 
-            if (data.code === 303) await fetchData();
+            if (data.code === 303) {
+                setConfirmTarget(null);
+                await fetchData();
+            }
         } catch (deleteError) {
             console.error('Error deleting user:', deleteError.message);
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -261,7 +264,7 @@ function User() {
                                                             </a>
                                                         </td>
                                                         <td className={cx('text-center')}>
-                                                            <button type="button" className={cx('delete-record')} onClick={(e) => clickDelete(e, item.id)}>
+                                                            <button type="button" className={cx('delete-record')} onClick={() => setConfirmTarget(item.id)}>
     <i className="fas fa-trash" aria-hidden="true"></i>
 </button>
                                                         </td>
@@ -287,6 +290,16 @@ function User() {
                     </div>
                 </section>
             </div>
+
+            <ConfirmDialog
+                open={Boolean(confirmTarget)}
+                title="Xác nhận xóa"
+                message="Bạn có chắc chắn muốn xóa?"
+                confirmLabel="Xóa"
+                loading={deleting}
+                onConfirm={confirmDelete}
+                onClose={() => setConfirmTarget(null)}
+            />
         </>
     );
 }

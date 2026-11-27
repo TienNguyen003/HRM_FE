@@ -1,0 +1,75 @@
+{
+    "eyebrow": "Tính lương",
+    "title": "Ứng lương",
+    "subtitle": "Quản lý các yêu cầu ứng lương và phê duyệt của nhân viên.",
+    "new": "Tạo yêu cầu",
+    "refresh": "Làm mới",
+    "search": "Tìm kiếm",
+    "searchName": "Tên nhân viên",
+    "allStatuses": "Tất cả trạng thái",
+    "clearFilters": "Xóa bộ lọc",
+    "delete": "Xóa",
+    "statuses": {
+        "0": "Chờ duyệt",
+        "1": "Đã duyệt",
+        "2": "Từ chối",
+        "3": "Đã hủy"
+    },
+    "tabs": {
+        "requests": "Tất cả yêu cầu",
+        "approvals": "Phê duyệt"
+    },
+    "records": {
+        "title": "Danh sách yêu cầu",
+        "subtitle": "Xem và quản lý các yêu cầu ứng lương của nhân viên."
+    },
+    "approvalsTitle": "Phê duyệt ứng lương",
+    "approvalsSubtitle": "Xem chi tiết yêu cầu và cập nhật trạng thái phê duyệt.",
+    "emptyTitle": "Không có yêu cầu ứng lương",
+    "emptyDescription": "Thử đổi bộ lọc hoặc tạo yêu cầu mới.",
+    "loadErrorTitle": "Không thể tải yêu cầu ứng lương",
+    "loadError": "Không thể tải dữ liệu. Vui lòng thử lại.",
+    "metrics": {
+        "total": { "label": "Yêu cầu", "detail": "Trang hiện tại" },
+        "pending": { "label": "Chờ duyệt", "detail": "Trang hiện tại" }
+    },
+    "columns": {
+        "no": "STT",
+        "employee": "Nhân viên",
+        "requestTime": "Thời gian yêu cầu",
+        "money": "Số tiền",
+        "approvedBy": "Người duyệt",
+        "approvalTime": "Thời gian duyệt",
+        "status": "Trạng thái",
+        "actions": "Hành động"
+    },
+    "form": {
+        "new": "Tạo yêu cầu ứng lương",
+        "edit": "Chỉnh sửa yêu cầu",
+        "subtitle": "Nhập nhân viên, số tiền và ghi chú cho yêu cầu ứng lương.",
+        "employee": "Nhân viên",
+        "selectEmployee": "Chọn nhân viên",
+        "money": "Số tiền",
+        "moneyPlaceholder": "0",
+        "note": "Ghi chú",
+        "notePlaceholder": "Nhập ghi chú (nếu có)",
+        "employeeRequired": "Vui lòng chọn nhân viên.",
+        "moneyRequired": "Số tiền không được để trống.",
+        "moneyInvalid": "Số tiền chỉ được nhập chữ số.",
+        "comment": "Ý kiến phê duyệt",
+        "commentPlaceholder": "Nhập ý kiến (nếu có)",
+        "status": "Trạng thái phê duyệt",
+        "approve": "Phê duyệt",
+        "reject": "Từ chối",
+        "cancel": "Hủy yêu cầu",
+        "save": "Lưu",
+        "close": "Đóng",
+        "created": "Đã tạo yêu cầu ứng lương.",
+        "updated": "Đã cập nhật yêu cầu.",
+        "approved": "Đã cập nhật phê duyệt.",
+        "saveError": "Không thể lưu dữ liệu. Vui lòng thử lại.",
+        "loadError": "Không thể tải dữ liệu để chỉnh sửa.",
+        "notFound": "Không tìm thấy yêu cầu ứng lương này.",
+        "notFoundDescription": "Yêu cầu có thể đã được xử lý hoặc không tồn tại."
+    }
+}

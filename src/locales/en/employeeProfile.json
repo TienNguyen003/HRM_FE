@@ -29,6 +29,12 @@
     "position": "Position *",
     "department": "Department",
     "phone": "Phone",
+    "salaryFormula": "Salary formula",
+    "defaultFormula": "Default formula",
+    "missingFormula": "Formula no longer available",
+    "formulaHint": "Leave empty to use the default formula.",
+    "manageFormulas": "Manage formulas",
+    "formulaNotExisted": "Formula does not exist.",
     "cancel": "Cancel",
     "saveChanges": "Save changes",
     "uploadDocument": "Upload document",
@@ -64,7 +70,8 @@
         "teamGoals": "Team goals",
         "employmentStatus": "Employment status",
         "workLocation": "Work location",
-        "profileAccess": "Profile access"
+        "profileAccess": "Profile access",
+        "salaryFormula": "Salary formula"
     },
     "attendance": {
         "noRecords": "No attendance records",

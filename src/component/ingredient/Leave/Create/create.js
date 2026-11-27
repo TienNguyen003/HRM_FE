@@ -12,7 +12,7 @@ import LibrarySelect from '../../../hrm/common/LibrarySelect.js';
 const cx = classNames.bind(styles);
 
 export default function Create() {
-    const { state, redirectLogin, checkRole } = useAuth();
+    const { state, redirectLogin, checkRole, isSelfScoped } = useAuth();
     const { t } = useTranslation();
     const [isStatus, setIsStatus] = useState(0);
     const [user, setUser] = useState([]);
@@ -57,7 +57,7 @@ export default function Create() {
         (async function () {
             await checkRole(state.account.role.permissions, 'REQ_ADD', true);
             await getDayOffCate(state.user).then((result) => setDayOff(result));
-            if (checkRole(state.account.role.name, 'NHÂN VIÊN')) getUser(state.user, state.account.id).then((result) => setUser([result]));
+            if (isSelfScoped()) getUser(state.user, state.account.id).then((result) => setUser([result]));
             else await getAllUser(state.user).then((result) => setUser(result));
             await new Promise((resolve) => setTimeout(resolve, 1));
             await getLeave();
@@ -108,8 +108,6 @@ export default function Create() {
     const handleCheck = () => {
         const user = document.querySelector('#user_id');
         const day_off = document.querySelector('#day_off_category_id').value;
-        const selectedOption = user.options[user.selectedIndex];
-        const selectedVacationHours = selectedOption.getAttribute('data-vacationhours');
         const start = document.querySelector('#start');
         const end = document.querySelector('#end');
         const timeStart = document.querySelector('#time_start');
@@ -126,8 +124,6 @@ export default function Create() {
         else if (timeStart.value === '') handleAlert('alert-danger', 'Thời gian bắt đầu không được để trống');
         else if (timeEnd.value === '') handleAlert('alert-danger', 'Thời gian kết thúc không được để trống');
         else if (end.value == start.value && timeEnd.value <= timeStart.value) handleAlert('alert-danger', 'Thời gian kết thúc phải lớn hơn thời gian bắt đầu');
-        else if (total > +selectedVacationHours)
-            handleAlert('alert-danger', 'Bạn đã hết thời gian nghỉ phép. Bạn còn ' + selectedVacationHours + 'h nghỉ phép');
         else {
             if (path.includes('/day_off_letters/create'))
                 saveLeave(day_off, start.value + ' ' + timeStart.value, end.value + ' ' + timeEnd.value, Math.floor(total), '', message, user.value, 'POST');

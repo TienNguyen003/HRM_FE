@@ -1,238 +1,190 @@
-import React from 'react';
 import classNames from 'classnames/bind';
-import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'react-toastify';
 
-import styles from '../create.module.scss';
-import routes from '../../../config/routes';
+import styles from '../../hrm/hrm-pages.module.scss';
 import { BASE_URL } from '../../../config/config';
-import { getAllUser, handleAlert, getUser } from '../ingredient';
+import { getAllUser, getUser } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
+import { PageHeader } from '../../hrm/common/ui';
 import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
 
-export default function Create() {
-    const { state, redirectLogin, checkRole } = useAuth();
-    const { t } = useTranslation();
-    const [user, setUser] = useState([]);
-    const [location, setLocation] = useState({ latitude: null, longitude: null });
-    const [, setError] = useState(null);
+const nowDate = () => new Date().toISOString().split('T')[0];
+const nowTime = () => new Date().toLocaleTimeString('vi-VN');
 
+function Create({ itemId, mode, inModal = false, onDone } = {}) {
+    const { state, redirectLogin, checkRole, isSelfScoped } = useAuth();
+    const { t } = useTranslation(['checkIn', 'translation']);
+
+    // Modal callers pass an explicit mode/id; standalone routes still derive
+    // them from the URL so existing /checks/create and /checks/edit/:id links work.
     const path = window.location.pathname.replace('/checks/edit/', '');
+    const isEdit = mode ? mode === 'edit' : !String(path).includes('/checks/create');
+    const recordId = itemId != null ? String(itemId) : path;
 
-    const date = new Date();
-    const day = date.toISOString().split('T')[0];
-    const time = date.toLocaleTimeString('vi-VN');
+    const [users, setUsers] = useState([]);
+    const [form, setForm] = useState({ employeeId: '', date: nowDate(), time: nowTime(), reason: '' });
+    const [location, setLocation] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
+    const [loadError, setLoadError] = useState('');
 
-    const getTimeKeeping = async () => {
-        if (path.includes('/checks/create')) return;
-        try {
-            const response = await fetch(`${BASE_URL}checks/time?id=${path}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-            });
-
-            if (!response.ok) {
-                throw new Error('Failed to fetch roles');
-            }
-
-            const data = await response.json();
-            if (data.code === 303) {
-                const dataRs = data.result;
-
-                document.querySelector('#user_id').querySelector('option[value="' + dataRs.employee.id + '"]').selected = true;
-                document.querySelector('#start').value = dataRs.date;
-                document.querySelector('#time').value = dataRs.time;
-                document.querySelector(`.${cx('message')}`).value = dataRs.reason;
-            }
-        } catch (error) {
-            console.error('Error fetching roles:', error.message);
-        }
-    };
+    const roleName = state.account?.role?.name ?? '';
+    const permissions = state.account?.role?.permissions ?? [];
 
     useEffect(() => {
-        !state.isAuthenticated && redirectLogin();
-        (async function () {
-            await checkRole(state.account.role.permissions, 'ATTD_ADD', true);
-            if (checkRole(state.account.role.name, 'NHÂN VIÊN')) getUser(state.user, state.account.id).then((result) => setUser([result]));
-            else await getAllUser(state.user).then((result) => setUser(result));
-            await new Promise((resolve) => setTimeout(resolve, 1));
-            await getTimeKeeping();
+        if (!state.isAuthenticated) {
+            redirectLogin();
+            return;
+        }
+        (async () => {
+            checkRole(permissions, isEdit ? 'ATTD_EDIT' : 'ATTD_ADD', true);
+            setLoading(true);
+            setLoadError('');
+            try {
+                const list = roleName && isSelfScoped()
+                    ? [await getUser(state.user, state.account.id)].filter(Boolean)
+                    : (await getAllUser(state.user)) || [];
+                setUsers(list);
+
+                if (isEdit) {
+                    const response = await fetch(`${BASE_URL}checks/time?id=${encodeURIComponent(recordId)}`, {
+                        method: 'GET',
+                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
+                    });
+                    const data = await response.json();
+                    if (data.code !== 303) throw new Error('LOAD_FAILED');
+                    const record = data.result || {};
+                    setForm({
+                        employeeId: record.employee?.id ?? '',
+                        date: record.date || nowDate(),
+                        time: record.time || nowTime(),
+                        reason: record.reason || '',
+                    });
+                }
+            } catch {
+                setLoadError(t('form.loadError'));
+            } finally {
+                setLoading(false);
+            }
         })();
 
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const { latitude, longitude } = position.coords;
-                    setLocation({ latitude, longitude });
-                },
-                (err) => {
-                    setError(err.message);
-                },
+                (position) => setLocation({ latitude: position.coords.latitude, longitude: position.coords.longitude }),
+                () => setLocation(null),
             );
         } else {
-            setError('Geolocation is not supported by this browser.');
+            setLocation(null);
         }
     }, [state.isAuthenticated, state.loading]);
 
-    const saveTimeKeeping = async (employeeId, date, time, reason, method) => {
-        let url = `${BASE_URL}checks`;
-        if (method === 'PUT') url += `?id=${path}`;
+    const updateForm = (field, value) => setForm((current) => ({ ...current, [field]: value }));
 
+    const save = async (event) => {
+        event.preventDefault();
+        if (!form.employeeId) {
+            toast.error(t('form.selectEmployee'));
+            return;
+        }
+        // Attendance is only accepted from the configured office location.
+        if (!location || location.latitude !== 21.233664 || location.longitude !== 105.938944) {
+            toast.error(t('form.locationMissing'));
+            return;
+        }
+
+        setSaving(true);
         try {
-            const response = await fetch(`${url}`, {
-                method: method,
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
+            const url = isEdit ? `${BASE_URL}checks?id=${encodeURIComponent(recordId)}` : `${BASE_URL}checks`;
+            const response = await fetch(url, {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
                 body: JSON.stringify({
-                    time,
-                    date,
-                    reason,
-                    employeeId,
+                    time: form.time,
+                    date: form.date,
+                    reason: form.reason,
+                    employeeId: form.employeeId,
                 }),
             });
-
             const data = await response.json();
-            if (data.code === 303) {
-                handleAlert('alert-success', data.result.type === 0 ? 'Checkin thành công' : 'Checkout thành công');
-                setTimeout(() => {
-                    if (method === 'POST') {
-                        document.querySelector('#formReset').reset();
-                    }
-                    clickClose();
-                }, 2000);
-            } else handleAlert('alert-danger', data.message);
-        } catch (error) {
-            console.error('Error fetching roles:', error.message);
+            if (data.code !== 303) throw new Error('SAVE_FAILED');
+            toast.success(t(isEdit ? 'form.updated' : 'form.created'));
+            if (!inModal) {
+                setForm({ employeeId: '', date: nowDate(), time: nowTime(), reason: '' });
+            }
+            onDone?.();
+        } catch {
+            toast.error(t('form.saveError'));
+        } finally {
+            setSaving(false);
         }
     };
 
-    const handleCheck = () => {
-        const user = document.querySelector('#user_id').value;
-        const date = new Date();
-        const day = date.toISOString().split('T')[0];
-        const time = date.toLocaleTimeString('vi-VN');
-        const message = document.querySelector(`.${cx('message')}`).value;
+    const formContent = (
+        <form className={cx('formGrid')} onSubmit={save}>
+            <label className={cx('formField', 'formFieldFull')}>
+                <span>{t('form.employee')}</span>
+                <LibrarySelect
+                    value={form.employeeId}
+                    placeholder={t('form.selectEmployee')}
+                    onChange={(event) => updateForm('employeeId', event.target.value)}
+                >
+                    <option value="">{t('form.selectEmployee')}</option>
+                    {users.map((item) => (
+                        <option key={item.id} value={item.employee?.id}>
+                            {item.employee?.name}
+                        </option>
+                    ))}
+                </LibrarySelect>
+            </label>
+            <label className={cx('formField')}>
+                <span>{t('form.date')}</span>
+                <input type="date" value={form.date} onChange={(event) => updateForm('date', event.target.value)} />
+            </label>
+            <label className={cx('formField')}>
+                <span>{t('form.time')}</span>
+                <input type="text" value={form.time} onChange={(event) => updateForm('time', event.target.value)} />
+            </label>
+            <label className={cx('formField', 'formFieldFull')}>
+                <span>{t('form.note')}</span>
+                <textarea rows={4} value={form.reason} placeholder={t('form.notePlaceholder')} onChange={(event) => updateForm('reason', event.target.value)} />
+            </label>
+            <p className={cx('formHint', 'formFieldFull')}>
+                <i className={location ? 'fas fa-location-dot' : 'fas fa-triangle-exclamation'} aria-hidden="true" />
+                {location ? t('form.locationReady') : t('form.locationMissing')}
+            </p>
+            {loadError && <p className={cx('formError', 'formFieldFull')}>{loadError}</p>}
+            <div className={cx('formActions', 'formFieldFull')}>
+                {inModal ? (
+                    <button type="button" className={cx('btnSecondary')} onClick={() => onDone?.()}>{t('form.cancel')}</button>
+                ) : (
+                    <button type="button" className={cx('btnSecondary')} onClick={() => window.history.back()}>{t('form.cancel')}</button>
+                )}
+                <button type="submit" className={cx('btnPrimary')} disabled={loading || saving || Boolean(loadError)}>
+                    {saving && <i className="fas fa-spinner fa-spin" aria-hidden="true" />}
+                    <i className="fas fa-floppy-disk" aria-hidden="true" />{t('form.save')}
+                </button>
+            </div>
+        </form>
+    );
 
-        const method = path.includes('/checks/create') ? 'POST' : 'PUT';
-        if (location.latitude === 21.233664 && location.longitude === 105.938944) {
-            saveTimeKeeping(user, day, time, message, method);
-        }
-    };
-
-    const clickAddTimeKeeping = async () => {
-        handleCheck();
-    };
-
-    //đóng alert
-    const clickClose = () => {
-        const alert = document.querySelector(`.${cx('alert')}`);
-        alert.classList.add(`${cx('hidden')}`);
-    };
-
-    const handleSubmitForm = (e) => {
-        e.preventDefault();
-    };
+    if (inModal) return formContent;
 
     return (
-        <>
-            <div className={cx('content-wrapper')}>
-                <section className={cx('content')}>
-                    <div className={cx('container-fluid')}>
-                        <section className={cx('content-header')}>
-                            <h1>
-                                {t('common.Check in')}
-                                <small>{path.includes('/checks/create') ? `${t('common.button.create')}` : `${t('common.Edit')}`}</small>
-                            </h1>
-                        </section>
-                        <div className={cx('row', 'no-gutters')}>
-                            <div className={cx('pc-12', 'm-12', 't-12')}>
-                                <div className={cx('card')}>
-                                    <div className={cx('card-header')}>
-                                        <p className={cx('card-title')}>{t('common.Required field')}</p>
-                                    </div>
-
-                                    <form onSubmit={(e) => handleSubmitForm(e)} id="formReset">
-                                        <div className={cx('card-body')}>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4')}>
-                                                    {t('common.Name')}
-                                                    <span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <LibrarySelect id="user_id" className={cx('form-control', 'select')}>
-                                                        {user.map((item) => (
-                                                            <option data-vacationhours={item.employee.vacationHours} key={item.id} value={item.employee.id}>
-                                                                {item.employee.name}
-                                                            </option>
-                                                        ))}
-                                                    </LibrarySelect>
-                                                </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4')}>
-                                                    {t('common.Time')}
-                                                    <span className={cx('text-red')}> *</span>{' '}
-                                                </label>
-                                                <div className={cx('pc-5', 'm-5', 't-5')}>
-                                                    <div className={cx('input-group')}>
-                                                        <input className={cx('form-control')} type="date" id="start" defaultValue={day} disabled />
-                                                    </div>
-                                                </div>
-                                                <div className={cx('pc-3', 'm-3', 't-3')}>
-                                                    <div className={cx('input-group', 'date')}>
-                                                        <input className={cx('form-control')} type="text" id="time" defaultValue={time} disabled />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4')}>{t('common.Note')}</label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <textarea className={cx('form-control', 'message')} rows="6" placeholder=""></textarea>
-                                                </div>
-                                            </div>
-                                            <div className={cx('alert')}>
-                                                <ul className={cx('pc-11', 't-11', 'm-11')}>
-                                                    <li className={cx('alert-content')}></li>
-                                                </ul>
-                                                <button type="button" className={cx('close')} onClick={clickClose}>
-                                                    ×
-                                                </button>
-                                            </div>
-                                            <div className={cx('text-center')}>
-                                                {path.includes('/checks/create') ? (
-                                                    <button type="submit" className={cx('btn', 'btn-success')} onClick={clickAddTimeKeeping}>
-                                                        {t('common.button.create')}
-                                                    </button>
-                                                ) : (
-                                                    <button type="submit" className={cx('btn', 'btn-info')} onClick={clickAddTimeKeeping}>
-                                                        {t('common.button.save')}
-                                                    </button>
-                                                )}
-                                                <button type="reset" className={cx('btn', 'btn-danger')}>
-                                                    {t('common.button.confluent')}
-                                                </button>
-
-                                                <a href={routes.checks}>
-                                                    <button type="button" className={cx('btn', 'btn-default')}>
-                                                        {t('common.button.exit')}
-                                                    </button>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-        </>
+        <div className={cx('hrmPage')}>
+            <PageHeader
+                eyebrow={t('eyebrow')}
+                title={t(isEdit ? 'form.titleEdit' : 'form.titleCreate')}
+                description={t('form.subtitle')}
+            />
+            <section className={cx('section')}>
+                {loading ? <p className={cx('formHint')}>{t('form.subtitle')}</p> : formContent}
+            </section>
+        </div>
     );
 }
+
+export default Create;

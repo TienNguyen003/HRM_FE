@@ -1,6 +1,7 @@
 import classNames from 'classnames/bind';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
 
 import styles from '../../create.module.scss';
 import routes from '../../../../config/routes';
@@ -66,11 +67,14 @@ function Leave() {
 
             const data = await response.json();
             if (data.code === 303) {
-                alert('Cập nhật thành công!');
+                toast.success('Cập nhật thành công!');
                 setIsStatus((pre) => !pre);
-            } else alert(data.messages);
+            } else {
+                toast.error(data.messages || data.message || 'Cập nhật thất bại!');
+            }
         } catch (error) {
             console.log(error);
+            toast.error('Cập nhật thất bại!');
         }
     };
 

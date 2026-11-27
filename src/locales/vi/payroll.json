@@ -71,7 +71,11 @@
         "selectSalaryType": "Vui lòng chọn loại lương.",
         "tableNameRequired": "Vui lòng nhập tên bảng lương.",
         "formulaNameRequired": "Vui lòng nhập tên công thức.",
-        "expressionRequired": "Vui lòng nhập biểu thức."
+        "expressionRequired": "Vui lòng nhập biểu thức.",
+        "formula_empty": "Vui lòng nhập biểu thức.",
+        "formula_characters": "Biểu thức chứa ký tự không hợp lệ.",
+        "formula_parentheses": "Dấu ngoặc đơn không cân bằng.",
+        "formula_identifier": "Biến hoặc hàm không hợp lệ: {{token}}."
     },
     "modals": {
         "monthly": {
@@ -116,8 +120,11 @@
         "descriptionPlaceholder": "Mô tả (không bắt buộc)",
         "tableNamePlaceholder": "VD: Bảng lương phòng kỹ thuật",
         "expression": "Biểu thức *",
-        "expressionPlaceholder": "VD: BASIC + ALLOWANCE - TAX",
-        "expressionHint": "Sử dụng ký hiệu danh mục như BASIC, ALLOWANCE, TAX. Toán tử hỗ trợ: +, -, *, /, (, )"
+        "expressionPlaceholder": "VD: basic + allowances + overtime - advance - unpaidLeave",
+        "expressionHint": "Toán tử: + - * / (), dấu trừ một ngôi. Ví dụ: (basic + allowances) * 1.1 - max(advance, 0). Frontend chỉ gợi ý/kiểm tra cơ bản; backend là nơi tính toán.",
+        "formulaNamePlaceholder": "VD: Tính lương thực lãnh",
+        "formulaVariables": "Biến: basic, allowances, overtime, advance, unpaidLeave, deductions, overtimeHours, leaveDays, standardHours (174), overtimeRate (1.5), workingDays (22).",
+        "formulaFunctions": "Hàm được phép: min(a,b), max(a,b), abs(a), round(a). Không cho phép hàm tuỳ ý hoặc code."
     },
     "confirm": {
         "deleteCategory": "Xóa danh mục lương",
@@ -177,6 +184,70 @@
         "edit": "Sửa",
         "delete": "Xóa",
         "view": "Xem",
-        "viewDetails": "Xem chi tiết"
+        "viewDetails": "Xem chi tiết",
+        "close": "Đóng"
+    },
+    "payrollTable": {
+        "title": "Bảng lương · {{month}}",
+        "formula": "Mỗi nhân viên có thể được gán công thức riêng. Backend tính toán và trả về số thực lãnh; frontend chỉ hiển thị. Cột \"Công thức áp dụng\" cho biết công thức nào được dùng.",
+        "defaultFormula": "Công thức mặc định",
+        "formulaApplied": "Đã áp dụng",
+        "formulaFallback": "Dùng công thức mặc định",
+        "formulaFallbackNote": "Công thức lương không hợp lệ, dùng công thức mặc định",
+        "month": "Tháng",
+        "department": "Phòng ban",
+        "allDepartments": "Tất cả phòng ban",
+        "run": "Đợt lương",
+        "noRun": "Chưa có đợt lương tháng này",
+        "createRun": "Tạo đợt",
+        "approve": "Duyệt đợt",
+        "recalculate": "Tính lại",
+        "caption": "Bảng lương tháng, {{count}} dòng",
+        "payslipsTitle": "Phiếu lương",
+        "payslipsCaption": "Phiếu lương, {{count}} dòng",
+        "payslipsEmptyTitle": "Chưa có phiếu lương",
+        "payslipsEmptyDescription": "Duyệt đợt lương để sinh phiếu lương cho tháng này.",
+        "emptyTitle": "Không có dữ liệu lương tháng này",
+        "emptyDescription": "Chọn tháng có dữ liệu lương hoặc điều chỉnh bộ lọc phòng ban.",
+        "noComponents": "Không có thành phần lương",
+        "forbiddenTitle": "Không có quyền xem bảng lương",
+        "forbiddenDescription": "Cần quyền PAYROLL_VIEW để mở màn hình này.",
+        "columns": {
+            "employee": "Nhân viên",
+            "basic": "Lương cơ bản",
+            "allowances": "Phụ cấp",
+            "overtime": "Tăng ca",
+            "advance": "Ứng lương",
+            "unpaidLeave": "Nghỉ không lương",
+            "deductions": "Khấu trừ",
+            "net": "Thực lãnh",
+            "formula": "Công thức áp dụng",
+            "overtimeHours": "Giờ tăng ca",
+            "leaveDays": "Ngày nghỉ không lương",
+            "note": "Ghi chú",
+            "payslip": "Phiếu lương",
+            "details": "Chi tiết"
+        },
+        "toasts": {
+            "runCreated": "Đã tạo đợt lương.",
+            "runApproved": "Đã duyệt đợt lương, phiếu lương đã được sinh.",
+            "recalculated": "Đã tính lại phiếu lương.",
+            "failed": "Yêu cầu thất bại. {{message}}"
+        },
+        "modal": {
+            "title": "Tạo đợt lương",
+            "amount": "Lương cơ bản dự phòng",
+            "amountHint": "Chỉ dùng cho nhân viên chưa có bản ghi lương. Đây không phải số tiền thực lãnh."
+        },
+        "detail": {
+            "title": "Chi tiết lương · {{name}}",
+            "formulaSection": "Công thức áp dụng",
+            "componentsSection": "Thành phần lương",
+            "payslipSection": "Phiếu lương",
+            "status": "Trạng thái",
+            "componentName": "Thành phần",
+            "componentType": "Loại",
+            "componentAmount": "Số tiền"
+        }
     }
 }

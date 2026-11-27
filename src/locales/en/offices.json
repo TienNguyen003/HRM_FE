@@ -1,5 +1,10 @@
 {
+    "errors": {
+        "departmentExisted": "A department with this name already exists. Please choose another name.",
+        "officeInUse": "This office still has departments or employees, so it cannot be deleted."
+    },
     "common": {
+        "Actions": "Actions",
         "confirmDelete": "Are you sure you want to delete?",
         "success": "Success",
         "nameRequired": "Name is required.",
@@ -68,15 +73,47 @@
         "create": "Add new",
         "edit": "Edit",
         "parent": "Parent office",
+        "parentPlaceholder": "Select an office",
         "name": "Department name",
         "shortName": "Short name"
     },
     "setup": {
         "title": "Settings",
+        "titlePage": "Working hours",
+        "eyebrow": "Time",
+        "description": "Configure working time slots for each day of the week.",
         "workingTime": "Working time",
+        "subtitle": "Adjust the start and end time of every slot.",
         "startTime": "Start time",
         "endTime": "End time",
         "update": "Update",
-        "maxSlots": "A maximum of 4 time slots per day is allowed"
+        "refresh": "Refresh",
+        "reset": "Discard changes",
+        "addSlot": "Add time slot",
+        "removeSlot": "Remove time slot",
+        "noSlots": "No time slots for this day yet.",
+        "slotCount": "{{count}} time slot",
+        "maxSlots": "Up to {{max}} time slots per day",
+        "invalidRange": "The end time must be after the start time.",
+        "saved": "Working hours updated successfully.",
+        "saveError": "Unable to save working hours. Please try again.",
+        "loadError": "Unable to load working hours configuration.",
+        "loadErrorTitle": "Unable to load working hours",
+        "emptyTitle": "No working hours configured",
+        "emptyDescription": "Add a time slot to start setting up the schedule.",
+        "metrics": {
+            "days": { "label": "Scheduled days", "detail": "Days with time slots" },
+            "slots": { "label": "Total slots", "detail": "Slots across the week" },
+            "hours": { "label": "Hours / week", "detail": "From configured slots" }
+        },
+        "days": {
+            "monday": "Monday",
+            "tuesday": "Tuesday",
+            "wednesday": "Wednesday",
+            "thursday": "Thursday",
+            "friday": "Friday",
+            "saturday": "Saturday",
+            "sunday": "Sunday"
+        }
     }
 }

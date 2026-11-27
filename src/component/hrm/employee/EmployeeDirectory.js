@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import routes from '../../../config/routes';
 import { useAuth } from '../../../untils/AuthContext';
-import { hrmService } from '../../../services/hrmService';
+import { hrmService, isFormulaNotExistedError } from '../../../services/hrmService';
 import { ColumnToggle, ConfirmDialog, ErrorState, LoadingState, MetricCard, PageHeader, PaginationBar } from '../common/ui';
 import EmployeeFilters from './EmployeeFilters';
 import EmployeeForm, { EMPTY_EMPLOYEE_FORM } from './EmployeeForm';
@@ -70,7 +70,15 @@ const toFormValue = (employee) => ({
     emergencyName: employee.emergencyContact?.name || '',
     emergencyRelation: employee.emergencyContact?.relation || 'Family',
     emergencyPhone: employee.emergencyContact?.phone || '',
+    formulaId: employee.formulaId ?? '',
 });
+
+/** Form selects keep string values; the API expects a number or null. */
+const toFormulaId = (value) => {
+    if (value === '' || value === null || value === undefined) return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+};
 
 export default function EmployeeDirectory() {
     const { state, redirectLogin, checkRolePermission } = useAuth();
@@ -82,6 +90,7 @@ export default function EmployeeDirectory() {
     const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: 10 });
     const [summary, setSummary] = useState({});
     const [options, setOptions] = useState({ departments: [], positions: [], locations: [], employmentTypes: [], statuses: [] });
+    const [formulaOptions, setFormulaOptions] = useState([]);
     const [filters, setFilters] = useState(defaultFilters);
     const [sort, setSort] = useState('name');
     const [sortDirection, setSortDirection] = useState('asc');
@@ -145,6 +154,18 @@ export default function EmployeeDirectory() {
         load();
     }, [load, redirectLogin, state.isAuthenticated]);
 
+    // Formula catalogue is independent of the employee filters, so fetch it once.
+    useEffect(() => {
+        if (!state.isAuthenticated) return undefined;
+        let active = true;
+        hrmService.getSalaryFormulaOptions().then((list) => {
+            if (active) setFormulaOptions(list || []);
+        }).catch(() => {
+            // The dropdown stays usable with just the current assignment.
+        });
+        return () => { active = false; };
+    }, [state.isAuthenticated]);
+
 
     /* ------------------------------------------------------------ actions -- */
 
@@ -201,7 +222,11 @@ export default function EmployeeDirectory() {
 
     const openCreate = () => {
         setEditing(null);
-        setForm(EMPTY_EMPLOYEE_FORM);
+        setForm({
+            ...EMPTY_EMPLOYEE_FORM,
+            department: options.departments?.[0] || EMPTY_EMPLOYEE_FORM.department,
+            location: options.locations?.[0] || '',
+        });
         setFormErrors({});
         setModalOpen(true);
     };
@@ -244,20 +269,36 @@ export default function EmployeeDirectory() {
     const handleSubmit = async (event) => {
         event.preventDefault();
         if (!validate()) return;
+        const payload = { ...form };
+        const nextFormulaId = toFormulaId(form.formulaId);
+        if (nextFormulaId !== undefined) {
+            if (editing) {
+                // Only send formulaId when it actually changed: omitting it tells
+                // the backend to keep the current assignment, null removes it.
+                const previousFormulaId = editing.formulaId ?? null;
+                if (nextFormulaId !== previousFormulaId) payload.formulaId = nextFormulaId;
+                else delete payload.formulaId;
+            } else if (nextFormulaId !== null) {
+                payload.formulaId = nextFormulaId;
+            }
+        }
+        if (nextFormulaId === undefined) delete payload.formulaId;
+
         setSubmitting(true);
         try {
             if (editing) {
-                await hrmService.updateEmployee(editing.id, form);
+                await hrmService.updateEmployee(editing.id, payload);
                 toast.success(t('toast.updated'));
             } else {
-                await hrmService.createEmployee(form);
+                await hrmService.createEmployee(payload);
                 toast.success(t('toast.created'));
             }
             setModalOpen(false);
             setEditing(null);
             await load();
         } catch (submitError) {
-            toast.error(t('toast.saveFailed'));
+            if (isFormulaNotExistedError(submitError)) toast.error(t('toast.formulaNotExisted'));
+            else toast.error(t('toast.saveFailed'));
         } finally {
             setSubmitting(false);
         }
@@ -367,6 +408,8 @@ export default function EmployeeDirectory() {
                 editing={editing}
                 form={form}
                 errors={formErrors}
+                options={options}
+                formulaOptions={formulaOptions}
                 submitting={submitting}
                 onChange={handleFormChange}
                 onClose={closeModal}

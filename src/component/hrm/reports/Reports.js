@@ -2,17 +2,30 @@ import { useCallback, useEffect, useState } from 'react';
 import classNames from 'classnames/bind';
 import { useTranslation } from 'react-i18next';
 
+import { useLocation } from 'react-router-dom';
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
 import { BarListChart, DonutChart, TrendChart } from '../common/charts';
 import { ErrorState, LoadingState, MetricCard, PageHeader } from '../common/ui';
+import PermissionGate from '../common/PermissionGate';
 import styles from '../hrm-pages.module.scss';
 
 const cx = classNames.bind(styles);
 
+const SCOPE_PERMISSIONS = {
+    '/reports/payroll': ['PAYROLL_VIEW'],
+    '/reports/attendance': ['ATT_VIEW'],
+    '/reports/leave': ['LEAVE_VIEW'],
+};
+
 export default function Reports() {
     const { t } = useTranslation(['reports', 'translation']);
-    const { state, redirectLogin } = useAuth();
+    const { state, redirectLogin, hasPermission } = useAuth();
+    const { pathname } = useLocation();
+    const scope = Object.keys(SCOPE_PERMISSIONS).find((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+    const required = scope ? SCOPE_PERMISSIONS[scope] : ['REPORT_VIEW'];
+    const canView = hasPermission(required);
+
     const [data, setData] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -21,21 +34,29 @@ export default function Reports() {
         setLoading(true);
         setError('');
         try {
-            setData(await hrmService.getReportsOverview());
+            if (scope) {
+                setData(await hrmService.getReport(scope.replace('/reports/', '')));
+            } else {
+                setData(await hrmService.getReportsOverview());
+            }
         } catch (loadError) {
-            setError(t('errors.load'));
+            setError(loadError?.message || t('errors.load'));
         } finally {
             setLoading(false);
         }
-    }, [t]);
+    }, [scope, t]);
 
     useEffect(() => {
         if (!state.isAuthenticated) {
             redirectLogin();
             return;
         }
-        load();
-    }, [load, redirectLogin, state.isAuthenticated]);
+        if (canView) load();
+    }, [canView, load, redirectLogin, state.isAuthenticated]);
+
+    if (!canView) {
+        return <PermissionGate permissions={required}><div /></PermissionGate>;
+    }
 
     if (loading) {
         return (

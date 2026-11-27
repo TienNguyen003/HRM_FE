@@ -63,6 +63,7 @@
   },
   "actions": {
     "refresh": "Refresh",
+    "manageRecords": "Manage records",
     "checkIn": "Check in",
     "checkOut": "Check out",
     "clearSelection": "Clear selection",

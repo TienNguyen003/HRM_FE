@@ -1,0 +1,56 @@
+.permissionGroups {
+    display: grid;
+    gap: var(--hrm-sp-3);
+}
+
+.permissionGroup {
+    padding: var(--hrm-sp-4);
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-lg);
+    background: var(--hrm-surface-2);
+}
+
+.permissionGroupTitle {
+    margin: 0 0 var(--hrm-sp-3);
+    color: var(--hrm-text);
+    font-size: var(--hrm-fs-md);
+    font-weight: var(--hrm-fw-semibold);
+}
+
+.permissionGrid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hrm-sp-2);
+}
+
+.permissionOption {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border: 1px solid var(--hrm-control-border);
+    border-radius: var(--hrm-r-sm);
+    background: var(--hrm-surface);
+    color: var(--hrm-text-2);
+    font-size: var(--hrm-fs-sm);
+    cursor: pointer;
+    transition:
+        border-color var(--hrm-dur-fast) var(--hrm-ease),
+        background var(--hrm-dur-fast) var(--hrm-ease),
+        color var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.permissionOption:hover {
+    border-color: var(--hrm-border-strong);
+}
+
+.permissionOption.checked {
+    border-color: var(--hrm-primary-border);
+    background: var(--hrm-primary-soft);
+    color: var(--hrm-primary-active);
+}
+
+.permissionOption input {
+    accent-color: var(--hrm-primary);
+    margin: 0;
+}

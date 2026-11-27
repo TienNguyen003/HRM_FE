@@ -46,6 +46,7 @@
         "updated": "Employee updated successfully.",
         "created": "Employee created successfully.",
         "saveFailed": "Failed to save employee.",
+        "formulaNotExisted": "Formula does not exist.",
         "removed": "Employee removed successfully.",
         "removeFailed": "Failed to remove employee."
     },

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
 import { EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar, SearchField, StatusBadge } from '../common/ui';
+import { allowedTransitions, notifyWorkflowError } from '../common/workflow';
 import { getRoleProfile } from '../dashboard/roleProfile';
 import styles from '../hrm-pages.module.scss';
 import LibrarySelect from '../common/LibrarySelect.js';
@@ -78,8 +79,8 @@ export default function HrRequests() {
             await hrmService.updateHrRequestStatus(id, status);
             toast.success(t('toasts.updated'));
             await load();
-        } catch {
-            toast.error(t('toasts.updateError'));
+        } catch (error) {
+            notifyWorkflowError(error, 'toasts.updateError', t);
         }
     };
 
@@ -114,9 +115,11 @@ export default function HrRequests() {
                                             <td>{item.employeeName}</td><td>{item.category}</td><td>{item.title}</td><td>{item.priority}</td><td><StatusBadge status={item.status} /></td><td>{item.submitted}</td>
                                             {canManage && (
                                                 <td>
-                                                    {item.status !== 'Resolved' && item.status !== 'Closed' && (
-                                                        <button type="button" className={cx('btnSecondary')} onClick={() => updateStatus(item.id, 'Resolved')}>{t('actions.resolve')}</button>
-                                                    )}
+                                                    <div className={cx('tableActions')}>
+                                                        {allowedTransitions('hrRequest', item.status).map((status) => (
+                                                            <button type="button" className={cx('btnSecondary')} key={status} onClick={() => updateStatus(item.id, status)}>{status}</button>
+                                                        ))}
+                                                    </div>
                                                 </td>
                                             )}
                                         </tr>
@@ -138,9 +141,11 @@ export default function HrRequests() {
                                         <div><dt>{t('columns.priority')}</dt><dd>{item.priority}</dd></div>
                                         <div><dt>{t('columns.submitted')}</dt><dd>{item.submitted}</dd></div>
                                     </dl>
-                                    {canManage && item.status !== 'Resolved' && item.status !== 'Closed' && (
+                                    {canManage && allowedTransitions('hrRequest', item.status).length > 0 && (
                                         <div className={cx('entityCardActions')}>
-                                            <button type="button" className={cx('btnPrimary')} onClick={() => updateStatus(item.id, 'Resolved')}><i className="fas fa-check" aria-hidden="true" />{t('actions.markResolved')}</button>
+                                            {allowedTransitions('hrRequest', item.status).map((status) => (
+                                                <button type="button" className={cx('btnPrimary')} key={status} onClick={() => updateStatus(item.id, status)}><i className="fas fa-check" aria-hidden="true" />{status}</button>
+                                            ))}
                                         </div>
                                     )}
                                 </article>

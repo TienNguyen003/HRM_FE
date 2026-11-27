@@ -1,0 +1,73 @@
+{
+    "eyebrow": "Thời gian",
+    "records": {
+        "title": "Bản ghi chấm công",
+        "subtitle": "Xem và quản lý các bản ghi vào / ra của nhân viên.",
+        "new": "Ghi nhận chấm công",
+        "refresh": "Làm mới",
+        "search": "Tìm kiếm",
+        "searchPlaceholder": "Tìm kiếm theo tên nhân viên...",
+        "allDepartments": "Tất cả phòng ban",
+        "clearFilters": "Xóa bộ lọc",
+        "delete": "Xóa",
+        "emptyTitle": "Không có bản ghi chấm công",
+        "emptyDescription": "Thử thay đổi bộ lọc hoặc ghi nhận bản ghi mới.",
+        "loadErrorTitle": "Không thể tải bản ghi chấm công",
+        "loadError": "Không thể tải dữ liệu chấm công. Vui lòng thử lại.",
+        "confirmDelete": "Bạn có chắc chắn muốn xóa bản ghi này?",
+        "deleted": "Đã xóa bản ghi chấm công.",
+        "deleteError": "Không thể xóa bản ghi chấm công."
+    },
+    "metrics": {
+        "total": { "label": "Tổng bản ghi", "detail": "Trang hiện tại" },
+        "checkIns": { "label": "Chấm công vào", "detail": "Bản ghi giờ vào" },
+        "checkOuts": { "label": "Chấm công ra", "detail": "Bản ghi giờ ra" },
+        "employees": { "label": "Nhân viên", "detail": "Có bản ghi trong trang" }
+    },
+    "columns": {
+        "no": "STT",
+        "employee": "Nhân viên",
+        "department": "Phòng ban",
+        "date": "Ngày",
+        "time": "Giờ",
+        "type": "Loại",
+        "note": "Ghi chú",
+        "actions": "Hành động"
+    },
+    "types": {
+        "checkIn": "Vào",
+        "checkOut": "Ra"
+    },
+    "form": {
+        "titleCreate": "Ghi nhận chấm công",
+        "titleEdit": "Chỉnh sửa bản ghi",
+        "subtitle": "Thông tin chấm công được ghi nhận kèm vị trí của bạn.",
+        "employee": "Nhân viên",
+        "selectEmployee": "Chọn nhân viên",
+        "date": "Ngày",
+        "time": "Giờ",
+        "note": "Ghi chú",
+        "notePlaceholder": "Nhập ghi chú (nếu có)",
+        "location": "Vị trí chấm công",
+        "locationReady": "Đã xác định vị trí của bạn.",
+        "locationMissing": "Không thể xác định vị trí. Vui lòng cho phép truy cập vị trí để chấm công.",
+        "save": "Lưu bản ghi",
+        "cancel": "Hủy",
+        "created": "Ghi nhận chấm công thành công.",
+        "updated": "Cập nhật bản ghi thành công.",
+        "saveError": "Không thể lưu bản ghi chấm công.",
+        "loadError": "Không thể tải bản ghi chấm công."
+    },
+    "calendar": {
+        "title": "Lịch chấm công",
+        "subtitle": "Xem chấm công, ngày nghỉ và phép của nhân viên theo tháng.",
+        "employee": "Nhân viên",
+        "refresh": "Làm mới",
+        "weekdays": ["T2", "T3", "T4", "T5", "T6", "T7", "CN"],
+        "checkIn": "Chấm công vào",
+        "checkOut": "Chấm công ra",
+        "holiday": "Ngày nghỉ",
+        "leave": "Nghỉ phép",
+        "loadError": "Không thể tải lịch chấm công."
+    }
+}

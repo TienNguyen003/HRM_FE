@@ -3,8 +3,6 @@ const routes = {
 
     login: '/login',
     role: '/roles',
-    roleCreate: '/roles/create',
-    roleEdit: '/roles/edit/:name',
 
     user: '/users',
     userDirectory: '/people/directory',
@@ -13,11 +11,7 @@ const routes = {
     userEdit: '/users/edit/:name',
     userRsPass: '/users/reset-password/:name',
     userBank: '/users/bank_account',
-    userBankCreate: '/users/bank_account/create',
-    userBankEdit: '/users/bank_account/edit/:name',
     userContracts: '/users/contracts',
-    userContractsCreate: '/users/contracts/create',
-    userContractsEdit: '/users/contracts/edit/:name',
     userChangePass: '/users/change-pass',
 
     leave: '/day_off_letters',
@@ -28,15 +22,10 @@ const routes = {
     leaveHs: '/day_off_letters/sabbatical_leave_logs',
 
     checks: '/checks',
-    checkCreate: '/checks/create',
-    checkEdit: '/checks/edit/:name',
     checkCalendar: '/checks/calendar',
 
     advances: '/advances',
-    advanceCreate: '/advances/create',
-    advanceEdit: '/advances/edit/:name',
     advanceApprovals: '/advances/approvals',
-    advanceApprovalsEdit: '/advances/approvals/edit/:name',
 
     salary: '/salary',
     salaryCreate: '/salary/create',
@@ -55,11 +44,7 @@ const routes = {
     salaryFormulasEdit: '/salary/formulas/edit/:name',
 
     holidays: '/holidays',
-    holidaysCreate: '/holidays/create',
-    holidaysEdit: '/holidays/edit/:name',
     holidayDayOff: '/holidays/day_off',
-    holidayDayOffCreate: '/holidays/day_off/create',
-    holidayDayOffEdit: '/holidays/day_off/edit/:name',
 
     offices: '/offices',
     officesCreate: '/offices/create',
@@ -71,6 +56,7 @@ const routes = {
 
     checkcv: '/check-cv',
     listcv: '/list-cv',
+    candidateScoring: '/cv/assess/:candidateId',
 
     organization: '/organization',
     recruitment: '/recruitment',
@@ -78,7 +64,14 @@ const routes = {
     notifications: '/notifications',
 
     reports: '/reports',
+    reportsPayroll: '/reports/payroll',
+    reportsAttendance: '/reports/attendance',
+    reportsLeave: '/reports/leave',
     dashboard: '/dashboard',
+    dashboardStats: '/dashboard/stats',
+    tasks: '/tasks',
+    myTasks: '/tasks/me',
+    documents: '/documents',
     attendance: '/attendance',
     leaveManagement: '/leave-management',
     people: '/people',

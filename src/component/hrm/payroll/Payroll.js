@@ -5,11 +5,12 @@ import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 import { useAuth } from '../../../untils/AuthContext';
-import { hrmService } from '../../../services/hrmService';
+import { hrmService, SALARY_PAGE_SIZE } from '../../../services/hrmService';
 import { ColumnToggle, ConfirmDialog, EmptyState, ErrorState, LoadingState, Modal, PageHeader, PaginationBar, SearchField, StatusBadge, Tabs } from '../common/ui';
 import styles from '../hrm-pages.module.scss';
 import { formatVND } from '../common/ui';
 import LibrarySelect from '../common/LibrarySelect.js';
+import PayrollTableWorkspace from './PayrollTableWorkspace.js';
 
 const cx = classNames.bind(styles);
 
@@ -17,6 +18,34 @@ const salaryTypeLabel = (t, value) => t(value === 'Fixed Salary' ? 'salaryTypes.
 
 const emptyMonthly = { employeeId: '', month: '', categoryId: '', amount: 0 };
 const emptyFixed = { employeeId: '', categoryId: '', amount: 0 };
+
+const FORMULA_VARIABLES = ['basic', 'allowances', 'overtime', 'advance', 'unpaidLeave', 'deductions', 'overtimeHours', 'leaveDays', 'standardHours', 'overtimeRate', 'workingDays'];
+const FORMULA_FUNCTIONS = ['min', 'max', 'abs', 'round'];
+const FORMULA_TOKEN_PATTERN = /[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?|[+\-*/(),]/g;
+
+/**
+ * Lightweight syntax hint check; the backend is still the source of truth.
+ * Rejects arbitrary identifiers (e.g. code-style calls) and malformed input.
+ */
+const validateFormulaExpression = (value) => {
+    const expression = String(value || '').trim();
+    if (!expression) return { key: 'empty' };
+    const compact = expression.replace(/\s+/g, '');
+    const tokens = compact.match(FORMULA_TOKEN_PATTERN) || [];
+    if (tokens.join('') !== compact) return { key: 'characters' };
+    let depth = 0;
+    for (const token of tokens) {
+        if (token === '(') depth += 1;
+        else if (token === ')') {
+            depth -= 1;
+            if (depth < 0) return { key: 'parentheses' };
+        } else if (/^[A-Za-z_]/.test(token) && !FORMULA_VARIABLES.includes(token) && !FORMULA_FUNCTIONS.includes(token)) {
+            return { key: 'identifier', token };
+        }
+    }
+    if (depth !== 0) return { key: 'parentheses' };
+    return null;
+};
 
 const resolveTabFromPath = (pathname) => {
     if (pathname.includes('/salary/dynamic_values')) return 'monthly';
@@ -43,26 +72,23 @@ export default function Payroll() {
     const [monthlyItems, setMonthlyItems] = useState([]);
     const [fixedItems, setFixedItems] = useState([]);
     const [categories, setCategories] = useState([]);
-    const [tables, setTables] = useState([]);
     const [formulas, setFormulas] = useState([]);
     const [employees, setEmployees] = useState([]);
 
-    const [monthlyPagination, setMonthlyPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: 10 });
-    const [fixedPagination, setFixedPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: 10 });
-    const [categoryPagination, setCategoryPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: 10 });
-    const [tablePagination, setTablePagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: 10 });
-    const [formulaPagination, setFormulaPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: 10 });
+    const [monthlyPagination, setMonthlyPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: SALARY_PAGE_SIZE });
+    const [fixedPagination, setFixedPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: SALARY_PAGE_SIZE });
+    const [categoryPagination, setCategoryPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: SALARY_PAGE_SIZE });
+    const [formulaPagination, setFormulaPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: SALARY_PAGE_SIZE });
 
-    const [monthlyFilters, setMonthlyFilters] = useState({ search: '', employeeId: '', categoryId: '', month: '' });
-    const [fixedFilters, setFixedFilters] = useState({ search: '', employeeId: '', categoryId: '' });
-    const [categoryFilters, setCategoryFilters] = useState({ search: '', type: '' });
+    // Keys match the salary API filters (pageNumber is added by load()).
+    const [monthlyFilters, setMonthlyFilters] = useState({ name: '', id: '', wageCategories: '', time: '' });
+    const [fixedFilters, setFixedFilters] = useState({ name: '', id: '', wageCategories: '' });
+    const [categoryFilters, setCategoryFilters] = useState({ name: '', salaryType: '' });
 
     const [monthlyPage, setMonthlyPage] = useState(1);
     const [fixedPage, setFixedPage] = useState(1);
     const [categoryPage, setCategoryPage] = useState(1);
-    const [tablePage, setTablePage] = useState(1);
     const [formulaPage, setFormulaPage] = useState(1);
-    const [pageSize, setPageSize] = useState(10);
 
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
@@ -75,26 +101,22 @@ export default function Payroll() {
     const [submitting, setSubmitting] = useState(false);
     const [confirmTarget, setConfirmTarget] = useState(null);
     const [deleting, setDeleting] = useState(false);
-    const [tableDetail, setTableDetail] = useState(null);
-    const [tableDetailLoading, setTableDetailLoading] = useState(false);
 
     const canManageMonthly = checkRolePermission(permissions, ['SAUP_ADD', 'SAUP_EDIT', 'SAUP_DELETE']);
     const canManageFixed = checkRolePermission(permissions, ['SAFI_ADD', 'SAFI_EDIT', 'SAFI_DELETE']);
     const canManageCategories = checkRolePermission(permissions, ['CATG_ADD', 'CATG_EDIT', 'CATG_DELETE']);
-    const canManageTables = checkRolePermission(permissions, ['SALA_ADD', 'SALA_EDIT', 'SALA_DELETE']);
     const canManageFormulas = checkRolePermission(permissions, ['CALC_ADD', 'CALC_EDIT', 'CALC_DELETE']);
 
     const load = useCallback(async () => {
         setLoading(true);
         setError('');
         try {
-            const [directory, monthlyRes, fixedRes, catRes, tableRes, formulaRes] = await Promise.all([
+            const [directory, monthlyRes, fixedRes, catRes, formulaRes] = await Promise.all([
                 hrmService.getEmployeeDirectory({ pageSize: 500 }),
-                hrmService.getMonthlySalary({ ...monthlyFilters, page: monthlyPage, pageSize }),
-                hrmService.getFixedSalary({ ...fixedFilters, page: fixedPage, pageSize }),
-                hrmService.getSalaryCategories({ ...categoryFilters, page: categoryPage, pageSize }),
-                hrmService.getSalaryTables({ page: tablePage, pageSize }),
-                hrmService.getSalaryFormulas({ page: formulaPage, pageSize }),
+                hrmService.getMonthlySalary({ ...monthlyFilters, pageNumber: monthlyPage }),
+                hrmService.getFixedSalary({ ...fixedFilters, pageNumber: fixedPage }),
+                hrmService.getSalaryCategories({ ...categoryFilters, pageNumber: categoryPage }),
+                hrmService.getSalaryFormulas({ pageNumber: formulaPage }),
             ]);
             setEmployees(directory.items || []);
             setMonthlyItems(monthlyRes.items || []);
@@ -103,8 +125,6 @@ export default function Payroll() {
             setFixedPagination({ page: fixedRes.page, totalPages: fixedRes.totalPages, total: fixedRes.total, from: fixedRes.from, to: fixedRes.to, pageSize: fixedRes.pageSize });
             setCategories(catRes.items || []);
             setCategoryPagination({ page: catRes.page, totalPages: catRes.totalPages, total: catRes.total, from: catRes.from, to: catRes.to, pageSize: catRes.pageSize });
-            setTables(tableRes.items || []);
-            setTablePagination({ page: tableRes.page, totalPages: tableRes.totalPages, total: tableRes.total, from: tableRes.from, to: tableRes.to, pageSize: tableRes.pageSize });
             setFormulas(formulaRes.items || []);
             setFormulaPagination({ page: formulaRes.page, totalPages: formulaRes.totalPages, total: formulaRes.total, from: formulaRes.from, to: formulaRes.to, pageSize: formulaRes.pageSize });
         } catch (loadError) {
@@ -112,7 +132,7 @@ export default function Payroll() {
         } finally {
             setLoading(false);
         }
-    }, [monthlyFilters, monthlyPage, fixedFilters, fixedPage, categoryFilters, categoryPage, tablePage, formulaPage, pageSize, t]);
+    }, [monthlyFilters, monthlyPage, fixedFilters, fixedPage, categoryFilters, categoryPage, formulaPage, t]);
 
     useEffect(() => {
         if (!state.isAuthenticated) {
@@ -137,13 +157,13 @@ export default function Payroll() {
 
     const resetFilters = (tabName) => {
         if (tabName === 'monthly') {
-            setMonthlyFilters({ search: '', employeeId: '', categoryId: '', month: '' });
+            setMonthlyFilters({ name: '', id: '', wageCategories: '', time: '' });
             setMonthlyPage(1);
         } else if (tabName === 'fixed') {
-            setFixedFilters({ search: '', employeeId: '', categoryId: '' });
+            setFixedFilters({ name: '', id: '', wageCategories: '' });
             setFixedPage(1);
         } else if (tabName === 'categories') {
-            setCategoryFilters({ search: '', type: '' });
+            setCategoryFilters({ name: '', salaryType: '' });
             setCategoryPage(1);
         }
     };
@@ -158,7 +178,6 @@ export default function Payroll() {
         if (type === 'monthly') setForm({ ...emptyMonthly, month: new Date().toISOString().slice(0, 7) });
         else if (type === 'fixed') setForm({ ...emptyFixed });
         else if (type === 'category') setForm({ name: '', symbol: '', type: 'Fixed Salary' });
-        else if (type === 'table') setForm({ name: '', description: '' });
         else if (type === 'formula') setForm({ name: '', expression: '', description: '' });
         setFormErrors({});
         setModalOpen(true);
@@ -173,10 +192,8 @@ export default function Payroll() {
             setForm({ employeeId: item.employeeId, categoryId: item.categoryId, amount: item.amount });
         } else if (type === 'category') {
             setForm({ name: item.name, symbol: item.symbol, type: item.salaryType });
-        } else if (type === 'table') {
-            setForm({ name: item.name, description: item.description });
         } else if (type === 'formula') {
-            setForm({ name: item.name, expression: item.expression, description: item.description });
+            setForm({ name: item.name, expression: item.expression || item.salaryFormula || '', description: item.description || '' });
         }
         setFormErrors({});
         setModalOpen(true);
@@ -210,11 +227,10 @@ export default function Payroll() {
             if (!form.name.trim()) next.name = t('validation.categoryNameRequired');
             if (!form.symbol.trim()) next.symbol = t('validation.symbolRequired');
             if (!form.type) next.type = t('validation.selectSalaryType');
-        } else if (modalType === 'table') {
-            if (!form.name.trim()) next.name = t('validation.tableNameRequired');
         } else if (modalType === 'formula') {
             if (!form.name.trim()) next.name = t('validation.formulaNameRequired');
-            if (!form.expression.trim()) next.expression = t('validation.expressionRequired');
+            const formulaIssue = validateFormulaExpression(form.expression);
+            if (formulaIssue) next.expression = t(`validation.formula_${formulaIssue.key}`, { token: formulaIssue.token || '' });
         }
         setFormErrors(next);
         return Object.keys(next).length === 0;
@@ -249,20 +265,18 @@ export default function Payroll() {
                     await hrmService.createSalaryCategory(form);
                     toast.success(t('toasts.categoryCreated'));
                 }
-            } else if (modalType === 'table') {
-                if (editingItem) {
-                    await hrmService.updateSalaryTable(editingItem.id, form);
-                    toast.success(t('toasts.tableUpdated'));
-                } else {
-                    await hrmService.createSalaryTable(form);
-                    toast.success(t('toasts.tableCreated'));
-                }
             } else if (modalType === 'formula') {
+                // The salary API expects `salaryFormula`, not the UI-only `expression`.
+                const payload = {
+                    name: form.name.trim(),
+                    salaryFormula: String(form.expression || '').trim(),
+                    description: form.description || '',
+                };
                 if (editingItem) {
-                    await hrmService.updateSalaryFormula(editingItem.id, form);
+                    await hrmService.updateSalaryFormula(editingItem.id, payload);
                     toast.success(t('toasts.formulaUpdated'));
                 } else {
-                    await hrmService.createSalaryFormula(form);
+                    await hrmService.createSalaryFormula(payload);
                     toast.success(t('toasts.formulaCreated'));
                 }
             }
@@ -286,8 +300,6 @@ export default function Payroll() {
                 await hrmService.deleteFixedSalary(confirmTarget.id);
             } else if (confirmTarget.type === 'category') {
                 await hrmService.deleteSalaryCategory(confirmTarget.id);
-            } else if (confirmTarget.type === 'table') {
-                await hrmService.deleteSalaryTable(confirmTarget.id);
             } else if (confirmTarget.type === 'formula') {
                 await hrmService.deleteSalaryFormula(confirmTarget.id);
             }
@@ -299,17 +311,6 @@ export default function Payroll() {
             toast.error(t('toasts.deleteFailed'));
         } finally {
             setDeleting(false);
-        }
-    };
-
-    const openTableDetail = async (table) => {
-        setTableDetailLoading(true);
-        try {
-            setTableDetail(await hrmService.getSalaryTableById(table.id));
-        } catch (err) {
-            toast.error(t('toasts.tableDetailFailed'));
-        } finally {
-            setTableDetailLoading(false);
         }
     };
 
@@ -329,10 +330,6 @@ export default function Payroll() {
         { id: 'symbol', label: t('columns.symbol') },
         { id: 'type', label: t('columns.type') },
     ];
-    const tableColumns = [
-        { id: 'name', label: t('columns.name'), locked: true },
-        { id: 'description', label: t('columns.description') },
-    ];
     const formulaColumns = [
         { id: 'name', label: t('columns.name'), locked: true },
         { id: 'expression', label: t('columns.expression') },
@@ -342,7 +339,6 @@ export default function Payroll() {
     const [visibleMonthlyColumns, setVisibleMonthlyColumns] = useState(monthlyColumns.map(c => c.id));
     const [visibleFixedColumns, setVisibleFixedColumns] = useState(fixedColumns.map(c => c.id));
     const [visibleCategoryColumns, setVisibleCategoryColumns] = useState(categoryColumns.map(c => c.id));
-    const [visibleTableColumns, setVisibleTableColumns] = useState(tableColumns.map(c => c.id));
     const [visibleFormulaColumns, setVisibleFormulaColumns] = useState(formulaColumns.map(c => c.id));
 
     const renderTabContent = () => {
@@ -350,24 +346,24 @@ export default function Payroll() {
             return (
                 <>
                     <div className={cx('toolbar')}>
-                        <SearchField value={monthlyFilters.search} onChange={(v) => setFilter('monthly', 'search', v)} placeholder={t('searchPlaceholder')} />
+                        <SearchField value={monthlyFilters.name} onChange={(v) => setFilter('monthly', 'name', v)} placeholder={t('searchPlaceholder')} />
                         <label className={cx('selectField')}>
                             <span>{t('filters.employee')}</span>
-                            <LibrarySelect value={monthlyFilters.employeeId} onChange={(e) => setFilter('monthly', 'employeeId', e.target.value)}>
+                            <LibrarySelect value={monthlyFilters.id} onChange={(e) => setFilter('monthly', 'id', e.target.value)}>
                                 <option value="">{t('filters.allEmployees')}</option>
                                 {employees.map((emp) => <option key={emp.id} value={emp.id}>{emp.name} ({emp.id})</option>)}
                             </LibrarySelect>
                         </label>
                         <label className={cx('selectField')}>
                             <span>{t('filters.category')}</span>
-                            <LibrarySelect value={monthlyFilters.categoryId} onChange={(e) => setFilter('monthly', 'categoryId', e.target.value)}>
+                            <LibrarySelect value={monthlyFilters.wageCategories} onChange={(e) => setFilter('monthly', 'wageCategories', e.target.value)}>
                                 <option value="">{t('filters.allCategories')}</option>
                                 {categories.filter(c => c.salaryType === 'Monthly Salary').map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                             </LibrarySelect>
                         </label>
                         <label className={cx('selectField')}>
                             <span>{t('filters.month')}</span>
-                            <input type="month" value={monthlyFilters.month} onChange={(e) => setFilter('monthly', 'month', e.target.value)} />
+                            <input type="month" value={monthlyFilters.time} onChange={(e) => setFilter('monthly', 'time', e.target.value)} />
                         </label>
                         {(activeMonthlyFilters > 0) && (
                             <div className={cx('toolbarActions')}>
@@ -379,7 +375,7 @@ export default function Payroll() {
                     {loading ? <LoadingState rows={6} /> : error ? <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} /> : monthlyItems.length === 0 ? <EmptyState title={t('states.monthlyEmptyTitle')} description={t('states.monthlyEmptyDescription')} icon="fas fa-calendar-alt" action={canManageMonthly && <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('monthly')}><i className="fas fa-plus" />{t('actions.add')}</button>} /> : (
                         <>
                             <MonthlySalaryTable items={monthlyItems} visibleColumns={visibleMonthlyColumns} onEdit={(item) => openEdit('monthly', item)} onDelete={(item) => setConfirmTarget({ ...item, type: 'monthly' })} canEdit={canManageMonthly} canDelete={canManageMonthly} />
-                            <PaginationBar page={monthlyPagination.page} totalPages={monthlyPagination.totalPages} total={monthlyPagination.total} from={monthlyPagination.from} to={monthlyPagination.to} pageSize={monthlyPagination.pageSize} onPageChange={setMonthlyPage} onPageSizeChange={(v) => { setPageSize(v); setMonthlyPage(1); }} />
+                            <PaginationBar page={monthlyPagination.page} totalPages={monthlyPagination.totalPages} total={monthlyPagination.total} from={monthlyPagination.from} to={monthlyPagination.to} pageSize={monthlyPagination.pageSize} onPageChange={setMonthlyPage} />
                         </>
                     )}
                 </>
@@ -390,17 +386,17 @@ export default function Payroll() {
             return (
                 <>
                     <div className={cx('toolbar')}>
-                        <SearchField value={fixedFilters.search} onChange={(v) => setFilter('fixed', 'search', v)} placeholder={t('searchPlaceholder')} />
+                        <SearchField value={fixedFilters.name} onChange={(v) => setFilter('fixed', 'name', v)} placeholder={t('searchPlaceholder')} />
                         <label className={cx('selectField')}>
                             <span>{t('filters.employee')}</span>
-                            <LibrarySelect value={fixedFilters.employeeId} onChange={(e) => setFilter('fixed', 'employeeId', e.target.value)}>
+                            <LibrarySelect value={fixedFilters.id} onChange={(e) => setFilter('fixed', 'id', e.target.value)}>
                                 <option value="">{t('filters.allEmployees')}</option>
                                 {employees.map((emp) => <option key={emp.id} value={emp.id}>{emp.name} ({emp.id})</option>)}
                             </LibrarySelect>
                         </label>
                         <label className={cx('selectField')}>
                             <span>{t('filters.category')}</span>
-                            <LibrarySelect value={fixedFilters.categoryId} onChange={(e) => setFilter('fixed', 'categoryId', e.target.value)}>
+                            <LibrarySelect value={fixedFilters.wageCategories} onChange={(e) => setFilter('fixed', 'wageCategories', e.target.value)}>
                                 <option value="">{t('filters.allCategories')}</option>
                                 {categories.filter(c => c.salaryType === 'Fixed Salary').map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
                             </LibrarySelect>
@@ -415,7 +411,7 @@ export default function Payroll() {
                     {loading ? <LoadingState rows={6} /> : error ? <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} /> : fixedItems.length === 0 ? <EmptyState title={t('states.fixedEmptyTitle')} description={t('states.fixedEmptyDescription')} icon="fas fa-money-bill-wave" action={canManageFixed && <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('fixed')}><i className="fas fa-plus" />{t('actions.add')}</button>} /> : (
                         <>
                             <FixedSalaryTable items={fixedItems} visibleColumns={visibleFixedColumns} onEdit={(item) => openEdit('fixed', item)} onDelete={(item) => setConfirmTarget({ ...item, type: 'fixed' })} canEdit={canManageFixed} canDelete={canManageFixed} />
-                            <PaginationBar page={fixedPagination.page} totalPages={fixedPagination.totalPages} total={fixedPagination.total} from={fixedPagination.from} to={fixedPagination.to} pageSize={fixedPagination.pageSize} onPageChange={setFixedPage} onPageSizeChange={(v) => { setPageSize(v); setFixedPage(1); }} />
+                            <PaginationBar page={fixedPagination.page} totalPages={fixedPagination.totalPages} total={fixedPagination.total} from={fixedPagination.from} to={fixedPagination.to} pageSize={fixedPagination.pageSize} onPageChange={setFixedPage} />
                         </>
                     )}
                 </>
@@ -426,10 +422,10 @@ export default function Payroll() {
             return (
                 <>
                     <div className={cx('toolbar')}>
-                        <SearchField value={categoryFilters.search} onChange={(v) => setFilter('categories', 'search', v)} placeholder={t('searchCategoriesPlaceholder')} />
+                        <SearchField value={categoryFilters.name} onChange={(v) => setFilter('categories', 'name', v)} placeholder={t('searchCategoriesPlaceholder')} />
                         <label className={cx('selectField')}>
                             <span>{t('filters.type')}</span>
-                            <LibrarySelect value={categoryFilters.type} onChange={(e) => setFilter('categories', 'type', e.target.value)}>
+                            <LibrarySelect value={categoryFilters.salaryType} onChange={(e) => setFilter('categories', 'salaryType', e.target.value)}>
                                 <option value="">{t('filters.allTypes')}</option>
                                 <option value="Fixed Salary">{t('salaryTypes.fixed')}</option>
                                 <option value="Monthly Salary">{t('salaryTypes.monthly')}</option>
@@ -445,7 +441,7 @@ export default function Payroll() {
                     {loading ? <LoadingState rows={6} /> : error ? <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} /> : categories.length === 0 ? <EmptyState title={t('states.categoriesEmptyTitle')} description={t('states.categoriesEmptyDescription')} icon="fas fa-tags" action={canManageCategories && <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('category')}><i className="fas fa-plus" />{t('actions.add')}</button>} /> : (
                         <>
                             <CategoryTable items={categories} visibleColumns={visibleCategoryColumns} onEdit={(item) => openEdit('category', item)} onDelete={(item) => setConfirmTarget({ ...item, type: 'category' })} canEdit={canManageCategories} canDelete={canManageCategories} />
-                            <PaginationBar page={categoryPagination.page} totalPages={categoryPagination.totalPages} total={categoryPagination.total} from={categoryPagination.from} to={categoryPagination.to} pageSize={categoryPagination.pageSize} onPageChange={setCategoryPage} onPageSizeChange={(v) => { setPageSize(v); setCategoryPage(1); }} />
+                            <PaginationBar page={categoryPagination.page} totalPages={categoryPagination.totalPages} total={categoryPagination.total} from={categoryPagination.from} to={categoryPagination.to} pageSize={categoryPagination.pageSize} onPageChange={setCategoryPage} />
                         </>
                     )}
                 </>
@@ -453,19 +449,10 @@ export default function Payroll() {
         }
 
         if (tab === 'tables') {
-            return (
-                <>
-                    <div className={cx('toolbar')}>
-                        {canManageTables && <ColumnToggle columns={tableColumns} visible={visibleTableColumns} onToggle={setVisibleTableColumns} onReset={() => setVisibleTableColumns(tableColumns.map(c => c.id))} />}
-                    </div>
-                    {loading ? <LoadingState rows={6} /> : error ? <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} /> : tables.length === 0 ? <EmptyState title={t('states.tablesEmptyTitle')} description={t('states.tablesEmptyDescription')} icon="fas fa-table" action={canManageTables && <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('table')}><i className="fas fa-plus" />{t('actions.add')}</button>} /> : (
-                        <>
-                            <SalaryTableTable items={tables} visibleColumns={visibleTableColumns} onView={openTableDetail} onEdit={(item) => openEdit('table', item)} onDelete={(item) => setConfirmTarget({ ...item, type: 'table' })} canEdit={canManageTables} canDelete={canManageTables} />
-                            <PaginationBar page={tablePagination.page} totalPages={tablePagination.totalPages} total={tablePagination.total} from={tablePagination.from} to={tablePagination.to} pageSize={tablePagination.pageSize} onPageChange={setTablePage} onPageSizeChange={(v) => { setPageSize(v); setTablePage(1); }} />
-                        </>
-                    )}
-                </>
-            );
+            // `/api/salary_tables` is now only used for legacy salary records.
+            // The Bảng lương tab reads computed rows from `/api/hrm/payroll-table`
+            // and the payslips generated from approved payroll runs.
+            return <PayrollTableWorkspace employees={employees} />;
         }
 
         if (tab === 'formulas') {
@@ -477,7 +464,7 @@ export default function Payroll() {
                     {loading ? <LoadingState rows={6} /> : error ? <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} /> : formulas.length === 0 ? <EmptyState title={t('states.formulasEmptyTitle')} description={t('states.formulasEmptyDescription')} icon="fas fa-calculator" action={canManageFormulas && <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('formula')}><i className="fas fa-plus" />{t('actions.add')}</button>} /> : (
                         <>
                             <FormulaTable items={formulas} visibleColumns={visibleFormulaColumns} onEdit={(item) => openEdit('formula', item)} onDelete={(item) => setConfirmTarget({ ...item, type: 'formula' })} canEdit={canManageFormulas} canDelete={canManageFormulas} />
-                            <PaginationBar page={formulaPagination.page} totalPages={formulaPagination.totalPages} total={formulaPagination.total} from={formulaPagination.from} to={formulaPagination.to} pageSize={formulaPagination.pageSize} onPageChange={setFormulaPage} onPageSizeChange={(v) => { setPageSize(v); setFormulaPage(1); }} />
+                            <PaginationBar page={formulaPagination.page} totalPages={formulaPagination.totalPages} total={formulaPagination.total} from={formulaPagination.from} to={formulaPagination.to} pageSize={formulaPagination.pageSize} onPageChange={setFormulaPage} />
                         </>
                     )}
                 </>
@@ -491,7 +478,6 @@ export default function Payroll() {
         if (modalType === 'monthly') return editingItem ? t('modals.monthly.edit') : t('modals.monthly.create');
         if (modalType === 'fixed') return editingItem ? t('modals.fixed.edit') : t('modals.fixed.create');
         if (modalType === 'category') return editingItem ? t('modals.category.edit') : t('modals.category.create');
-        if (modalType === 'table') return editingItem ? t('modals.table.edit') : t('modals.table.create');
         if (modalType === 'formula') return editingItem ? t('modals.formula.edit') : t('modals.formula.create');
         return '';
     };
@@ -500,7 +486,6 @@ export default function Payroll() {
         if (modalType === 'monthly') return t('modals.monthly.description');
         if (modalType === 'fixed') return t('modals.fixed.description');
         if (modalType === 'category') return t('modals.category.description');
-        if (modalType === 'table') return t('modals.table.description');
         if (modalType === 'formula') return t('modals.formula.description');
         return '';
     };
@@ -520,7 +505,7 @@ export default function Payroll() {
                         <h2>{t('workspace.title')}</h2>
                         <p>{t('workspace.description')}</p>
                     </div>
-                    <Tabs items={payrollTabs} activeTab={tab} onChange={(next) => { setTab(next); setMonthlyPage(1); setFixedPage(1); setCategoryPage(1); setTablePage(1); setFormulaPage(1); }} label={t('tabs.ariaLabel')} />
+                    <Tabs items={payrollTabs} activeTab={tab} onChange={(next) => { setTab(next); setMonthlyPage(1); setFixedPage(1); setCategoryPage(1); setFormulaPage(1); }} label={t('tabs.ariaLabel')} />
                 </div>
 
                 {renderTabContent()}
@@ -623,25 +608,11 @@ export default function Payroll() {
                         </>
                     )}
 
-                    {modalType === 'table' && (
-                        <>
-                            <div className={cx('formField', 'formFieldFull')}>
-                                <span>{t('form.name')}</span>
-                                <input name="name" value={form.name} onChange={handleFormChange} placeholder={t('form.tableNamePlaceholder')} />
-                                {formErrors.name && <small className={cx('formError')}>{formErrors.name}</small>}
-                            </div>
-                            <div className={cx('formField', 'formFieldFull')}>
-                                <span>{t('form.description')}</span>
-                                <textarea name="description" rows={3} value={form.description} onChange={handleFormChange} placeholder={t('form.descriptionPlaceholder')} />
-                            </div>
-                        </>
-                    )}
-
                     {modalType === 'formula' && (
                         <>
                             <div className={cx('formField', 'formFieldFull')}>
                                 <span>{t('form.name')}</span>
-                                <input name="name" value={form.name} onChange={handleFormChange} placeholder="e.g. Gross salary calculation" />
+                                <input name="name" value={form.name} onChange={handleFormChange} placeholder={t('form.formulaNamePlaceholder')} />
                                 {formErrors.name && <small className={cx('formError')}>{formErrors.name}</small>}
                             </div>
                             <div className={cx('formField', 'formFieldFull')}>
@@ -649,6 +620,8 @@ export default function Payroll() {
                                 <textarea name="expression" rows={4} value={form.expression} onChange={handleFormChange} placeholder={t('form.expressionPlaceholder')} />
                                 {formErrors.expression && <small className={cx('formError')}>{formErrors.expression}</small>}
                                 <small className={cx('formHint')}>{t('form.expressionHint')}</small>
+                                <small className={cx('formHint')}>{t('form.formulaVariables')}</small>
+                                <small className={cx('formHint')}>{t('form.formulaFunctions')}</small>
                             </div>
                             <div className={cx('formField', 'formFieldFull')}>
                                 <span>{t('form.description')}</span>
@@ -658,8 +631,6 @@ export default function Payroll() {
                     )}
                 </form>
             </Modal>
-
-            <SalaryTableDetailModal detail={tableDetail} loading={tableDetailLoading} onClose={() => setTableDetail(null)} />
 
             <ConfirmDialog
                 open={Boolean(confirmTarget)}
@@ -703,7 +674,10 @@ function MonthlySalaryTable({ items, visibleColumns, onEdit, onDelete, canEdit, 
                                 {isVisible('employee') && (
                                     <td>
                                         <div className={cx('personCell')}>
-                                            <span className={cx('avatar', 'avatar-sm', 'avatar-primary')}>{item.employeeName?.split(' ').map(p => p[0]).join('').toUpperCase() || 'NA'}</span>
+                                            {item.image
+                                                ? <img className={cx('avatarImage')} src={item.image} alt={item.employeeName} />
+                                                : <span className={cx('avatar', 'avatar-sm', 'avatar-primary')} title={item.employeeName} aria-hidden="true">{item.employeeName?.split(' ').map(p => p[0]).join('').toUpperCase() || 'NA'}</span>
+                                            }
                                             <div className={cx('personName')}>
                                                 <strong>{item.employeeName}</strong>
                                                 <span>{item.employeeId}</span>
@@ -777,7 +751,10 @@ function FixedSalaryTable({ items, visibleColumns, onEdit, onDelete, canEdit, ca
                                 {isVisible('employee') && (
                                     <td>
                                         <div className={cx('personCell')}>
-                                            <span className={cx('avatar', 'avatar-sm', 'avatar-primary')}>{item.employeeName?.split(' ').map(p => p[0]).join('').toUpperCase() || 'NA'}</span>
+                                            {item.image
+                                                ? <img className={cx('avatarImage')} src={item.image} alt={item.employeeName} />
+                                                : <span className={cx('avatar', 'avatar-sm', 'avatar-primary')} title={item.employeeName} aria-hidden="true">{item.employeeName?.split(' ').map(p => p[0]).join('').toUpperCase() || 'NA'}</span>
+                                            }
                                             <div className={cx('personName')}>
                                                 <strong>{item.employeeName}</strong>
                                                 <span>{item.employeeId}</span>
@@ -888,65 +865,6 @@ function CategoryTable({ items, visibleColumns, onEdit, onDelete, canEdit, canDe
     );
 }
 
-function SalaryTableTable({ items, visibleColumns, onView, onEdit, onDelete, canEdit, canDelete }) {
-    const { t } = useTranslation(['payroll', 'translation']);
-    const isVisible = (id) => visibleColumns.includes(id);
-
-    return (
-        <>
-            <div className={cx('dataTableWrap', 'desktopOnly')}>
-                <table className={cx('dataTable')}>
-                    <caption className={cx('srOnlyTableCaption')}>{t('tables.tablesCaption', { count: items.length })}</caption>
-                    <thead>
-                        <tr>
-                            {isVisible('name') && <th scope="col">{t('columns.name')}</th>}
-                            {isVisible('description') && <th scope="col">{t('columns.description')}</th>}
-                            {(canEdit || canDelete) && <th scope="col" className={cx('actionsHead')}>{t('columns.actions')}</th>}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {items.map((item) => (
-                            <tr key={item.id}>
-                                {isVisible('name') && <td><strong>{item.name}</strong></td>}
-                                {isVisible('description') && <td>{item.description || '—'}</td>}
-                                {(canEdit || canDelete) && (
-                                    <td>
-                                        <div className={cx('tableActions')}>
-                                            <button type="button" className={cx('tableAction')} onClick={() => onView(item)} aria-label={t('aria.view', { name: item.name })} title={t('actions.viewDetails')}><i className="fas fa-eye" aria-hidden="true" /></button>
-                                            {canEdit && <button type="button" className={cx('tableAction')} onClick={() => onEdit(item)} aria-label={t('aria.edit', { name: item.name })} title={t('actions.edit')}><i className="fas fa-pen" aria-hidden="true" /></button>}
-                                            {canDelete && <button type="button" className={cx('tableAction', 'dangerAction')} onClick={() => onDelete(item)} aria-label={t('aria.delete', { name: item.name })} title={t('actions.delete')}><i className="fas fa-trash" aria-hidden="true" /></button>}
-                                        </div>
-                                    </td>
-                                )}
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-            <div className={cx('cardList', 'mobileOnly')}>
-                {items.map((item) => (
-                    <article className={cx('entityCard')} key={item.id}>
-                        <div className={cx('entityCardTop')}>
-                            <div className={cx('entityCardText')}>
-                                <strong>{item.name}</strong>
-                                <span>{t('labels.salaryTable')}</span>
-                            </div>
-                        </div>
-                        <dl className={cx('entityCardMeta')}>
-                            <div><dt>{t('columns.description')}</dt><dd>{item.description || '—'}</dd></div>
-                        </dl>
-                        <div className={cx('entityCardActions')}>
-                            <button type="button" className={cx('btnSecondary')} onClick={() => onView(item)}><i className="fas fa-eye" />{t('actions.view')}</button>
-                            {canEdit && <button type="button" className={cx('btnSecondary')} onClick={() => onEdit(item)}><i className="fas fa-pen" />{t('actions.edit')}</button>}
-                            {canDelete && <button type="button" className={cx('btnDanger')} onClick={() => onDelete(item)}><i className="fas fa-trash" />{t('actions.delete')}</button>}
-                        </div>
-                    </article>
-                ))}
-            </div>
-        </>
-    );
-}
-
 function FormulaTable({ items, visibleColumns, onEdit, onDelete, canEdit, canDelete }) {
     const { t } = useTranslation(['payroll', 'translation']);
     const isVisible = (id) => visibleColumns.includes(id);
@@ -1007,56 +925,3 @@ function FormulaTable({ items, visibleColumns, onEdit, onDelete, canEdit, canDel
     );
 }
 
-function SalaryTableDetailModal({ detail, loading, onClose }) {
-    const { t } = useTranslation(['payroll', 'translation']);
-    if (!loading && !detail) return null;
-    return (
-        <Modal
-            open={loading || Boolean(detail)}
-            size="lg"
-            title={detail ? t('detail.titleWithName', { name: detail.name }) : t('detail.title')}
-            description={detail ? detail.description || t('detail.noDescription') : t('detail.loading')}
-            onClose={onClose}
-        >
-            {loading || !detail ? <LoadingState rows={5} /> : (
-                <>
-                    <div className={cx('infoGrid')}>
-                        <div className={cx('infoItem')}>
-                            <dt>{t('columns.name')}</dt>
-                            <dd>{detail.name}</dd>
-                        </div>
-                        <div className={cx('infoItem')}>
-                            <dt>{t('columns.description')}</dt>
-                            <dd>{detail.description || '—'}</dd>
-                        </div>
-                    </div>
-                    {detail.components && detail.components.length > 0 && (
-                        <>
-                            <h3 className={cx('infoSectionTitle')}>{t('detail.components')}</h3>
-                            <div className={cx('dataTableWrap')}>
-                                <table className={cx('dataTable')}>
-                                    <thead>
-                                        <tr>
-                                            <th>{t('columns.category')}</th>
-                                            <th>{t('columns.symbol')}</th>
-                                            <th>{t('columns.type')}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {detail.components.map((comp) => (
-                                            <tr key={comp.id}>
-                                                <td>{comp.name}</td>
-                                                <td><code>{comp.symbol}</code></td>
-                                                <td><StatusBadge status={comp.salaryType}>{salaryTypeLabel(t, comp.salaryType)}</StatusBadge></td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </>
-                    )}
-                </>
-            )}
-        </Modal>
-    );
-}

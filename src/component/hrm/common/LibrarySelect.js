@@ -131,7 +131,7 @@ export default function LibrarySelect({
     const selectStyles = useMemo(() => ({
         control: (base, state) => ({
             ...base,
-            minHeight: 38,
+            minHeight: 'var(--hrm-control-h, 40px)',
             borderRadius: 'var(--hrm-r-md, 8px)',
             borderColor: state.isFocused ? 'var(--hrm-primary, #4f46e5)' : 'var(--hrm-border, #e2e8f0)',
             boxShadow: state.isFocused ? '0 0 0 3px var(--hrm-primary-soft, #eef2ff)' : 'none',

@@ -383,6 +383,20 @@ export function ColumnToggle({ columns, visible, onToggle, onReset }) {
 }
 
 /** Standard pagination footer shared by every large table. */
+/** Windowed page numbers with ellipses: 1 … c-1 c c+1 … N. */
+function buildPageWindow(current, total) {
+    const pages = new Set([1, total, current - 1, current, current + 1]);
+    if (current <= 3) [2, 3, 4].forEach((n) => n < total && pages.add(n));
+    if (current >= total - 2) [total - 1, total - 2, total - 3].forEach((n) => n > 1 && pages.add(n));
+    const sorted = [...pages].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+    const output = [];
+    sorted.forEach((n, index) => {
+        if (index > 0 && n - sorted[index - 1] > 1) output.push('…');
+        output.push(n);
+    });
+    return output;
+}
+
 export function PaginationBar({ page = 1, totalPages = 1, total = 0, from = 0, to = 0, pageSize = 10, onPageChange, onPageSizeChange, pageSizeOptions = [5, 10, 20, 50] }) {
     const { t } = useTranslation(['ui', 'translation']);
     if (total === 0) return null;
@@ -403,16 +417,20 @@ export function PaginationBar({ page = 1, totalPages = 1, total = 0, from = 0, t
                 <button type="button" className={cx('pageButton')} onClick={() => onPageChange?.(page - 1)} disabled={page <= 1} aria-label={t('aria.previousPage')}>
                     <i className="fas fa-chevron-left" aria-hidden="true" />
                 </button>
-                {Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => (
-                    <button
-                        key={number}
-                        type="button"
-                        className={cx('pageButton', { active: number === page })}
-                        onClick={() => onPageChange?.(number)}
-                        aria-current={number === page ? 'page' : undefined}
-                    >
-                        {number}
-                    </button>
+                {buildPageWindow(page, totalPages).map((item, index) => (
+                    item === '…' ? (
+                        <span key={`ellipsis-${index}`} className={cx('ellipsis')} aria-hidden="true">…</span>
+                    ) : (
+                        <button
+                            key={item}
+                            type="button"
+                            className={cx('pageButton', { active: item === page })}
+                            onClick={() => onPageChange?.(item)}
+                            aria-current={item === page ? 'page' : undefined}
+                        >
+                            {item}
+                        </button>
+                    )
                 ))}
                 <button type="button" className={cx('pageButton')} onClick={() => onPageChange?.(page + 1)} disabled={page >= totalPages} aria-label={t('aria.nextPage')}>
                     <i className="fas fa-chevron-right" aria-hidden="true" />
@@ -435,8 +453,10 @@ export function SortableHeader({ label, field, sort, sortDirection, onSort, clas
     );
 }
 
-export function Avatar({ initials, name, size = 'md', tone = 'primary' }) {
-    return <span className={cx('avatar', `avatar-${size}`, `avatar-${tone}`)} title={name} aria-hidden="true">{initials || 'NA'}</span>;
+export function Avatar({ initials, name, image, size = 'md', tone = 'primary' }) {
+    const className = cx('avatar', `avatar-${size}`, `avatar-${tone}`);
+    if (image) return <img className={className} src={image} alt={name} />;
+    return <span className={className} title={name} aria-hidden="true">{initials || getInitials(name)}</span>;
 }
 
 export function ErrorState({ title, description, onRetry }) {
@@ -462,7 +482,7 @@ export const Toast = {
 
 /** Format currency in VND */
 export function formatVND(value) {
-    return Number(value).toLocaleString('vi-VN', { style: 'currency', currency: 'VND' });
+    return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 }).format(Number(value) || 0);
 }
 
 /** Format number with thousand separators */

@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
 import { EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar, SearchField, StatusBadge } from '../common/ui';
+import { allowedTransitions, notifyWorkflowError } from '../common/workflow';
 import styles from '../hrm-pages.module.scss';
 import LibrarySelect from '../common/LibrarySelect.js';
 
@@ -66,10 +67,20 @@ export default function PayrollRuns() {
             setModalOpen(false);
             setForm(emptyForm);
             await load();
-        } catch {
-            toast.error(t('toasts.createFailed'));
+        } catch (error) {
+            toast.error(error?.message || t('toasts.createFailed'));
         } finally {
             setSubmitting(false);
+        }
+    };
+
+    const updateStatus = async (id, status) => {
+        try {
+            await hrmService.updatePayrollRunStatus(id, status);
+            toast.success(t('toasts.updated', { defaultValue: `Đợt lương: ${status}` }));
+            await load();
+        } catch (error) {
+            notifyWorkflowError(error, 'toasts.updateFailed', t);
         }
     };
 
@@ -89,7 +100,7 @@ export default function PayrollRuns() {
                         <span>{t('filters.status')}</span>
                         <LibrarySelect value={filters.status} onChange={(e) => { setFilters((c) => ({ ...c, status: e.target.value })); setPage(1); }}>
                             <option value="">{t('filters.allStatuses')}</option>
-                            {['Draft', 'Completed'].map((item) => <option key={item} value={item}>{t(`statuses.${item.toLowerCase()}`)}</option>)}
+                            {['Draft', 'Approved', 'Paid', 'Cancelled'].map((item) => <option key={item} value={item}>{item}</option>)}
                         </LibrarySelect>
                     </label>
                 </div>
@@ -97,10 +108,20 @@ export default function PayrollRuns() {
                     <>
                         <div className={cx('dataTableWrap', 'desktopOnly')}>
                             <table className={cx('dataTable')}>
-                                <thead><tr><th>{t('columns.month')}</th><th>{t('columns.department')}</th><th>{t('columns.totalAmount')}</th><th>{t('columns.status')}</th><th>{t('columns.created')}</th></tr></thead>
+                                <thead><tr><th>{t('columns.month')}</th><th>{t('columns.department')}</th><th>{t('columns.totalAmount')}</th><th>{t('columns.status')}</th><th>{t('columns.created')}</th><th>{t('columns.actions', { defaultValue: 'Actions' })}</th></tr></thead>
                                 <tbody>
                                     {items.map((item) => (
-                                        <tr key={item.id}><td>{item.month}</td><td>{item.department}</td><td>{formatAmount(item.totalAmount)}</td><td><StatusBadge status={item.status} /></td><td>{item.createdAt}</td></tr>
+                                        <tr key={item.id}>
+                                            <td>{item.month}</td><td>{item.department}</td><td>{formatAmount(item.totalAmount)}</td>
+                                            <td><StatusBadge status={item.status} /></td><td>{item.createdAt}</td>
+                                            <td>
+                                                <div className={cx('tableActions')}>
+                                                    {allowedTransitions('payrollRun', item.status).map((status) => (
+                                                        <button type="button" className={cx('btnSecondary')} key={status} onClick={() => updateStatus(item.id, status)}>{status}</button>
+                                                    ))}
+                                                </div>
+                                            </td>
+                                        </tr>
                                     ))}
                                 </tbody>
                             </table>
@@ -119,6 +140,13 @@ export default function PayrollRuns() {
                                         <div><dt>{t('columns.totalAmount')}</dt><dd>{formatAmount(item.totalAmount)}</dd></div>
                                         <div><dt>{t('columns.created')}</dt><dd>{item.createdAt}</dd></div>
                                     </dl>
+                                    {allowedTransitions('payrollRun', item.status).length > 0 && (
+                                        <div className={cx('entityCardActions')}>
+                                            {allowedTransitions('payrollRun', item.status).map((status) => (
+                                                <button type="button" className={cx('btnPrimary')} key={status} onClick={() => updateStatus(item.id, status)}>{status}</button>
+                                            ))}
+                                        </div>
+                                    )}
                                 </article>
                             ))}
                         </div>

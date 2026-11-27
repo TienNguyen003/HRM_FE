@@ -1,5 +1,7 @@
 import classNames from 'classnames/bind';
+import { Link } from 'react-router-dom';
 
+import routes from '../../../config/routes';
 import { Modal } from '../common/ui';
 import { useTranslation } from 'react-i18next';
 import styles from '../hrm-pages.module.scss';
@@ -19,22 +21,20 @@ export const EMPTY_EMPLOYEE_FORM = {
     position: '',
     manager: 'Not assigned',
     employmentType: 'Full-time',
-    location: 'Ho Chi Minh City',
+    location: '',
     joiningDate: '',
     address: '',
     emergencyName: '',
     emergencyRelation: 'Family',
     emergencyPhone: '',
+    formulaId: '',
 };
 
-/** Department options shown in the form select. */
-const DEPARTMENT_OPTIONS = ['Engineering', 'Product & Design', 'People & Culture', 'Finance', 'Executive'];
+/** Fallbacks only used while the API options are still loading. */
+const DEFAULT_DEPARTMENT_OPTIONS = ['Engineering', 'Product & Design', 'People & Culture', 'Finance', 'Executive'];
 
 /** Employment type options. */
 const EMPLOYMENT_OPTIONS = ['Full-time', 'Part-time', 'Contract'];
-
-/** Work location options. */
-const LOCATION_OPTIONS = ['Ho Chi Minh City', 'Hanoi', 'Da Nang'];
 
 /** Relation options for emergency contact. */
 const RELATION_OPTIONS = ['Spouse', 'Parent', 'Sibling', 'Friend', 'Other'];
@@ -87,13 +87,39 @@ function SelectField({ label, name, value, options, onChange, error }) {
     );
 }
 
+/** Salary-formula picker: empty selection restores the backend default formula. */
+function FormulaSelect({ label, value, options = [], editing, onChange, t }) {
+    // Keep an assigned formula visible even if it was deleted from the catalogue.
+    const missingCurrent = editing?.formulaId != null && !options.some((formula) => String(formula.id) === String(editing.formulaId));
+    return (
+        <div className={cx('formField')}>
+            <span>{label}</span>
+            <LibrarySelect name="formulaId" value={value ?? ''} onChange={onChange}>
+                <option value="">{t('defaultFormula')}</option>
+                {missingCurrent && <option value={editing.formulaId}>{editing.formulaName || t('missingFormula')}</option>}
+                {options.map((formula) => (
+                    <option key={formula.id} value={formula.id}>{formula.name}</option>
+                ))}
+            </LibrarySelect>
+            <small className={cx('formHint')}>
+                {t('formulaHint')}{' '}
+                <Link to={routes.salaryFormulas} target="_blank" rel="noreferrer">{t('manageFormulas')}</Link>
+            </small>
+        </div>
+    );
+}
+
 /**
  * Create / edit employee dialog.
  *
  * The form is split into three labelled sections rather than one long scroll,
  * and every control is a real labelled field with an error slot.
  */
-export default function EmployeeForm({ open, editing, form, errors, submitting, onChange, onClose, onSubmit, onDelete }) {
+export default function EmployeeForm({ open, editing, form, errors, submitting, options = {}, formulaOptions = [], onChange, onClose, onSubmit, onDelete }) {
+    // Departments and locations come from `/api/hrm/filter-options`, whose
+    // locations now mirror the offices table — no hard-coded city list.
+    const departmentOptions = options.departments?.length ? options.departments : DEFAULT_DEPARTMENT_OPTIONS;
+    const locationOptions = options.locations || [];
     const { t } = useTranslation(['employeeForm', 'translation']);
 
     return (
@@ -185,7 +211,7 @@ export default function EmployeeForm({ open, editing, form, errors, submitting, 
                         name="department"
                         value={form.department}
                         onChange={onChange}
-                        options={DEPARTMENT_OPTIONS}
+                        options={departmentOptions}
                     />
                     <Field
                         label={t('labelPosition')}
@@ -215,7 +241,7 @@ export default function EmployeeForm({ open, editing, form, errors, submitting, 
                         name="location"
                         value={form.location}
                         onChange={onChange}
-                        options={LOCATION_OPTIONS}
+                        options={locationOptions}
                     />
                     <Field
                         label={t('labelJoiningDate')}
@@ -224,6 +250,14 @@ export default function EmployeeForm({ open, editing, form, errors, submitting, 
                         value={form.joiningDate}
                         error={errors.joiningDate}
                         onChange={onChange}
+                    />
+                    <FormulaSelect
+                        label={t('labelSalaryFormula')}
+                        value={form.formulaId}
+                        options={formulaOptions}
+                        editing={editing}
+                        onChange={onChange}
+                        t={t}
                     />
                 </FormSection>
 

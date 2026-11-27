@@ -1,4 +1,4 @@
-import classNames from 'classnames/bind';
+﻿import classNames from 'classnames/bind';
 import { useTranslation } from 'react-i18next';
 import { useEffect } from 'react';
 
@@ -9,10 +9,10 @@ import { useAuth } from '../../../../untils/AuthContext';
 
 const cx = classNames.bind(styles);
 
-function Role() {
+function Role({ itemId } = {}) {
     const { state, redirectLogin, refresh, checkRole } = useAuth();
     const { t } = useTranslation();
-    const path = window.location.pathname.replace('/roles/edit/', '');
+    const path = itemId != null ? String(itemId) : window.location.pathname.replace('/roles/edit/', '');
 
     const handleClickRole = (isCheck) => {
         const checkboxes = document.querySelectorAll('input[type="checkbox"]');
@@ -67,7 +67,7 @@ function Role() {
                 alert.classList.add(`${cx('alert-success')}`);
                 alert.classList.remove(`${cx('alert-danger')}`);
                 alert.classList.remove(`${cx('hidden')}`);
-                alertCt.textContent = 'Thêm dữ liệu thành công';
+                alertCt.textContent = 'ThĂªm dá»¯ liá»‡u thĂ nh cĂ´ng';
                 setTimeout(() => {
                     document.querySelector('#formReset').reset();
                     clickClose();
@@ -76,11 +76,11 @@ function Role() {
                 alert.classList.add(`${cx('alert-danger')}`);
                 alert.classList.remove(`${cx('alert-success')}`);
                 alert.classList.remove(`${cx('hidden')}`);
-                alertCt.textContent = 'Tên đã tồn tại';
+                alertCt.textContent = 'TĂªn Ä‘Ă£ tá»“n táº¡i';
             }
         } else {
             alert.classList.add(`${cx('alert-danger')}`);
-            alertCt.textContent = 'Tên không được để trống';
+            alertCt.textContent = 'TĂªn khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng';
         }
     };
 
@@ -149,12 +149,12 @@ function Role() {
         if (data.code === 303) {
             alert.classList.add(`${cx('alert-success')}`);
             alert.classList.remove(`${cx('hidden')}`);
-            alertCt.textContent = 'Cập nhật dữ liệu thành công';
+            alertCt.textContent = 'Cáº­p nháº­t dá»¯ liá»‡u thĂ nh cĂ´ng';
             refresh(state.user);
         } else if (data.code === 502) {
             alert.classList.add(`${cx('alert-danger')}`);
             alert.classList.remove(`${cx('hidden')}`);
-            alertCt.textContent = 'Cập nhật thất bại';
+            alertCt.textContent = 'Cáº­p nháº­t tháº¥t báº¡i';
         }
     };
 
@@ -192,7 +192,7 @@ function Role() {
                                                 <span className={cx('text-red')}> *</span>
                                             </label>
                                             <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                <input className={cx('form-control')} id="name-role" type="text" name="name" placeholder="VD: Quản lý" />
+                                                <input className={cx('form-control')} id="name-role" type="text" name="name" placeholder="VD: Quáº£n lĂ½" />
                                             </div>
                                         </div>
                                         <div className={cx('well')}>
@@ -201,7 +201,7 @@ function Role() {
                                                 <div className={cx('controls', 'pc-9', 'list-role')}>
                                                     <label className={cx('fl')}>
                                                         <input type="checkbox" name="check_all" id="check_all" value="all" onClick={(e) => clickRole(e)} />
-                                                        Toàn quyền
+                                                        ToĂ n quyá»n
                                                     </label>
                                                 </div>
                                             </div>
@@ -664,10 +664,10 @@ function Role() {
                                         </div>
                                         <div className={cx('alert_head')}>
                                             <ul className={cx('pc-11', 't-11', 'm-11')}>
-                                                <li className={cx('alert-content')}>Tên không được để trống.</li>
+                                                <li className={cx('alert-content')}>TĂªn khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng.</li>
                                             </ul>
                                             <button type="button" className={cx('close', 'pc-1')} onClick={clickClose}>
-                                                ×
+                                                Ă—
                                             </button>
                                         </div>
                                         <div className={cx('text-center')}>
@@ -701,3 +701,4 @@ function Role() {
 }
 
 export default Role;
+

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styles from './login.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { normalizeLanguage } from '../../../config/config_translation';
 import { useAuth } from '../../../untils/AuthContext';
 import LibrarySelect from '../../hrm/common/LibrarySelect.js';
@@ -52,19 +52,19 @@ function Login() {
         setSubmitting(true);
         setError('');
         try {
-            const response = await fetch(`${BASE_URL}auth/token`, {
+            // Success is decided by HTTP status. The body `code` is legacy data
+            // (303/504/505) and must not drive the login flow.
+            const result = await apiFetch(apiUrl('auth/token'), {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username: user, password: pass }),
-            });
-            const data = await response.json();
-            if (data.code === 303) {
-                await login(data.result);
+            }, { retryOn401: false, toast: false });
+            if (result?.token) {
+                await login(result);
             } else {
-                setError(data.message || t('login.errorAuth', 'Sign-in failed. Please check your credentials.'));
+                setError(t('login.errorAuth', 'Sign-in failed. Please check your credentials.'));
             }
         } catch (requestError) {
-            setError(t('login.errorNetwork', 'Unable to reach the server. Please try again in a moment.'));
+            setError(requestError?.message || t('login.errorNetwork', 'Unable to reach the server. Please try again in a moment.'));
         } finally {
             setSubmitting(false);
         }

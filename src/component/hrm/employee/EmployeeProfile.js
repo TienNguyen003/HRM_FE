@@ -1,16 +1,23 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import classNames from 'classnames/bind';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
 
-import { hrmService } from '../../../services/hrmService';
+import routes from '../../../config/routes';
+import { hrmService, isFormulaNotExistedError } from '../../../services/hrmService';
 import { useAuth } from '../../../untils/AuthContext';
 import { ConfirmDialog, EmptyState, ErrorState, LoadingState, Modal, PageHeader, StatusBadge, Tabs } from '../common/ui';
 import styles from '../hrm-pages.module.scss';
 import LibrarySelect from '../common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
+
+const toFormulaId = (value) => {
+    if (value === '' || value === null || value === undefined) return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+};
 
 export default function EmployeeProfile() {
     const { t } = useTranslation(['employeeProfile', 'translation']);
@@ -19,11 +26,12 @@ export default function EmployeeProfile() {
     const { state, redirectLogin, checkRolePermission } = useAuth();
     const permissions = useMemo(() => state.account?.role?.permissions || [], [state.account?.role?.permissions]);
     const [employee, setEmployee] = useState(null);
+    const [formulaOptions, setFormulaOptions] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [tab, setTab] = useState('overview');
     const [editOpen, setEditOpen] = useState(false);
-    const [editForm, setEditForm] = useState({ name: '', position: '', department: '', phone: '' });
+    const [editForm, setEditForm] = useState({ name: '', position: '', department: '', phone: '', formulaId: '' });
     const [editErrors, setEditErrors] = useState({});
     const [documentTarget, setDocumentTarget] = useState(null);
     const [removingDocument, setRemovingDocument] = useState(false);
@@ -83,7 +91,13 @@ export default function EmployeeProfile() {
     };
 
     const openEdit = () => {
-        setEditForm({ name: employee?.name || '', position: employee?.position || '', department: employee?.department || '', phone: employee?.phone || '' });
+        setEditForm({
+            name: employee?.name || '',
+            position: employee?.position || '',
+            department: employee?.department || '',
+            phone: employee?.phone || '',
+            formulaId: employee?.formulaId ?? '',
+        });
         setEditErrors({});
         setEditOpen(true);
     };
@@ -102,14 +116,31 @@ export default function EmployeeProfile() {
         if (editForm.phone && !/^[+\d\s().-]{7,}$/.test(editForm.phone)) errors.phone = t('validPhoneNumber');
         setEditErrors(errors);
         if (Object.keys(errors).length) return;
-        const updated = await hrmService.updateEmployee(id, editForm);
-        if (!updated) {
-            setEditErrors({ form: t('employeeCouldNotBeUpdated') });
-            return;
+        const payload = {
+            name: editForm.name,
+            position: editForm.position,
+            department: editForm.department,
+            phone: editForm.phone,
+        };
+        const nextFormulaId = toFormulaId(editForm.formulaId);
+        if (nextFormulaId !== undefined) {
+            const previousFormulaId = employee?.formulaId ?? null;
+            // Omit an unchanged formulaId so the backend keeps the assignment.
+            if (nextFormulaId !== previousFormulaId) payload.formulaId = nextFormulaId;
         }
-        setEmployee((current) => ({ ...current, ...updated }));
-        setEditOpen(false);
-        toast.success(t('employeeProfileUpdated'));
+        try {
+            const updated = await hrmService.updateEmployee(id, payload);
+            if (!updated) {
+                setEditErrors({ form: t('employeeCouldNotBeUpdated') });
+                return;
+            }
+            setEmployee((current) => ({ ...current, ...updated }));
+            setEditOpen(false);
+            toast.success(t('employeeProfileUpdated'));
+        } catch (updateError) {
+            if (isFormulaNotExistedError(updateError)) toast.error(t('formulaNotExisted'));
+            else setEditErrors({ form: t('employeeCouldNotBeUpdated') });
+        }
     };
 
     useEffect(() => {
@@ -135,6 +166,17 @@ export default function EmployeeProfile() {
         });
         return () => { active = false; };
     }, [checkRolePermission, id, navigate, permissions, redirectLogin, state.isAuthenticated]);
+
+    useEffect(() => {
+        if (!state.isAuthenticated) return undefined;
+        let active = true;
+        hrmService.getSalaryFormulaOptions().then((list) => {
+            if (active) setFormulaOptions(list || []);
+        }).catch(() => {
+            // The current assignment is still shown even if the catalogue cannot load.
+        });
+        return () => { active = false; };
+    }, [state.isAuthenticated]);
 
     if (loading) return <div className={cx('hrmPage')}><LoadingState rows={7} /></div>;
     if (error) {
@@ -188,6 +230,20 @@ export default function EmployeeProfile() {
                     <label className={cx('formField')}><span>{t('position')}</span><input name="position" value={editForm.position} onChange={updateEditField} />{editErrors.position && <small className={cx('formError')}>{editErrors.position}</small>}</label>
                     <label className={cx('formField')}><span>{t('department')}</span><LibrarySelect name="department" value={editForm.department} onChange={updateEditField}><option>Engineering</option><option>Product & Design</option><option>People & Culture</option><option>Finance</option><option>Executive</option></LibrarySelect></label>
                     <label className={cx('formField')}><span>{t('phone')}</span><input name="phone" value={editForm.phone} onChange={updateEditField} />{editErrors.phone && <small className={cx('formError')}>{editErrors.phone}</small>}</label>
+                    <div className={cx('formField')}>
+                        <span>{t('salaryFormula')}</span>
+                        <LibrarySelect name="formulaId" value={editForm.formulaId ?? ''} onChange={updateEditField}>
+                            <option value="">{t('defaultFormula')}</option>
+                            {employee?.formulaId != null && !formulaOptions.some((formula) => String(formula.id) === String(employee.formulaId)) && (
+                                <option value={employee.formulaId}>{employee.formulaName || t('missingFormula')}</option>
+                            )}
+                            {formulaOptions.map((formula) => <option key={formula.id} value={formula.id}>{formula.name}</option>)}
+                        </LibrarySelect>
+                        <small className={cx('formHint')}>
+                            {t('formulaHint')}{' '}
+                            <Link to={routes.salaryFormulas} target="_blank" rel="noreferrer">{t('manageFormulas')}</Link>
+                        </small>
+                    </div>
                     {editErrors.form && <p className={cx('formError', 'formFieldFull')}>{editErrors.form}</p>}
                 </form>
             </Modal>
@@ -249,7 +305,7 @@ function Overview({ employee }) {
     const { t } = useTranslation(['employeeProfile', 'translation']);
     return <div className={cx('overviewGrid')}>
         <InfoSection title={t('overview.personalInformation')} items={[ [t('overviewItems.employeeId'), employee.id], [t('overviewItems.fullName'), employee.name], [t('overviewItems.location'), employee.location], [t('overviewItems.employmentType'), employee.employmentType] ]} />
-        <InfoSection title={t('overview.jobInformation')} items={[ [t('overviewItems.position'), employee.position], [t('overviewItems.department'), employee.department], [t('overviewItems.manager'), employee.manager], [t('overviewItems.joiningDate'), employee.joinedDate] ]} />
+        <InfoSection title={t('overview.jobInformation')} items={[ [t('overviewItems.position'), employee.position], [t('overviewItems.department'), employee.department], [t('overviewItems.manager'), employee.manager], [t('overviewItems.joiningDate'), employee.joinedDate], [t('overviewItems.salaryFormula'), employee.formulaName || t('defaultFormula')] ]} />
         <InfoSection title={t('overview.contactInformation')} items={[ [t('overviewItems.email'), employee.email], [t('overviewItems.phone'), employee.phone], [t('overviewItems.attendanceRate'), `${employee.attendanceRate}%`], [t('overviewItems.leaveBalance'), `${employee.leaveBalance} days`] ]} />
         <InfoSection title={t('overview.organization')} items={[ [t('overviewItems.teamGoals'), employee.goals], [t('overviewItems.employmentStatus'), employee.status], [t('overviewItems.workLocation'), employee.location], [t('overviewItems.profileAccess'), 'HR & manager'] ]} />
     </div>;

@@ -47,10 +47,12 @@
         "loadTitle": "Unable to load organization",
         "load": "Unable to load organization workspace. Please try again.",
         "detailLoadTitle": "Unable to load department",
-        "detailLoad": "Unable to load department details. Please try again."
+        "detailLoad": "Unable to load department details. Please try again.",
+        "detailNotFound": "This department no longer exists. Refresh the list and choose another department."
     },
     "actions": {
-        "refresh": "Refresh"
+        "refresh": "Refresh",
+        "manageDepartments": "Manage departments"
     },
     "detail": {
         "description": "Department profile, roster and workforce context",

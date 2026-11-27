@@ -47,10 +47,12 @@
         "loadTitle": "Không thể tải dữ liệu tổ chức",
         "load": "Không thể tải không gian làm việc tổ chức. Vui lòng thử lại.",
         "detailLoadTitle": "Không thể tải phòng ban",
-        "detailLoad": "Không thể tải chi tiết phòng ban. Vui lòng thử lại."
+        "detailLoad": "Không thể tải chi tiết phòng ban. Vui lòng thử lại.",
+        "detailNotFound": "Phòng ban này không còn tồn tại. Hãy làm mới danh sách và chọn phòng ban khác."
     },
     "actions": {
-        "refresh": "Làm mới"
+        "refresh": "Làm mới",
+        "manageDepartments": "Quản lý phòng ban"
     },
     "detail": {
         "description": "Hồ sơ phòng ban, danh sách nhân sự và bối cảnh nhân lực",

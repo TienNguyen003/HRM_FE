@@ -1,193 +1,244 @@
-import classNames from 'classnames/bind';
+﻿import classNames from 'classnames/bind';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
-import styles from '../list.module.scss';
-import routes from '../../../config/routes';
+import styles from '../../hrm/hrm-pages.module.scss';
 import { BASE_URL } from '../../../config/config';
-import { Page } from '../../layout/pagination/pagination';
 import { useAuth } from '../../../untils/AuthContext';
+import { ConfirmDialog, EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar } from '../../hrm/common/ui';
+import { CreateHolidays } from './index';
 
 const cx = classNames.bind(styles);
 
 function Holidays() {
     const { state, redirectLogin, checkRole } = useAuth();
-    const { t } = useTranslation();
-    const [tableData, setTableData] = useState([]);
-    const [holiday, setHoliday] = useState([]);
-    const [page, setPage] = useState({});
-    const [nameFilter, setNameFilter] = useState('');
-    const location = useLocation();
+    const { t } = useTranslation(['holidays', 'translation']);
 
-    const getHoliday = async () => {
-        const urlParams = new URLSearchParams(window.location.search);
-        const pageNumber = urlParams.get('page') || 1;
-        const name = urlParams.get('name') || '';
-        setNameFilter(name);
+    const [holidays, setHolidays] = useState([]);
+    const [pageInfo, setPageInfo] = useState({ currentPage: 1, totalItems: 0, totalItemsPerPage: 30 });
+    const [name, setName] = useState('');
+    const [appliedName, setAppliedName] = useState('');
+    const [page, setPage] = useState(1);
+    const [editor, setEditor] = useState(null);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [confirmTarget, setConfirmTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
 
+    const permissions = state.account?.role?.permissions ?? [];
+
+    const load = useCallback(async () => {
+        setLoading(true);
+        setError('');
         try {
-            const response = await fetch(`${BASE_URL}holidays?pageNumber=${pageNumber}&name=${name}`, {
+            const query = new URLSearchParams({ pageNumber: String(page), name: appliedName });
+            const response = await fetch(`${BASE_URL}holidays?${query.toString()}`, {
                 method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
             });
-
             const data = await response.json();
-            if (data.code === 303) {
-                setHoliday(data.result || []);
-                setPage(data.page || {});
-            }
-        } catch (error) {
-            console.log(error);
+            if (data.code !== 303) throw new Error('LOAD_FAILED');
+            setHolidays(data.result || []);
+            setPageInfo(data.page || { currentPage: page, totalItems: 0, totalItemsPerPage: 30 });
+        } catch {
+            setError(t('holidays.loadError'));
+        } finally {
+            setLoading(false);
         }
-    };
+    }, [appliedName, page, state.user, t]);
 
     useEffect(() => {
-        !state.isAuthenticated && redirectLogin();
-        (async function () {
-            await checkRole(state.account.role.permissions, 'HOLI_VIEW', true);
-            await new Promise((resolve) => setTimeout(resolve, 1));
-            await getHoliday();
-        })();
-    }, [tableData, state.isAuthenticated, state.loading, location]);
+        if (!state.isAuthenticated) {
+            redirectLogin();
+            return;
+        }
+        checkRole(permissions, 'HOLI_VIEW', true);
+        setPage(Number(new URLSearchParams(window.location.search).get('page')) || 1);
+    }, [state.isAuthenticated, state.loading]);
 
-    const clickDelete = async (id) => {
-        const result = window.confirm('Bạn có chắc chắn muốn xóa?');
-        if (result) handleClickDelete(id);
+    useEffect(() => {
+        if (state.isAuthenticated && !state.loading) load();
+    }, [load, state.isAuthenticated, state.loading]);
+
+    const submit = (event) => {
+        event.preventDefault();
+        setPage(1);
+        setAppliedName(name);
     };
 
-    const handleClickDelete = async (id) => {
-        try {
-            const response = await fetch(`${BASE_URL}holidays?holidayId=${id}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-            });
+    const clear = () => {
+        setName('');
+        setAppliedName('');
+        setPage(1);
+    };
 
+    const confirmDelete = async () => {
+        if (!confirmTarget) return;
+        setDeleting(true);
+        try {
+            const response = await fetch(`${BASE_URL}holidays?holidayId=${encodeURIComponent(confirmTarget)}`, {
+                method: 'DELETE',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
+            });
             const data = await response.json();
-            if (data.code === 303) setTableData((prevData) => prevData.filter((item) => item.id !== id));
-        } catch (error) {
-            console.log(error);
+            if (data.code !== 303) throw new Error('DELETE_FAILED');
+            setConfirmTarget(null);
+            toast.success(t('holidays.deleted'));
+            await load();
+        } catch {
+            toast.error(t('holidays.deleteError'));
+        } finally {
+            setDeleting(false);
         }
     };
 
-    return (
-        <>
-            <div className={cx('content-wrapper')}>
-                <section className={cx('content')}>
-                    <div className={cx('container-fluid')}>
-                        <section className={cx('content-header')}>
-                            <h1>
-                                {t('common.Holiday')} <small>{t('common.List')}</small>
-                            </h1>
-                        </section>
-                        <div className={cx('row', 'no-gutters')}>
-                            <div className={cx('pc-12', 'm-12')}>
-                                <div className={cx('card')}>
-                                    <div className={cx('card-header')}>
-                                        <div className={cx('row', 'no-gutters')}>
-                                            <div className={cx('pc-10', 'm-12')}>
-                                                <div id="search">
-                                                    <form>
-                                                        <div className={cx('row', 'form-group', 'no-gutters')}>
-                                                            <div className={cx('pc-3', 'm-5', 'post-form')}>
-                                                                <input
-                                                                    type="text"
-                                                                    className={cx('form-control')}
-                                                                    name="name"
-                                                                    id="name"
-                                                                    placeholder={`${t('common.name')} ${t('common.Holiday')}`}
-                                                                    value={nameFilter}
-                                                                    onChange={(e) => setNameFilter(e.target.value)}
-                                                                />
-                                                            </div>
-                                                            <div className={cx('pc-2', 'post-form')}>
-                                                                <button type="submit" className={cx('btn')}>
-                                                                    <i className={cx('fa fa-search')}></i> {t('common.Search')}
-                                                                </button>
-                                                            </div>
-                                                        </div>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                            <div className={cx('pc-2', 'text-right')}>
-                                                <a href={routes.holidaysCreate} className={cx('btn')}>
-                                                    <i className={cx('fa fa-plus')}></i> {t('common.button.create')}
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </div>
+    const totalItems = Number(pageInfo.totalItems) || 0;
+    const perPage = Number(pageInfo.totalItemsPerPage) || 30;
+    const totalHours = holidays.reduce((sum, item) => sum + (Number(item.totalTime) || 0), 0);
+    const canCreate = checkRole(permissions, 'HOLI_ADD');
 
-                                    <div className={cx('card-body')}>
-                                        <div className={cx('table-responsive')}>
-                                        <table className={cx('table')}>
-                                            <thead>
-                                                <tr>
-                                                    <th scope="col" className={cx('text-center')}>STT</th>
-                                                    <th scope="col" className={cx('text-center')}>
-                                                        {t('common.name')} {t('common.Holiday')}
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center')}>
-                                                        {t('common.Date')} {t('common.Start')}
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center')}>
-                                                        {t('common.Date')} {t('common.End')}
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center')}>
-                                                        {t('common.Total')} {t('common.Time')}
-                                                    </th>
-                                                    <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
-                                                    <th scope="col" className={cx('text-center')}>{t('common.Delete')}</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                {holiday.length === 0 ? (
-                                                    <tr><td className={cx('text-center')} colSpan={7}>{t('common.No data', 'No data available')}</td></tr>
-                                                ) : holiday.map((item, index) => (
-                                                    <tr key={item.id || index}>
-                                                        <td className={cx('text-center')}>{(+page.currentPage - 1 || 0) * 30 + index + 1}</td>
-                                                        <td className={cx('text-center')}>{item.name}</td>
-                                                        <td className={cx('text-center')}>{item.startTime}</td>
-                                                        <td className={cx('text-center')}>{item.endTime}</td>
-                                                        <td className={cx('text-center', 'm-0')}>{item.totalTime}h</td>
-                                                        <td className={cx('text-center')}>
-                                                            <a href={routes.holidaysEdit.replace(':name', item.id)} className={cx('edit-record')}>
-                                                                <i className={cx('fas fa-edit')}></i>
-                                                            </a>
-                                                        </td>
-                                                        <td className={cx('text-center')}>
-                                                            <button type="button" className={cx('delete-record')} onClick={() => clickDelete(item.id)}>
-    <i className="fas fa-trash" aria-hidden="true"></i>
-</button>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                        </div>
-                                        <div className={cx('pagination', 'pc-12')}>
-                                            <div className={cx('pc-7')}>
-                                                <p>
-                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
-                                                </p>
-                                            </div>
-                                            <div className={cx('pc-5')}>
-                                                <Page page={parseInt(page.currentPage || 1, 10)} total={parseInt(page.totalItems || 0, 10)} />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
+    const closeEditor = () => { setEditor(null); load(); };
+
+    return (
+        <div className={cx('hrmPage')}>
+            <PageHeader
+                eyebrow={t('eyebrow')}
+                title={t('holidays.title')}
+                description={t('holidays.subtitle')}
+                actions={
+                    <>
+                        {canCreate && (
+                            <button type="button" className={cx('btnPrimary')} onClick={() => setEditor({ mode: 'create', title: t('form.newHoliday') })}>
+                                <i className="fas fa-plus" aria-hidden="true" />{t('holidays.new')}
+                            </button>
+                        )}
+                        <button type="button" className={cx('btnSecondary')} onClick={load} disabled={loading}>
+                            <i className="fas fa-rotate" aria-hidden="true" />{t('holidays.refresh')}
+                        </button>
+                    </>
+                }
+            />
+
+            <div className={cx('metricGrid', 'metricGridCompact')}>
+                <MetricCard label={t('metrics.holidays.label')} value={holidays.length} detail={t('metrics.holidays.detail')} icon="fas fa-umbrella-beach" tone="info" />
+                <MetricCard label={t('metrics.hours.label')} value={`${totalHours}h`} detail={t('metrics.hours.detail')} icon="fas fa-clock" tone="primary" />
             </div>
-        </>
+
+            <section className={cx('section')}>
+                <form className={cx('toolbar')} onSubmit={submit}>
+                    <label className={cx('formField')}>
+                        <span>{t('columns.name')}</span>
+                        <input type="search" value={name} placeholder={t('holidays.searchPlaceholder')} onChange={(event) => setName(event.target.value)} />
+                    </label>
+                    <div className={cx('toolbarActions')}>
+                        <button type="submit" className={cx('btnPrimary')}><i className="fas fa-magnifying-glass" aria-hidden="true" />{t('holidays.search')}</button>
+                        {appliedName && <button type="button" className={cx('btnGhost')} onClick={clear}><i className="fas fa-xmark" aria-hidden="true" />{t('holidays.clearFilters')}</button>}
+                    </div>
+                </form>
+
+                {loading ? (
+                    <LoadingState rows={5} />
+                ) : error ? (
+                    <ErrorState title={t('holidays.loadErrorTitle')} description={error} onRetry={load} />
+                ) : holidays.length === 0 ? (
+                    <EmptyState
+                        title={t('holidays.emptyTitle')}
+                        description={t('holidays.emptyDescription')}
+                        icon="fas fa-umbrella-beach"
+                        action={appliedName ? <button type="button" className={cx('btnSecondary')} onClick={clear}>{t('holidays.clearFilters')}</button> : null}
+                    />
+                ) : (
+                    <>
+                        <div className={cx('dataTableWrap', 'desktopOnly')}>
+                            <table className={cx('dataTable')}>
+                                <thead>
+                                    <tr>
+                                        <th>{t('columns.no')}</th>
+                                        <th>{t('columns.name')}</th>
+                                        <th>{t('columns.start')}</th>
+                                        <th>{t('columns.end')}</th>
+                                        <th>{t('columns.hours')}</th>
+                                        <th className={cx('actionsHead')}>{t('columns.actions')}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {holidays.map((item, index) => (
+                                        <tr key={item.id || index}>
+                                            <td>{(Number(pageInfo.currentPage || page) - 1) * perPage + index + 1}</td>
+                                            <td><strong>{item.name}</strong></td>
+                                            <td>{item.startTime}</td>
+                                            <td>{item.endTime}</td>
+                                            <td>{item.totalTime}h</td>
+                                            <td>
+                                                <div className={cx('tableActions')}>
+                                                    <button type="button" className={cx('tableAction')} onClick={() => setEditor({ mode: 'edit', itemId: item.id, title: t('form.editHoliday') })} aria-label={t('form.editHoliday')}>
+                                                        <i className="fas fa-pen" aria-hidden="true" />
+                                                    </button>
+                                                    <button type="button" className={cx('tableAction')} onClick={() => setConfirmTarget(item.id)} aria-label={t('holidays.confirmDelete')}>
+                                                        <i className="fas fa-trash-can" aria-hidden="true" />
+                                                    </button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div className={cx('cardList', 'mobileOnly')}>
+                            {holidays.map((item, index) => (
+                                <article className={cx('entityCard')} key={item.id || index}>
+                                    <div className={cx('entityCardTop')}>
+                                        <div className={cx('entityCardText')}>
+                                            <strong>{item.name}</strong>
+                                            <span>{item.startTime} → {item.endTime}</span>
+                                        </div>
+                                        <span className="statusBadge status-info">{item.totalTime}h</span>
+                                    </div>
+                                    <div className={cx('entityCardActions')}>
+                                        <button type="button" className={cx('btnSecondary', 'btnSm')} onClick={() => setEditor({ mode: 'edit', itemId: item.id, title: t('form.editHoliday') })}><i className="fas fa-pen" aria-hidden="true" />{t('form.editHoliday')}</button>
+                                        <button type="button" className={cx('btnDanger', 'btnSm')} onClick={() => setConfirmTarget(item.id)}><i className="fas fa-trash-can" aria-hidden="true" />{t('holidays.delete')}</button>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+
+                        <PaginationBar
+                            page={Number(pageInfo.currentPage || page)}
+                            totalPages={Math.max(1, Math.ceil(totalItems / perPage))}
+                            total={totalItems}
+                            from={(Number(pageInfo.currentPage || page) - 1) * perPage + 1}
+                            to={Math.min(Number(pageInfo.currentPage || page) * perPage, totalItems)}
+                            pageSize={perPage}
+                            onPageChange={setPage}
+                        />
+                    </>
+                )}
+            </section>
+
+            <Modal open={Boolean(editor)} size="lg" title={editor?.title || t('form.newHoliday')} onClose={closeEditor}>
+                {editor && (
+                    <CreateHolidays
+                        key={`${editor.mode}-${editor.itemId || 'new'}`}
+                        mode={editor.mode}
+                        itemId={editor.itemId}
+                        inModal
+                        onDone={closeEditor}
+                    />
+                )}
+            </Modal>
+
+            <ConfirmDialog
+                open={Boolean(confirmTarget)}
+                title={t('holidays.delete')}
+                message={t('holidays.confirmDelete')}
+                confirmLabel={t('holidays.delete')}
+                loading={deleting}
+                onConfirm={confirmDelete}
+                onClose={() => setConfirmTarget(null)}
+            />
+        </div>
     );
 }
 

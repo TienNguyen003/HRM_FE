@@ -2,12 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import classNames from 'classnames/bind';
 import { toast } from 'react-toastify';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 
+import routes from '../../../config/routes';
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
 import { EmptyState, ErrorState, LoadingState, MetricCard, PageHeader, PaginationBar, StatusBadge, Tabs } from '../common/ui';
 import styles from '../hrm-pages.module.scss';
 import LibrarySelect from '../common/LibrarySelect.js';
+import AttendanceCalendar from '../common/AttendanceCalendar.js';
 
 const cx = classNames.bind(styles);
 
@@ -116,7 +119,14 @@ export default function Attendance() {
                 eyebrow={t('eyebrow')}
                 title={t('title')}
                 description={t('description')}
-                actions={<button type="button" className={cx('btnSecondary')} onClick={load}><i className="fas fa-rotate" aria-hidden="true" />{t('actions.refresh')}</button>}
+                actions={
+                    <>
+                        <Link className={cx('btnSecondary')} to={routes.checks}>
+                            <i className="fas fa-list-check" aria-hidden="true" />{t('actions.manageRecords')}
+                        </Link>
+                        <button type="button" className={cx('btnSecondary')} onClick={load}><i className="fas fa-rotate" aria-hidden="true" />{t('actions.refresh')}</button>
+                    </>
+                }
             />
 
             <div className={cx('metricGrid')}>
@@ -285,44 +295,5 @@ function AttendanceTable({ records }) {
                 ))}
             </div>
         </>
-    );
-}
-
-function AttendanceCalendar({ calendar, month, onShift }) {
-    const { t } = useTranslation(['attendance', 'translation']);
-    if (!calendar) return <LoadingState rows={4} />;
-    const monthLabel = new Date(`${month}-01T00:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-    return (
-        <div className={cx('calendarWrap')}>
-            <div className={cx('calendarNav')}>
-                <button type="button" className={cx('tableAction')} onClick={() => onShift(-1)} aria-label={t('calendar.previousMonth')}><i className="fas fa-chevron-left" aria-hidden="true" /></button>
-                <strong>{monthLabel}</strong>
-                <button type="button" className={cx('tableAction')} onClick={() => onShift(1)} aria-label={t('calendar.nextMonth')}><i className="fas fa-chevron-right" aria-hidden="true" /></button>
-            </div>
-            <div className={cx('calendarScroll')} role="region" aria-label={t('calendar.regionAria', { month: monthLabel })} tabIndex={0}>
-                <div className={cx('calendarGrid', 'calendarHead')}>
-                    {calendar.weekdays.map((day) => <div key={day} className={cx('calendarHeadCell')}>{day}</div>)}
-                </div>
-                <div className={cx('calendarGrid')}>
-                    {calendar.cells.map((cell) => {
-                        const hasData = cell.present + cell.late + cell.absent + cell.onLeave + cell.remote > 0;
-                        return (
-                            <div className={cx('calendarCell', { hasData })} key={cell.date}>
-                                <span className={cx('calendarDay')}>{cell.day}</span>
-                                {hasData && (
-                                    <div className={cx('calendarStats')}>
-                                        {cell.present > 0 && <span className={cx('calendarChip', 'chip-success')}>{t('calendar.present', { count: cell.present })}</span>}
-                                        {cell.late > 0 && <span className={cx('calendarChip', 'chip-warning')}>{t('calendar.late', { count: cell.late })}</span>}
-                                        {cell.absent > 0 && <span className={cx('calendarChip', 'chip-danger')}>{t('calendar.absent', { count: cell.absent })}</span>}
-                                        {cell.onLeave > 0 && <span className={cx('calendarChip', 'chip-info')}>{t('calendar.leave', { count: cell.onLeave })}</span>}
-                                        {cell.remote > 0 && <span className={cx('calendarChip', 'chip-neutral')}>{t('calendar.remote', { count: cell.remote })}</span>}
-                                    </div>
-                                )}
-                            </div>
-                        );
-                    })}
-                </div>
-            </div>
-        </div>
     );
 }

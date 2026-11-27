@@ -1,5 +1,10 @@
 {
+    "errors": {
+        "departmentExisted": "Đã tồn tại phòng ban với tên này. Vui lòng chọn tên khác.",
+        "officeInUse": "Văn phòng này vẫn còn phòng ban hoặc nhân viên, không thể xóa."
+    },
     "common": {
+        "Actions": "Thao tác",
         "confirmDelete": "Bạn có chắc chắn muốn xóa?",
         "success": "Thành công",
         "nameRequired": "Tên không được để trống.",
@@ -68,15 +73,47 @@
         "create": "Thêm mới",
         "edit": "Chỉnh sửa",
         "parent": "Thuộc cấp cha",
+        "parentPlaceholder": "Chọn văn phòng",
         "name": "Tên phòng",
         "shortName": "Tên ngắn"
     },
     "setup": {
         "title": "Cài đặt",
+        "titlePage": "Giờ làm việc",
+        "eyebrow": "Thời gian",
+        "description": "Thiết lập khung giờ làm việc cho từng ngày trong tuần.",
         "workingTime": "Thời gian làm việc",
+        "subtitle": "Điều chỉnh giờ bắt đầu và kết thúc của từng khung giờ.",
         "startTime": "Thời gian bắt đầu",
         "endTime": "Thời gian kết thúc",
         "update": "Cập nhật",
-        "maxSlots": "Lịch tối đa 4 khung giờ trong 1 ngày"
+        "refresh": "Làm mới",
+        "reset": "Hủy thay đổi",
+        "addSlot": "Thêm khung giờ",
+        "removeSlot": "Xóa khung giờ",
+        "noSlots": "Chưa có khung giờ cho ngày này.",
+        "slotCount": "{{count}} khung giờ",
+        "maxSlots": "Tối đa {{max}} khung giờ mỗi ngày",
+        "invalidRange": "Giờ kết thúc phải sau giờ bắt đầu.",
+        "saved": "Cập nhật giờ làm việc thành công.",
+        "saveError": "Không thể lưu giờ làm việc. Vui lòng thử lại.",
+        "loadError": "Không thể tải cấu hình giờ làm việc.",
+        "loadErrorTitle": "Không thể tải giờ làm việc",
+        "emptyTitle": "Chưa có cấu hình giờ làm việc",
+        "emptyDescription": "Thêm khung giờ để bắt đầu thiết lập lịch làm việc.",
+        "metrics": {
+            "days": { "label": "Ngày có lịch", "detail": "Ngày đã cấu hình khung giờ" },
+            "slots": { "label": "Tổng khung giờ", "detail": "Khung giờ trong tuần" },
+            "hours": { "label": "Tổng giờ/tuần", "detail": "Tính từ các khung giờ" }
+        },
+        "days": {
+            "monday": "Thứ Hai",
+            "tuesday": "Thứ Ba",
+            "wednesday": "Thứ Tư",
+            "thursday": "Thứ Năm",
+            "friday": "Thứ Sáu",
+            "saturday": "Thứ Bảy",
+            "sunday": "Chủ Nhật"
+        }
     }
 }

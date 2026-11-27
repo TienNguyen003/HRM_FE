@@ -63,6 +63,7 @@
   },
   "actions": {
     "refresh": "Làm mới",
+    "manageRecords": "Quản lý bản ghi",
     "checkIn": "Chấm công vào",
     "checkOut": "Chấm công ra",
     "clearSelection": "Bỏ chọn",

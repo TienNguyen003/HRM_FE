@@ -29,6 +29,12 @@
     "position": "Vị trí *",
     "department": "Phòng ban",
     "phone": "Điện thoại",
+    "salaryFormula": "Công thức lương",
+    "defaultFormula": "Công thức mặc định",
+    "missingFormula": "Công thức không còn tồn tại",
+    "formulaHint": "Để trống để dùng công thức mặc định.",
+    "manageFormulas": "Quản lý công thức",
+    "formulaNotExisted": "Công thức không tồn tại.",
     "cancel": "Hủy",
     "saveChanges": "Lưu thay đổi",
     "uploadDocument": "Tải lên tài liệu",
@@ -64,7 +70,8 @@
         "teamGoals": "Mục tiêu nhóm",
         "employmentStatus": "Trạng thái việc làm",
         "workLocation": "Nơi làm việc",
-        "profileAccess": "Quyền truy cập hồ sơ"
+        "profileAccess": "Quyền truy cập hồ sơ",
+        "salaryFormula": "Công thức lương"
     },
     "attendance": {
         "noRecords": "Không có bản ghi chấm công",

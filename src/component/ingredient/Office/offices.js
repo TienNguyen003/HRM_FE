@@ -1,15 +1,20 @@
-import classNames from 'classnames/bind';
+﻿import classNames from 'classnames/bind';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'react-toastify';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import styles from '../list.module.scss';
-import routes from '../../../config/routes';
 import { BASE_URL } from '../../../config/config';
 import { Page } from '../../layout/pagination/pagination';
 import { Status } from '../../layout/status/status';
 import { useAuth } from '../../../untils/AuthContext';
 import LibrarySelect from '../../hrm/common/LibrarySelect.js';
+import { RowAction, RowActions } from '../../hrm/common/RowActions.js';
+import { Modal } from '../../hrm/common/ui';
+import { ConfirmDialog } from '../../hrm/common/ui';
+import { CreateOffice } from './index';
+
 
 const cx = classNames.bind(styles);
 
@@ -19,7 +24,10 @@ function Offices() {
     const [tableData, setTableData] = useState([]);
     const [offices, setOffices] = useState([]);
     const [page, setPage] = useState({});
+    const [editor, setEditor] = useState(null);
     const [filters, setFilters] = useState({ name: '', status: '' });
+    const [confirmTarget, setConfirmTarget] = useState(null);
+    const [deleting, setDeleting] = useState(false);
     const location = useLocation();
 
     const getHoliday = async () => {
@@ -57,14 +65,11 @@ function Offices() {
         })();
     }, [tableData, state.isAuthenticated, state.loading, location]);
 
-    const clickDelete = async (id) => {
-        const result = window.confirm(t('common.confirmDelete'));
-        if (result) handleClickDelete(id);
-    };
-
-    const handleClickDelete = async (id) => {
+    const confirmDelete = async () => {
+        if (!confirmTarget) return;
+        setDeleting(true);
         try {
-            const response = await fetch(`${BASE_URL}offices?officeId=${id}`, {
+            const response = await fetch(`${BASE_URL}offices?officeId=${confirmTarget}`, {
                 method: 'DELETE',
                 headers: {
                     'Content-Type': 'application/json',
@@ -73,9 +78,20 @@ function Offices() {
             });
 
             const data = await response.json();
-            if (data.code === 303) setTableData((prevData) => prevData.filter((item) => item.id !== id));
+            if (data.code === 303) {
+                setConfirmTarget(null);
+                setTableData((prevData) => prevData.filter((item) => item.id !== confirmTarget));
+                setOffices((prevData) => prevData.filter((item) => item.id !== confirmTarget));
+                await getHoliday();
+            } else if (data.code === 'OFFICE_IN_USE') {
+                toast.error(t('errors.officeInUse'));
+            } else {
+                toast.error(data.message || t('common.noData'));
+            }
         } catch (error) {
             console.log(error);
+        } finally {
+            setDeleting(false);
         }
     };
 
@@ -145,9 +161,9 @@ function Offices() {
                                                 </div>
                                             </div>
                                             <div className={cx('pc-2', 'text-right')}>
-                                                <a href={routes.officesCreate} className={cx('btn')}>
+                                                <button type="button" className={cx('btn')} onClick={() => setEditor({ mode: 'create', title: t('common.add') })}>
                                                     <i className={cx('fa fa-plus')}></i> {t('common.add')}
-                                                </a>
+                                                </button>
                                             </div>
                                         </div>
                                     </div>
@@ -163,13 +179,12 @@ function Offices() {
                                                     <th scope="col" className={cx('text-center')}>{t('offices.columns.email')}</th>
                                                     <th scope="col" className={cx('text-center')}>{t('offices.columns.phone')}</th>
                                                     <th scope="col" className={cx('text-center')}>{t('offices.columns.status')}</th>
-                                                    <th scope="col" className={cx('text-center')}>{t('offices.columns.edit')}</th>
-                                                    <th scope="col" className={cx('text-center')}>{t('offices.columns.delete')}</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.Actions')}</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
                                                 {offices.length === 0 ? (
-                                                    <tr><td className={cx('text-center')} colSpan={8}>{t('common.noData')}</td></tr>
+                                                    <tr><td className={cx('text-center')} colSpan={7}>{t('common.noData')}</td></tr>
                                                 ) : offices.map((item, index) => (
                                                     <tr key={item.id || index}>
                                                         <td className={cx('text-center')}>{(+page.currentPage - 1 || 0) * 30 + index + 1}</td>
@@ -181,14 +196,10 @@ function Offices() {
                                                             <Status id={item.id} isStatus={item.status} handleChange={(e) => changeStatus(e)} label={t('common.toggleStatus')} />
                                                         </td>
                                                         <td className={cx('text-center')}>
-                                                            <a href={routes.officesEdit.replace(':name', item.id)} className={cx('edit-record')}>
-                                                                <i className={cx('fas fa-edit')}></i>
-                                                            </a>
-                                                        </td>
-                                                        <td className={cx('text-center')}>
-                                                            <button type="button" className={cx('delete-record')} onClick={() => clickDelete(item.id)}>
-                                                                <i className="fas fa-trash" aria-hidden="true"></i>
-                                                            </button>
+                                                            <RowActions>
+                                                                <RowAction icon="fas fa-edit" label={t('common.edit')} onClick={() => setEditor({ mode: 'edit', title: t('common.edit'), itemId: item.id })} />
+                                                                <RowAction icon="fas fa-trash" label={t('common.delete')} tone="danger" onClick={() => setConfirmTarget(item.id)} />
+                                                            </RowActions>
                                                         </td>
                                                     </tr>
                                                 ))}
@@ -202,7 +213,7 @@ function Offices() {
                                                 </p>
                                             </div>
                                             <div className={cx('pc-5')}>
-                                                <Page page={parseInt(page.currentPage || 1, 10)} total={parseInt(page.totalItems || 0, 10)} />
+                                                <Page page={parseInt(page.currentPage || 1, 10)} total={parseInt(page.totalPages || 0, 10)} />
                                             </div>
                                         </div>
                                     </div>
@@ -212,8 +223,37 @@ function Offices() {
                     </div>
                 </section>
             </div>
+
+            <Modal
+                open={Boolean(editor)}
+                size="md"
+                title={editor?.title || t('common.button.create')}
+                description={t(editor?.mode === 'edit' ? 'officeForm.edit' : 'officeForm.create')}
+                onClose={() => { setEditor(null); getHoliday(); }}
+            >
+                {editor && (
+                    <CreateOffice
+                        key={`${editor.mode}-${editor.itemId ?? 'new'}`}
+                        mode={editor.mode}
+                        itemId={editor.itemId}
+                        inModal
+                        onDone={() => { setEditor(null); getHoliday(); }}
+                    />
+                )}
+            </Modal>
+
+            <ConfirmDialog
+                open={Boolean(confirmTarget)}
+                title={t('common.delete')}
+                message={t('common.confirmDelete')}
+                confirmLabel={t('common.delete')}
+                loading={deleting}
+                onConfirm={confirmDelete}
+                onClose={() => setConfirmTarget(null)}
+            />
         </>
     );
 }
 
 export default Offices;
+

@@ -15,7 +15,7 @@ import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 const cx = classNames.bind(styles);
 
 function Leave() {
-    const { state, redirectLogin, checkRole, checkRolePermission } = useAuth();
+    const { state, redirectLogin, checkRole, checkRolePermission, isSelfScoped } = useAuth();
     const { t } = useTranslation();
     const [leave, setLeave] = useState([]);
     const [dayOff, setDayOff] = useState([]);
@@ -61,7 +61,7 @@ function Leave() {
             await checkRole(state.account.role.permissions, 'REQ_VIEW', true);
             await getDayOffCate(state.user).then((result) => setDayOff(result || []));
             await new Promise((resolve) => setTimeout(resolve, 1));
-            await getLeave(checkRole(state.account.role.name, 'NHÂN VIÊN') ? state.account.employee.id : '');
+            await getLeave(isSelfScoped() ? state.account.employee.id : '');
         })();
     }, [state.isAuthenticated, state.loading, location]);
 

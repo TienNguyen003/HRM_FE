@@ -5,6 +5,7 @@ import { toast } from 'react-toastify';
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
 import { ConfirmDialog, EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar, SearchField, StatusBadge } from '../common/ui';
+import { notifyWorkflowError } from '../common/workflow';
 import { getRoleProfile } from '../dashboard/roleProfile';
 import styles from '../hrm-pages.module.scss';
 import LibrarySelect from '../common/LibrarySelect.js';
@@ -122,8 +123,8 @@ export default function Overtime() {
             toast.success(`Overtime request ${decisionStatus.toLowerCase()}.`);
             setDecisionTarget(null);
             await load();
-        } catch {
-            toast.error('Unable to update overtime request.');
+        } catch (error) {
+            notifyWorkflowError(error, 'toasts.decisionError');
         } finally {
             setDecisionLoading(false);
         }

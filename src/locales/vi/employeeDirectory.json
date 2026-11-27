@@ -46,6 +46,7 @@
         "updated": "Cập nhật nhân viên thành công.",
         "created": "Tạo nhân viên thành công.",
         "saveFailed": "Lưu nhân viên thất bại.",
+        "formulaNotExisted": "Công thức không tồn tại.",
         "removed": "Xóa nhân viên thành công.",
         "removeFailed": "Xóa nhân viên thất bại."
     },

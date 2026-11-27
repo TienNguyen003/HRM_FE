@@ -1,0 +1,230 @@
+/**
+ * WORKING HOURS (/offices/setup)
+ *
+ * Kept local to this page — the shared HRM module supplies the page frame,
+ * header, metrics, section and buttons; only the day cards and their time
+ * slot rows live here.
+ */
+
+.slotLimit {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--hrm-info-border);
+    border-radius: var(--hrm-r-pill);
+    background: var(--hrm-info-soft);
+    color: var(--hrm-info-text);
+    font-size: var(--hrm-fs-xs);
+    font-weight: var(--hrm-fw-medium);
+}
+
+.dayGrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--hrm-sp-4);
+}
+
+.dayCard {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--hrm-sp-4) var(--hrm-sp-5);
+    border: 1px solid var(--hrm-border);
+    border-radius: var(--hrm-r-lg);
+    background: var(--hrm-surface);
+    box-shadow: var(--hrm-sh-xs);
+    transition:
+        border-color var(--hrm-dur-fast) var(--hrm-ease),
+        box-shadow var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.dayCard:hover {
+    border-color: var(--hrm-primary-border);
+    box-shadow: var(--hrm-sh-sm);
+}
+
+.dayCardHeader {
+    display: flex;
+    align-items: center;
+    gap: var(--hrm-sp-3);
+    padding-bottom: var(--hrm-sp-3);
+    margin-bottom: var(--hrm-sp-3);
+    border-bottom: 1px solid var(--hrm-border-soft);
+}
+
+.dayIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-info-soft);
+    color: var(--hrm-info-text);
+    font-size: var(--hrm-fs-lg);
+}
+
+.dayHeading {
+    flex: 1;
+    min-width: 0;
+}
+
+.dayHeading h3 {
+    margin: 0;
+    color: var(--hrm-text);
+    font-size: var(--hrm-fs-lg);
+    font-weight: var(--hrm-fw-semibold);
+    letter-spacing: var(--hrm-ls-tight);
+}
+
+.dayHeading p {
+    margin: 2px 0 0;
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-xs);
+}
+
+.dayHours {
+    flex: none;
+    padding: 4px 10px;
+    border-radius: var(--hrm-r-pill);
+    background: var(--hrm-primary-soft);
+    color: var(--hrm-primary-active);
+    font-size: var(--hrm-fs-xs);
+    font-weight: var(--hrm-fw-semibold);
+    white-space: nowrap;
+}
+
+.slotList {
+    display: grid;
+    gap: var(--hrm-sp-2);
+}
+
+.slotRow {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr) 16px minmax(0, 1fr) 32px;
+    align-items: end;
+    gap: var(--hrm-sp-2);
+}
+
+.slotIndex,
+.slotSeparator {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: var(--hrm-control-h);
+    color: var(--hrm-muted-2);
+    font-size: var(--hrm-fs-xs);
+    font-weight: var(--hrm-fw-semibold);
+}
+
+.slotSeparator { color: var(--hrm-border-strong); }
+
+.slotField {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.slotField > span {
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-xs);
+    font-weight: var(--hrm-fw-medium);
+}
+
+.slotField input {
+    width: 100%;
+    min-width: 0;
+    min-height: var(--hrm-control-h);
+    padding: 9px var(--hrm-sp-3);
+    border: 1px solid var(--hrm-control-border);
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-control-bg);
+    color: var(--hrm-text);
+    color-scheme: light;
+    font-size: var(--hrm-fs-base);
+    transition:
+        border-color var(--hrm-dur-fast) var(--hrm-ease),
+        box-shadow var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.slotField input:hover { border-color: var(--hrm-control-border-hover); }
+
+.slotField input:focus {
+    border-color: var(--hrm-primary);
+    box-shadow: var(--hrm-ring);
+    outline: none;
+}
+
+.removeSlot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: var(--hrm-control-h);
+    border: 0;
+    border-radius: var(--hrm-r-sm);
+    background: transparent;
+    color: var(--hrm-muted-2);
+    cursor: pointer;
+    transition:
+        background var(--hrm-dur-fast) var(--hrm-ease),
+        color var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.removeSlot:hover {
+    background: var(--hrm-danger-soft);
+    color: var(--hrm-danger);
+}
+
+.noSlots {
+    margin: 0;
+    padding: var(--hrm-sp-3);
+    border: 1px dashed var(--hrm-border);
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-surface-2);
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-sm);
+    text-align: center;
+}
+
+.addSlot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
+    min-height: 36px;
+    margin-top: var(--hrm-sp-3);
+    border: 1px dashed var(--hrm-primary-border);
+    border-radius: var(--hrm-r-md);
+    background: transparent;
+    color: var(--hrm-primary);
+    font-size: var(--hrm-fs-sm);
+    font-weight: var(--hrm-fw-semibold);
+    cursor: pointer;
+    transition:
+        background var(--hrm-dur-fast) var(--hrm-ease),
+        border-color var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.addSlot:hover:not(:disabled) {
+    border-color: var(--hrm-primary);
+    background: var(--hrm-primary-soft);
+}
+
+.addSlot:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+    .dayGrid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+    .dayCard { padding: var(--hrm-sp-4); }
+    .slotRow { grid-template-columns: 20px minmax(0, 1fr) minmax(0, 1fr) 30px; }
+    .slotSeparator { display: none; }
+}

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
 import { EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar, StatusBadge } from '../common/ui';
+import { allowedTransitions, notifyWorkflowError } from '../common/workflow';
 import styles from '../hrm-pages.module.scss';
 import LibrarySelect from '../common/LibrarySelect.js';
 
@@ -70,8 +71,8 @@ export default function Onboarding() {
             await hrmService.updateOnboardingStatus(id, status);
             toast.success(t('toasts.updated'));
             await load();
-        } catch {
-            toast.error(t('toasts.updateError'));
+        } catch (error) {
+            notifyWorkflowError(error, 'toasts.updateError', t);
         }
     };
 
@@ -95,9 +96,11 @@ export default function Onboarding() {
                                         <tr key={item.id}>
                                             <td>{item.employeeName}</td><td>{item.task}</td><td>{item.owner}</td><td>{item.dueDate}</td><td><StatusBadge status={item.status} /></td>
                                             <td>
-                                                {item.status !== 'Completed' && (
-                                                    <button type="button" className={cx('btnSecondary')} onClick={() => updateStatus(item.id, 'Completed')}>{t('actions.complete')}</button>
-                                                )}
+                                                <div className={cx('tableActions')}>
+                                                    {allowedTransitions('onboarding', item.status).map((status) => (
+                                                        <button type="button" className={cx('btnSecondary')} key={status} onClick={() => updateStatus(item.id, status)}>{status}</button>
+                                                    ))}
+                                                </div>
                                             </td>
                                         </tr>
                                     ))}
@@ -118,9 +121,11 @@ export default function Onboarding() {
                                         <div><dt>{t('columns.owner')}</dt><dd>{item.owner}</dd></div>
                                         <div><dt>{t('columns.dueDate')}</dt><dd>{item.dueDate}</dd></div>
                                     </dl>
-                                    {item.status !== 'Completed' && (
+                                    {allowedTransitions('onboarding', item.status).length > 0 && (
                                         <div className={cx('entityCardActions')}>
-                                            <button type="button" className={cx('btnPrimary')} onClick={() => updateStatus(item.id, 'Completed')}><i className="fas fa-check" aria-hidden="true" />{t('actions.markComplete')}</button>
+                                            {allowedTransitions('onboarding', item.status).map((status) => (
+                                                <button type="button" className={cx('btnPrimary')} key={status} onClick={() => updateStatus(item.id, status)}><i className="fas fa-check" aria-hidden="true" />{status}</button>
+                                            ))}
                                         </div>
                                     )}
                                 </article>

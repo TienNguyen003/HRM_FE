@@ -71,7 +71,11 @@
         "selectSalaryType": "Select a salary type.",
         "tableNameRequired": "Table name is required.",
         "formulaNameRequired": "Formula name is required.",
-        "expressionRequired": "Expression is required."
+        "expressionRequired": "Expression is required.",
+        "formula_empty": "Enter an expression.",
+        "formula_characters": "The expression contains invalid characters.",
+        "formula_parentheses": "Parentheses are not balanced.",
+        "formula_identifier": "Invalid variable or function: {{token}}."
     },
     "modals": {
         "monthly": {
@@ -116,8 +120,11 @@
         "descriptionPlaceholder": "Optional description",
         "tableNamePlaceholder": "e.g. Engineering salary table",
         "expression": "Expression *",
-        "expressionPlaceholder": "e.g. BASIC + ALLOWANCE - TAX",
-        "expressionHint": "Use category symbols like BASIC, ALLOWANCE, TAX. Supported operators: +, -, *, /, (, )"
+        "expressionPlaceholder": "e.g. basic + allowances + overtime - advance - unpaidLeave",
+        "expressionHint": "Operators: + - * / (), unary minus. Example: (basic + allowances) * 1.1 - max(advance, 0). The frontend only offers hints/basic checks; the backend performs the calculation.",
+        "formulaNamePlaceholder": "e.g. Net salary calculation",
+        "formulaVariables": "Variables: basic, allowances, overtime, advance, unpaidLeave, deductions, overtimeHours, leaveDays, standardHours (174), overtimeRate (1.5), workingDays (22).",
+        "formulaFunctions": "Allowed functions: min(a,b), max(a,b), abs(a), round(a). Arbitrary functions/code are not allowed."
     },
     "confirm": {
         "deleteCategory": "Delete category",
@@ -177,6 +184,70 @@
         "edit": "Edit",
         "delete": "Delete",
         "view": "View",
-        "viewDetails": "View details"
+        "viewDetails": "View details",
+        "close": "Close"
+    },
+    "payrollTable": {
+        "title": "Salary table · {{month}}",
+        "formula": "Each employee can have their own formula. The backend computes and returns the net amount; the frontend only displays it. The \"Applied formula\" column shows which formula was used.",
+        "defaultFormula": "Default formula",
+        "formulaApplied": "Applied",
+        "formulaFallback": "Using default",
+        "formulaFallbackNote": "Salary formula is invalid, using the default formula",
+        "month": "Month",
+        "department": "Department",
+        "allDepartments": "All departments",
+        "run": "Payroll run",
+        "noRun": "No run for this month",
+        "createRun": "Create run",
+        "approve": "Approve run",
+        "recalculate": "Recalculate",
+        "caption": "Monthly salary table, {{count}} rows",
+        "payslipsTitle": "Payslips",
+        "payslipsCaption": "Payslips, {{count}} rows",
+        "payslipsEmptyTitle": "No payslips yet",
+        "payslipsEmptyDescription": "Approve a payroll run to generate payslips for this month.",
+        "emptyTitle": "No salary data for this month",
+        "emptyDescription": "Pick a month with salary records, or adjust the department filter.",
+        "noComponents": "No salary components",
+        "forbiddenTitle": "No access to payroll",
+        "forbiddenDescription": "You need the PAYROLL_VIEW permission to open this screen.",
+        "columns": {
+            "employee": "Employee",
+            "basic": "Basic",
+            "allowances": "Allowances",
+            "overtime": "Overtime",
+            "advance": "Advance",
+            "unpaidLeave": "Unpaid leave",
+            "deductions": "Deductions",
+            "net": "Net",
+            "formula": "Applied formula",
+            "overtimeHours": "Overtime hours",
+            "leaveDays": "Unpaid leave days",
+            "note": "Note",
+            "payslip": "Payslip",
+            "details": "Details"
+        },
+        "toasts": {
+            "runCreated": "Payroll run created.",
+            "runApproved": "Payroll run approved. Payslips generated.",
+            "recalculated": "Payslips recalculated.",
+            "failed": "Request failed. {{message}}"
+        },
+        "modal": {
+            "title": "Create payroll run",
+            "amount": "Fallback basic salary",
+            "amountHint": "Only used for employees without a salary record. This is not the net amount."
+        },
+        "detail": {
+            "title": "Salary detail · {{name}}",
+            "formulaSection": "Applied formula",
+            "componentsSection": "Salary components",
+            "payslipSection": "Payslip",
+            "status": "Status",
+            "componentName": "Component",
+            "componentType": "Type",
+            "componentAmount": "Amount"
+        }
     }
 }

@@ -13,7 +13,7 @@ import LibrarySelect from '../../../hrm/common/LibrarySelect.js';
 const cx = classNames.bind(styles);
 
 function Role() {
-    const { state, redirectLogin, checkRole } = useAuth();
+    const { state, redirectLogin, checkRole, isSelfScoped } = useAuth();
     const { t } = useTranslation();
     const [structures, setStructures] = useState([]);
     const [roles, setRoles] = useState([]);
@@ -49,7 +49,7 @@ function Role() {
                 form.joined_date.value = dataEmp.joined_date;
                 form.timekeeper_id.value = dataEmp.vacationTime;
                 form.sabbatical.value = dataEmp.vacationHours;
-                if (checkRole(state.account.role.name, 'NHÂN VIÊN')) {
+                if (isSelfScoped()) {
                     const opRole = new Option(dataRs.role.name, dataRs.role.name);
                     form.role_id.add(opRole);
                     const opStruct = new Option(dataEmp.department.name + ' - ' + dataEmp.department.officeI.name, dataEmp.department.id);
@@ -88,7 +88,7 @@ function Role() {
         !state.isAuthenticated && redirectLogin();
         (async function () {
             await checkRole(state.account.role.permissions, 'USER_ADD');
-            if (!checkRole(state.account.role.name, 'NHÂN VIÊN')) {
+            if (!isSelfScoped()) {
                 await getFormula();
                 await getStructures(state.user).then((result) => setStructures(result));
                 await getRoles(state.user).then((result) => setRoles(result));
@@ -448,7 +448,7 @@ function Role() {
                                                     </label>
                                                     <div className={cx('pc-8', 'm-8', 't-8')}>
                                                         <LibrarySelect id="structure_id" className={cx('form-control', 'select')}>
-                                                            {!checkRole(state.account.role.name, 'NHÂN VIÊN') &&
+                                                            {!isSelfScoped() &&
                                                                 structures.map((item) => (
                                                                     <option key={item.id} value={item.id}>
                                                                         {item.name} - {item.officeI.name}
@@ -488,7 +488,7 @@ function Role() {
                                                     </label>
                                                     <div className={cx('pc-8', 'm-8', 't-8')}>
                                                         <LibrarySelect id="salary_formula_id" className={cx('form-control', 'select')}>
-                                                            {!checkRole(state.account.role.name, 'NHÂN VIÊN') &&
+                                                            {!isSelfScoped() &&
                                                                 formula.map((item) => (
                                                                     <option key={item.id} value={item.id}>
                                                                         {item.name}
@@ -577,7 +577,7 @@ function Role() {
                                                     </label>
                                                     <div className={cx('pc-8', 'm-8', 't-8')}>
                                                         <LibrarySelect id="role_id" className={cx('form-control', 'select')}>
-                                                            {!checkRole(state.account.role.name, 'NHÂN VIÊN') &&
+                                                            {!isSelfScoped() &&
                                                                 roles.map((item) => (
                                                                     <option key={item.name} value={item.name}>
                                                                         {item.name}

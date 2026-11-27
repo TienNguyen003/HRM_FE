@@ -11,7 +11,7 @@ import { useAuth } from '../../../../untils/AuthContext';
 const cx = classNames.bind(styles);
 
 function Leave() {
-    const { state, redirectLogin, checkRole } = useAuth();
+    const { state, redirectLogin, checkRole, isSelfScoped } = useAuth();
     const { t } = useTranslation();
     const [logs, setLogs] = useState([]);
     const [page, setPage] = useState([]);
@@ -48,7 +48,7 @@ function Leave() {
         !state.isAuthenticated && redirectLogin();
         (async function () {
             await checkRole(state.account.role.permissions, 'HIST_VIEW', true);
-            await getLeaveLogs(checkRole(state.account.role.name, 'NHÂN VIÊN') ? state.account.employee.id : '');
+            await getLeaveLogs(isSelfScoped() ? state.account.employee.id : '');
         })();
     }, [state.isAuthenticated, state.loading, location]);
 

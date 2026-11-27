@@ -3,12 +3,11 @@ import routesConfig from '../config/routes';
 // pages
 import People from '../component/hrm/dashboard/People';
 import Login from '../component/ingredient/login/login';
-import { Role, CreateRole } from '../component/ingredient/Role/index';
-import { User, CreateUser, RsPass, Bank, CreateBank, Contract, CreateContract, ChangePass } from '../component/ingredient/User/index';
-import { Leave, CreateLeave, ApproveLeave, HsLeave } from '../component/ingredient/Leave/index';
-import { Calendar, Checks, Create } from '../component/ingredient/Timekeepting/index';
-import { Advances, ApprovelsAd, CreateAd } from '../component/ingredient/Advances/index';
-import { Holidays, DayOff, CreateDayOff, CreateHolidays } from '../component/ingredient/Holidays/index';
+import { Role } from '../component/ingredient/Role/index';
+import { Bank, Contract } from '../component/ingredient/User/index';
+import { Calendar, Checks } from '../component/ingredient/Timekeepting/index';
+import { Advances } from '../component/ingredient/Advances/index';
+import { Holidays, DayOff } from '../component/ingredient/Holidays/index';
 import { Office, Structures, Setups, CreateOffice, CreateStruct } from '../component/ingredient/Office/index';
 import { CheckCV, ListCV } from '../component/ingredient/CheckCV/index';
 import EmployeeDirectory from '../component/hrm/employee/EmployeeDirectory';
@@ -22,6 +21,9 @@ import Reports from '../component/hrm/reports/Reports';
 import Attendance from '../component/hrm/attendance/Attendance';
 import LeaveManagement from '../component/hrm/leave/LeaveManagement';
 import Payroll from '../component/hrm/payroll/Payroll';
+import CandidateScoring from '../component/hrm/recruitment/CandidateScoring';
+import Tasks from '../component/hrm/tasks/Tasks';
+import Documents from '../component/hrm/documents/Documents';
 
 // public routes
 const publicRoutes = [
@@ -32,40 +34,33 @@ const publicRoutes = [
     { path: routesConfig.login, component: Login },
 
     { path: routesConfig.role, component: Role },
-    { path: routesConfig.roleCreate, component: CreateRole },
-    { path: routesConfig.roleEdit, component: CreateRole },
 
-    { path: routesConfig.user, component: User },
+    // `/users` legacy screens are superseded by the Employee directory; keep
+    // the URLs reachable but render the modern directory/profile instead.
+    { path: routesConfig.user, component: EmployeeDirectory },
     { path: routesConfig.userDirectory, component: EmployeeDirectory },
     { path: routesConfig.employeeProfile, component: EmployeeProfile },
-    { path: routesConfig.userCreate, component: CreateUser },
-    { path: routesConfig.userEdit, component: CreateUser },
-    { path: routesConfig.userRsPass, component: RsPass },
+    { path: routesConfig.userCreate, component: EmployeeDirectory },
+    { path: routesConfig.userEdit, component: EmployeeDirectory },
+    { path: routesConfig.userRsPass, component: EmployeeDirectory },
+    // Bank accounts and contracts remain first-class screens (own top-level nav items).
     { path: routesConfig.userBank, component: Bank },
-    { path: routesConfig.userBankCreate, component: CreateBank },
-    { path: routesConfig.userBankEdit, component: CreateBank },
     { path: routesConfig.userContracts, component: Contract },
-    { path: routesConfig.userContractsCreate, component: CreateContract },
-    { path: routesConfig.userContractsEdit, component: CreateContract },
-    { path: routesConfig.userChangePass, component: ChangePass },
+    { path: routesConfig.userChangePass, component: EmployeeDirectory },
 
-    { path: routesConfig.leave, component: Leave },
-    { path: routesConfig.leaveCreate, component: CreateLeave },
-    { path: routesConfig.leaveEdit, component: CreateLeave },
-    { path: routesConfig.leaveApprovals, component: Leave },
-    { path: routesConfig.leaveApprovalsEdit, component: ApproveLeave },
-    { path: routesConfig.leaveHs, component: HsLeave },
+    // Legacy `/day_off_letters/*` URLs render the unified Leave management screen.
+    { path: routesConfig.leave, component: LeaveManagement },
+    { path: routesConfig.leaveCreate, component: LeaveManagement },
+    { path: routesConfig.leaveEdit, component: LeaveManagement },
+    { path: routesConfig.leaveApprovals, component: LeaveManagement },
+    { path: routesConfig.leaveApprovalsEdit, component: LeaveManagement },
+    { path: routesConfig.leaveHs, component: LeaveManagement },
 
     { path: routesConfig.checks, component: Checks },
-    { path: routesConfig.checkCreate, component: Create },
-    { path: routesConfig.checkEdit, component: Create },
     { path: routesConfig.checkCalendar, component: Calendar },
 
     { path: routesConfig.advances, component: Advances },
-    { path: routesConfig.advanceCreate, component: CreateAd },
-    { path: routesConfig.advanceEdit, component: CreateAd },
     { path: routesConfig.advanceApprovals, component: Advances },
-    { path: routesConfig.advanceApprovalsEdit, component: ApprovelsAd },
 
     // Modern payroll module replaces legacy salary pages; keep legacy create/edit/detail paths reachable.
     { path: routesConfig.salary, component: Payroll },
@@ -85,11 +80,7 @@ const publicRoutes = [
     { path: routesConfig.salaryFormulasEdit, component: Payroll },
 
     { path: routesConfig.holidays, component: Holidays },
-    { path: routesConfig.holidaysCreate, component: CreateHolidays },
-    { path: routesConfig.holidaysEdit, component: CreateHolidays },
     { path: routesConfig.holidayDayOff, component: DayOff },
-    { path: routesConfig.holidayDayOffCreate, component: CreateDayOff },
-    { path: routesConfig.holidayDayOffEdit, component: CreateDayOff },
 
     { path: routesConfig.offices, component: Office },
     { path: routesConfig.officesCreate, component: CreateOffice },
@@ -101,6 +92,7 @@ const publicRoutes = [
 
     { path: routesConfig.checkcv, component: CheckCV },
     { path: routesConfig.listcv, component: ListCV },
+    { path: routesConfig.candidateScoring, component: CandidateScoring },
     { path: routesConfig.organization, component: Organization },
     { path: routesConfig.recruitment, component: Recruitment },
     { path: routesConfig.performance, component: Performance },
@@ -108,7 +100,15 @@ const publicRoutes = [
 
     { path: routesConfig.people, component: People },
     { path: routesConfig.dashboard, component: Dashboard },
+    // Tasks: /tasks/me needs only authentication; /tasks needs TASK_VIEW.
+    { path: routesConfig.myTasks, component: Tasks },
+    { path: routesConfig.tasks, component: Tasks },
+    // Documents & file upload: FILE_MANAGE (read also with EMP_VIEW/SELF_VIEW).
+    { path: routesConfig.documents, component: Documents },
     { path: routesConfig.reports, component: Reports },
+    { path: routesConfig.reportsPayroll, component: Reports },
+    { path: routesConfig.reportsAttendance, component: Reports },
+    { path: routesConfig.reportsLeave, component: Reports },
     { path: routesConfig.attendance, component: Attendance },
     { path: routesConfig.leaveManagement, component: LeaveManagement },
 ];

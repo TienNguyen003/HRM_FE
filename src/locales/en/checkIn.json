@@ -1,0 +1,73 @@
+{
+    "eyebrow": "Time",
+    "records": {
+        "title": "Attendance records",
+        "subtitle": "Review and manage employee check-in / check-out records.",
+        "new": "Record attendance",
+        "refresh": "Refresh",
+        "search": "Search",
+        "searchPlaceholder": "Search by employee name...",
+        "allDepartments": "All departments",
+        "clearFilters": "Clear filters",
+        "delete": "Delete",
+        "emptyTitle": "No attendance records",
+        "emptyDescription": "Try changing the filters or record a new entry.",
+        "loadErrorTitle": "Unable to load attendance records",
+        "loadError": "Unable to load attendance data. Please try again.",
+        "confirmDelete": "Are you sure you want to delete this record?",
+        "deleted": "Attendance record deleted.",
+        "deleteError": "Unable to delete the attendance record."
+    },
+    "metrics": {
+        "total": { "label": "Total records", "detail": "On the current page" },
+        "checkIns": { "label": "Check-ins", "detail": "Clock-in records" },
+        "checkOuts": { "label": "Check-outs", "detail": "Clock-out records" },
+        "employees": { "label": "Employees", "detail": "On the current page" }
+    },
+    "columns": {
+        "no": "No.",
+        "employee": "Employee",
+        "department": "Department",
+        "date": "Date",
+        "time": "Time",
+        "type": "Type",
+        "note": "Note",
+        "actions": "Actions"
+    },
+    "types": {
+        "checkIn": "In",
+        "checkOut": "Out"
+    },
+    "form": {
+        "titleCreate": "Record attendance",
+        "titleEdit": "Edit record",
+        "subtitle": "Attendance is recorded together with your current location.",
+        "employee": "Employee",
+        "selectEmployee": "Select an employee",
+        "date": "Date",
+        "time": "Time",
+        "note": "Note",
+        "notePlaceholder": "Add a note (optional)",
+        "location": "Location",
+        "locationReady": "Your location has been detected.",
+        "locationMissing": "Location is unavailable. Please allow location access to record attendance.",
+        "save": "Save record",
+        "cancel": "Cancel",
+        "created": "Attendance recorded successfully.",
+        "updated": "Attendance record updated successfully.",
+        "saveError": "Unable to save the attendance record.",
+        "loadError": "Unable to load the attendance record."
+    },
+    "calendar": {
+        "title": "Attendance calendar",
+        "subtitle": "View check-ins, holidays and leave by employee and month.",
+        "employee": "Employee",
+        "refresh": "Refresh",
+        "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+        "checkIn": "Check in",
+        "checkOut": "Check out",
+        "holiday": "Holiday",
+        "leave": "Leave",
+        "loadError": "Unable to load the attendance calendar."
+    }
+}

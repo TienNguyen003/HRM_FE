@@ -1,185 +1,132 @@
-import React from 'react';
-import classNames from 'classnames/bind';
+﻿import classNames from 'classnames/bind';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useEffect } from 'react';
+import { toast } from 'react-toastify';
 
-import styles from '../create.module.scss';
-import routes from '../../../config/routes';
+import styles from '../../hrm/hrm-pages.module.scss';
 import { BASE_URL } from '../../../config/config';
-import { handleAlert } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
+import { LoadingState, PageHeader } from '../../hrm/common/ui';
 
 const cx = classNames.bind(styles);
 
-export default function Create() {
+const emptyForm = { name: '', address: '', email: '', phone: '' };
+
+export default function Create({ itemId, mode, inModal = false, onDone } = {}) {
     const { state, redirectLogin, checkRole } = useAuth();
     const { t } = useTranslation(['offices', 'translation']);
-    const path = window.location.pathname.replace('/offices/edit/', '');
 
-    const getOffices = async () => {
-        if (path.includes('/offices/create')) return;
-        try {
-            const response = await fetch(`${BASE_URL}offices/office?officeId=${path}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-            });
+    const legacyPath = window.location.pathname.replace('/offices/edit/', '');
+    const isCreate = mode ? mode === 'create' : String(legacyPath).includes('/offices/create');
+    const recordId = itemId != null ? String(itemId) : legacyPath;
 
-            const data = await response.json();
-            if (data.code === 303) {
-                document.querySelector('#name').value = data.result.name;
-                document.querySelector('#address').value = data.result.address;
-                document.querySelector('#email').value = data.result.email;
-                document.querySelector('#phone').value = data.result.phone;
-            }
-        } catch (error) {
-            console.log(error);
-        }
-    };
+    const [form, setForm] = useState(emptyForm);
+    const [loading, setLoading] = useState(!isCreate);
+    const [saving, setSaving] = useState(false);
+    const [loadError, setLoadError] = useState('');
 
     useEffect(() => {
-        !state.isAuthenticated && redirectLogin();
+        if (!state.isAuthenticated) {
+            redirectLogin();
+            return;
+        }
         (async () => {
-            await checkRole(state.account.role.permissions, 'OFF_ADD', true);
-            await getOffices();
+            await checkRole(state.account?.role?.permissions || [], 'OFF_ADD', false);
+            if (isCreate) {
+                setForm(emptyForm);
+                setLoading(false);
+                return;
+            }
+            try {
+                const response = await fetch(`${BASE_URL}offices/office?officeId=${encodeURIComponent(recordId)}`, {
+                    headers: { Authorization: `Bearer ${state.user}` },
+                });
+                const data = await response.json();
+                if (data.code !== 303) throw new Error('LOAD_FAILED');
+                setForm({
+                    name: data.result.name || '',
+                    address: data.result.address || '',
+                    email: data.result.email || '',
+                    phone: data.result.phone || '',
+                });
+            } catch (error) {
+                setLoadError(error.message || t('errors.officeNotFound', 'Không thể tải văn phòng'));
+            } finally {
+                setLoading(false);
+            }
         })();
-    }, [state.isAuthenticated, state.loading]);
+    }, [state.isAuthenticated, state.loading, isCreate, recordId]);
 
-    const handleSave = async (name, address, phone, email, method) => {
-        let url = `${BASE_URL}offices`;
-        if (method == 'PUT') url += `?officeId=${path}`;
+    const update = (field, value) => setForm((current) => ({ ...current, [field]: value }));
+
+    const save = async (event) => {
+        event.preventDefault();
+        if (!form.name.trim()) return toast.error(t('common.nameRequired'));
+        setSaving(true);
         try {
-            const response = await fetch(`${url}`, {
-                method: method,
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-                body: JSON.stringify({ name, address, phone, email }),
+            const url = isCreate
+                ? `${BASE_URL}offices`
+                : `${BASE_URL}offices?officeId=${encodeURIComponent(recordId)}`;
+            const response = await fetch(url, {
+                method: isCreate ? 'POST' : 'PUT',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
+                body: JSON.stringify(form),
             });
-
             const data = await response.json();
-            if (data.code === 303) {
-                handleAlert('alert-success', t('common.success'));
-                setTimeout(() => {
-                    if (method === 'POST') {
-                        document.querySelector('#formReset').reset();
-                    }
-                    clickClose();
-                }, 3000);
-            } else handleAlert('alert-danger', data.message);
+            if (data.code !== 303) throw new Error(data.message || 'SAVE_FAILED');
+            toast.success(t('common.success'));
+            if (isCreate && !inModal) setForm(emptyForm);
+            onDone?.();
         } catch (error) {
-            console.log(error);
+            toast.error(error.message || t('common.saveError', 'Lưu không thành công'));
+        } finally {
+            setSaving(false);
         }
     };
 
-    const saveHoliday = () => {
-        const name = document.querySelector('#name').value;
-        const address = document.querySelector('#address').value;
-        const email = document.querySelector('#email').value;
-        const phone = document.querySelector('#phone').value;
+    const formContent = (
+        <form className={cx('formGrid')} onSubmit={save}>
+            <label className={cx('formField', 'formFieldFull')}>
+                <span>{t('officeForm.name')}</span>
+                <input type="text" value={form.name} onChange={(event) => update('name', event.target.value)} />
+            </label>
+            <label className={cx('formField', 'formFieldFull')}>
+                <span>{t('officeForm.address')}</span>
+                <input type="text" value={form.address} onChange={(event) => update('address', event.target.value)} />
+            </label>
+            <label className={cx('formField')}>
+                <span>{t('officeForm.email')}</span>
+                <input type="email" value={form.email} onChange={(event) => update('email', event.target.value)} />
+            </label>
+            <label className={cx('formField')}>
+                <span>{t('officeForm.phone')}</span>
+                <input type="tel" value={form.phone} onChange={(event) => update('phone', event.target.value)} />
+            </label>
+            {loadError && <p className={cx('formError', 'formFieldFull')}>{loadError}</p>}
+            <div className={cx('formActions', 'formFieldFull')}>
+                <button type="button" className={cx('btnSecondary')} onClick={() => (inModal ? onDone?.() : window.history.back())}>
+                    {t('common.exit')}
+                </button>
+                <button type="submit" className={cx('btnPrimary')} disabled={loading || saving || Boolean(loadError)}>
+                    {saving && <i className="fas fa-spinner fa-spin" aria-hidden="true" />}
+                    {t(isCreate ? 'common.create' : 'common.save')}
+                </button>
+            </div>
+        </form>
+    );
 
-        if (name === '') handleAlert('alert-danger', t('common.nameRequired'));
-        else {
-            if (path.includes('/offices/create')) handleSave(name, address, phone, email, 'POST');
-            else handleSave(name, address, phone, email, 'PUT');
-        }
-    };
-
-    const handleSubmitForm = (e) => {
-        e.preventDefault();
-    };
-
-    //đóng alert
-    const clickClose = () => {
-        const alert = document.querySelector(`.${cx('alert')}`);
-        alert.classList.add(`${cx('hidden')}`);
-    };
+    if (inModal) return formContent;
 
     return (
-        <>
-            <div className={cx('content-wrapper')}>
-                <section className={cx('content')}>
-                    <div className={cx('container-fluid')}>
-                        <section className={cx('content-header')}>
-                            <h1>
-                                {t('officeForm.title')} <small>{path.includes('/offices/create') ? t('officeForm.create') : t('officeForm.edit')}</small>
-                            </h1>
-                        </section>
-                        <div className={cx('row', 'no-gutters')}>
-                            <div className={cx('pc-12', 'm-12', 't-12')}>
-                                <div className={cx('card')}>
-                                    <div className={cx('card-header')}>
-                                        <p className={cx('card-title')}>
-                                            {t('common.requiredBefore')}<span className={cx('text-red')}>*</span>{t('common.requiredAfter')}
-                                        </p>
-                                    </div>
-
-                                    <form onSubmit={(e) => handleSubmitForm(e)} id="formReset">
-                                        <div className={cx('card-body')}>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4')}>
-                                                    {t('officeForm.name')}<span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="text" id="name" />
-                                                </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4')}>{t('officeForm.address')}</label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="text" id="address" />
-                                                </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4')}>{t('officeForm.email')}</label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="text" id="email" />
-                                                </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4')}>{t('officeForm.phone')}</label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="text" id="phone" />
-                                                </div>
-                                            </div>
-                                            <div className={cx('alert')}>
-                                                <ul className={cx('pc-11', 't-11', 'm-11')}>
-                                                    <li className={cx('alert-content')}>{t('common.nameRequired')}</li>
-                                                </ul>
-                                                <button type="button" className={cx('close')} onClick={clickClose}>
-                                                    ×
-                                                </button>
-                                            </div>
-                                            <div className={cx('text-center')}>
-                                                {path.includes('/offices/create') ? (
-                                                    <button type="submit" className={cx('btn', 'btn-success')} onClick={saveHoliday}>
-                                                        {t('common.create')}
-                                                    </button>
-                                                ) : (
-                                                    <button type="submit" className={cx('btn', 'btn-info')} onClick={saveHoliday}>
-                                                        {t('common.save')}
-                                                    </button>
-                                                )}
-                                                <button type="reset" className={cx('btn', 'btn-danger')}>
-                                                    {t('common.reset')}
-                                                </button>
-                                                <a href={routes.offices}>
-                                                    <button type="button" className={cx('btn', 'btn-default')}>
-                                                        {t('common.exit')}
-                                                    </button>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-        </>
+        <div className={cx('hrmPage')}>
+            <PageHeader
+                eyebrow={t('officeForm.title')}
+                title={t(isCreate ? 'officeForm.create' : 'officeForm.edit')}
+                description={t('offices.namePlaceholder')}
+            />
+            <section className={cx('section')}>
+                {loading ? <LoadingState rows={5} /> : formContent}
+            </section>
+        </div>
     );
 }

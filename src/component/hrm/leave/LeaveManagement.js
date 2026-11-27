@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import classNames from 'classnames/bind';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
@@ -6,6 +7,7 @@ import { toast } from 'react-toastify';
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
 import { ConfirmDialog, EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar, ProgressBar, SearchField, StatusBadge, Tabs } from '../common/ui';
+import { allowedTransitions, notifyWorkflowError } from '../common/workflow';
 import styles from '../hrm-pages.module.scss';
 import LibrarySelect from '../common/LibrarySelect.js';
 
@@ -25,6 +27,13 @@ const timelineIcons = { done: 'fas fa-check', current: 'fas fa-spinner', upcomin
 export default function LeaveManagement() {
     const { state, redirectLogin } = useAuth();
     const { t } = useTranslation(['leaveManagement', 'translation']);
+    const { pathname } = useLocation();
+
+    // Old deep links (e.g. from the dashboards) still work: they open the
+    // matching tab of the unified screen instead of the removed legacy pages.
+    const initialTab = pathname.includes('/approvals') ? 'approvals'
+        : pathname.includes('/sabbatical_leave_logs') ? 'history'
+            : 'requests';
     const leaveTabs = [
         { id: 'requests', label: t('tabs.requests'), icon: 'fas fa-inbox' },
         { id: 'approvals', label: t('tabs.approvals'), icon: 'fas fa-user-check' },
@@ -37,7 +46,7 @@ export default function LeaveManagement() {
         { value: 'Rejected', key: 'rejected' },
         { value: 'Cancelled', key: 'cancelled' },
     ];
-    const [tab, setTab] = useState('requests');
+    const [tab, setTab] = useState(initialTab);
     const [requests, setRequests] = useState([]);
     const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: 10 });
     const [summary, setSummary] = useState(null);
@@ -148,7 +157,7 @@ export default function LeaveManagement() {
             setDecision(null);
             await load();
         } catch (decisionError) {
-            toast.error(t('toasts.decisionError'));
+            notifyWorkflowError(decisionError, 'toasts.decisionError', t);
         } finally {
             setSubmitting(false);
         }
@@ -233,7 +242,15 @@ export default function LeaveManagement() {
                             />
                         ) : (
                             <>
-                                <LeaveTable requests={requests} showActions={tab === 'approvals'} onOpen={openDetail} onApprove={(item) => setDecision({ request: item, status: 'Approved' })} onReject={(item) => setDecision({ request: item, status: 'Rejected' })} />
+                                <LeaveTable
+                                    requests={requests}
+                                    showActions={tab === 'approvals'}
+                                    canApprove={(item) => allowedTransitions('leave', item.status).includes('Approved')}
+                                    canReject={(item) => allowedTransitions('leave', item.status).includes('Rejected')}
+                                    onOpen={openDetail}
+                                    onApprove={(item) => setDecision({ request: item, status: 'Approved' })}
+                                    onReject={(item) => setDecision({ request: item, status: 'Rejected' })}
+                                />
                                 <PaginationBar page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} from={pagination.from} to={pagination.to} pageSize={pagination.pageSize} onPageChange={setPage} onPageSizeChange={(value) => { setPageSize(value); setPage(1); }} />
                             </>
                         )}
@@ -308,7 +325,7 @@ export default function LeaveManagement() {
     );
 }
 
-function LeaveTable({ requests, showActions, onOpen, onApprove, onReject }) {
+function LeaveTable({ requests, showActions, canApprove, canReject, onOpen, onApprove, onReject }) {
     const { t } = useTranslation(['leaveManagement', 'translation']);
     return (
         <>
@@ -341,10 +358,10 @@ function LeaveTable({ requests, showActions, onOpen, onApprove, onReject }) {
                                         </button>
                                         {showActions && (
                                             <>
-                                                <button type="button" className={cx('tableAction')} title={t('table.approveTitle')} aria-label={t('aria.approve', { name: item.employeeName })} onClick={() => onApprove(item)}>
+                                                <button type="button" className={cx('tableAction')} title={t('table.approveTitle')} aria-label={t('aria.approve', { name: item.employeeName })} disabled={!canApprove(item)} onClick={() => onApprove(item)}>
                                                     <i className="fas fa-check" aria-hidden="true" />
                                                 </button>
-                                                <button type="button" className={cx('tableAction', 'dangerAction')} title={t('table.rejectTitle')} aria-label={t('aria.reject', { name: item.employeeName })} onClick={() => onReject(item)}>
+                                                <button type="button" className={cx('tableAction', 'dangerAction')} title={t('table.rejectTitle')} aria-label={t('aria.reject', { name: item.employeeName })} disabled={!canReject(item)} onClick={() => onReject(item)}>
                                                     <i className="fas fa-xmark" aria-hidden="true" />
                                                 </button>
                                             </>
@@ -376,8 +393,8 @@ function LeaveTable({ requests, showActions, onOpen, onApprove, onReject }) {
                             <button type="button" className={cx('btnSecondary')} onClick={() => onOpen(item.id)}><i className="fas fa-eye" aria-hidden="true" />{t('actions.view')}</button>
                             {showActions && (
                                 <>
-                                    <button type="button" className={cx('btnPrimary')} onClick={() => onApprove(item)}><i className="fas fa-check" aria-hidden="true" />{t('actions.approve')}</button>
-                                    <button type="button" className={cx('btnDanger')} onClick={() => onReject(item)}><i className="fas fa-xmark" aria-hidden="true" />{t('actions.reject')}</button>
+                                    <button type="button" className={cx('btnPrimary')} disabled={!canApprove(item)} onClick={() => onApprove(item)}><i className="fas fa-check" aria-hidden="true" />{t('actions.approve')}</button>
+                                    <button type="button" className={cx('btnDanger')} disabled={!canReject(item)} onClick={() => onReject(item)}><i className="fas fa-xmark" aria-hidden="true" />{t('actions.reject')}</button>
                                 </>
                             )}
                         </div>

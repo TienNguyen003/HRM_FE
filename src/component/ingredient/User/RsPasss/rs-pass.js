@@ -1,11 +1,12 @@
 import classNames from 'classnames/bind';
 import { useEffect } from 'react';
+import { toast } from 'react-toastify';
 
 import styles from '../../create.module.scss';
 import Load from '../../../globalstyle/Loading/load';
 import { BASE_URL } from '../../../../config/config';
 import { reloadAfterDelay } from '../../../globalstyle/checkToken';
-import { tooglePass, changePassword, clickAutoPassword, handleAlert } from '../../ingredient';
+import { tooglePass, changePassword, clickAutoPassword } from '../../ingredient';
 import { useAuth } from '../../../../untils/AuthContext';
 
 const cx = classNames.bind(styles);
@@ -55,13 +56,14 @@ function RsPass() {
 
             const data = await response.json();
             if (data.code === 303) {
-                alert('Cập nhật thành công');
+                toast.success('Cập nhật thành công');
                 reloadAfterDelay(500);
-                // localStorage.setItem('authorizationData', '');
-                // localStorage.setItem('employee', '');
-            } else alert(data.message);
+            } else {
+                toast.error(data.message || 'Cập nhật thất bại');
+            }
         } catch (error) {
             console.error('Error fetching offices:', error.message);
+            toast.error('Cập nhật thất bại');
         }
     };
 
@@ -79,7 +81,7 @@ function RsPass() {
         const id = document.querySelector(`.${cx('employee_name')}`).textContent;
         const pass = document.querySelector('#password').value;
 
-        if (path === '' || pass.length < 6) handleAlert('alert-danger', 'Mật khẩu không được để trống và phải lớn hơn 6 ký tự');
+        if (path === '' || pass.length < 6) toast.error('Mật khẩu không được để trống và phải lớn hơn 6 ký tự');
         else if (!path.includes('token')) handleRsPass(path, pass, email);
     };
 
@@ -103,11 +105,15 @@ function RsPass() {
             const data = await response.json();
             if (data.code === 303) {
                 load.classList.toggle(`${cx('hidden')}`);
-                alert(data.result);
+                toast.success(data.result || 'Cập nhật thành công');
                 reloadAfterDelay(400);
+            } else {
+                load.classList.toggle(`${cx('hidden')}`);
+                toast.error(data.message || 'Cập nhật thất bại');
             }
         } catch (error) {
             console.error('Error fetching offices:', error.message);
+            toast.error('Cập nhật thất bại');
         }
     };
 

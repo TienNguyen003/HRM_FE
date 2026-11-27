@@ -1,170 +1,118 @@
-import React from 'react';
-import classNames from 'classnames/bind';
-import { useEffect } from 'react';
+﻿import classNames from 'classnames/bind';
+import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'react-toastify';
 
-import styles from '../create.module.scss';
-import routes from '../../../config/routes';
+import styles from '../../hrm/hrm-pages.module.scss';
 import { BASE_URL } from '../../../config/config';
-import { handleAlert } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
+import { PageHeader } from '../../hrm/common/ui';
 
 const cx = classNames.bind(styles);
 
-export default function Create() {
+function Create({ itemId, mode, inModal = false, onDone } = {}) {
     const { state, redirectLogin, checkRole } = useAuth();
+    const { t } = useTranslation(['holidays', 'translation']);
+
     const path = window.location.pathname.replace('/holidays/day_off/edit/', '');
+    const isEdit = mode ? mode === 'edit' : !String(path).includes('/holidays/day_off/create');
+    const recordId = itemId != null ? String(itemId) : path;
 
-    const getHoliday = async () => {
-        if (path.includes('/holidays/day_off/create')) return;
-        try {
-            const response = await fetch(`${BASE_URL}day_off_categories/day?dayOffId=${path}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-            });
+    const [form, setForm] = useState({ nameDay: '', timeDay: '' });
+    const [loading, setLoading] = useState(isEdit);
+    const [saving, setSaving] = useState(false);
+    const [loadError, setLoadError] = useState('');
 
-            const data = await response.json();
-            if (data.code === 303) {
-                document.querySelector('#name').value = data.result.nameDay;
-                document.querySelector('#time').value = data.result.timeDay;
-            }
-        } catch (error) {
-            console.log(error);
-        }
-    };
+    const permissions = state.account?.role?.permissions ?? [];
 
     useEffect(() => {
-        !state.isAuthenticated && redirectLogin();
+        if (!state.isAuthenticated) {
+            redirectLogin();
+            return;
+        }
+        checkRole(permissions, 'LEAV_ADD', true);
+        if (!isEdit) return;
+
         (async () => {
-            await checkRole(state.account.role.permissions, 'LEAV_ADD', true);
-            await getHoliday();
+            setLoading(true);
+            setLoadError('');
+            try {
+                const response = await fetch(`${BASE_URL}day_off_categories/day?dayOffId=${encodeURIComponent(recordId)}`, {
+                    method: 'GET',
+                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
+                });
+                const data = await response.json();
+                if (data.code !== 303) throw new Error('LOAD_FAILED');
+                setForm({
+                    nameDay: data.result?.nameDay || '',
+                    timeDay: data.result?.timeDay ?? '',
+                });
+            } catch {
+                setLoadError(t('form.loadError'));
+            } finally {
+                setLoading(false);
+            }
         })();
     }, [state.isAuthenticated, state.loading]);
 
-    const handleSave = async (nameDay, timeDay, method = 'POST') => {
-        let url = `${BASE_URL}day_off_categories`;
-        if (method == 'PUT') url += `?dayOffId=${path}`;
+    const update = (field, value) => setForm((current) => ({ ...current, [field]: value }));
+
+    const save = async (event) => {
+        event.preventDefault();
+        if (!form.nameDay.trim()) return toast.error(t('form.nameRequired'));
+        if (form.timeDay === '' || Number.isNaN(Number(form.timeDay))) return toast.error(t('form.hoursRequired'));
+
+        setSaving(true);
         try {
-            const response = await fetch(`${url}`, {
-                method: method,
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-                body: JSON.stringify({ nameDay, timeDay }),
+            const url = isEdit ? `${BASE_URL}day_off_categories?dayOffId=${encodeURIComponent(recordId)}` : `${BASE_URL}day_off_categories`;
+            const response = await fetch(url, {
+                method: isEdit ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
+                body: JSON.stringify({ nameDay: form.nameDay, timeDay: Number(form.timeDay) }),
             });
-
             const data = await response.json();
-            if (data.code === 303) {
-                handleAlert('alert-success', 'Thành công');
-                setTimeout(() => {
-                    if (method === 'POST') {
-                        document.querySelector('#formReset').reset();
-                    }
-                    clickClose();
-                }, 3000);
-            } else handleAlert('alert-danger', data.message);
-        } catch (error) {
-            console.log(error);
+            if (data.code !== 303) throw new Error('SAVE_FAILED');
+            toast.success(t(isEdit ? 'form.updatedCategory' : 'form.createdCategory'));
+            if (!inModal) setForm({ nameDay: '', timeDay: '' });
+            onDone?.();
+        } catch {
+            toast.error(t('form.saveError'));
+        } finally {
+            setSaving(false);
         }
     };
 
-    const saveHoliday = () => {
-        const name = document.querySelector('#name').value;
-        const time = document.querySelector('#time').value;
+    const formContent = (
+        <form className={cx('formGrid')} onSubmit={save}>
+            <label className={cx('formField', 'formFieldFull')}>
+                <span>{t('form.nameCategory')}</span>
+                <input type="text" value={form.nameDay} onChange={(event) => update('nameDay', event.target.value)} />
+            </label>
+            <label className={cx('formField', 'formFieldFull')}>
+                <span>{t('form.hours')}</span>
+                <input type="number" min="0" step="0.5" value={form.timeDay} onChange={(event) => update('timeDay', event.target.value)} />
+            </label>
+            {loadError && <p className={cx('formError', 'formFieldFull')}>{loadError}</p>}
+            <div className={cx('formActions', 'formFieldFull')}>
+                <button type="button" className={cx('btnSecondary')} onClick={() => (inModal ? onDone?.() : window.history.back())}>{t('form.cancel')}</button>
+                <button type="submit" className={cx('btnPrimary')} disabled={loading || saving || Boolean(loadError)}>
+                    {saving && <i className="fas fa-spinner fa-spin" aria-hidden="true" />}
+                    <i className="fas fa-floppy-disk" aria-hidden="true" />{t('form.save')}
+                </button>
+            </div>
+        </form>
+    );
 
-        if (name === '') handleAlert('alert-danger', 'Tên không được để trống.');
-        else if (time === '') handleAlert('alert-danger', 'Thời gian không được để trống, chỉ được chứa số.');
-        else {
-            if (path.includes('/holidays/day_off/create')) handleSave(name, time);
-            else handleSave(name, time, 'PUT');
-        }
-    };
-
-    const handleSubmitForm = (e) => {
-        e.preventDefault();
-    };
-
-    //đóng alert
-    const clickClose = () => {
-        const alert = document.querySelector(`.${cx('alert')}`);
-        alert.classList.add(`${cx('hidden')}`);
-    };
+    if (inModal) return formContent;
 
     return (
-        <>
-            <div className={cx('content-wrapper')}>
-                <section className={cx('content')}>
-                    <div className={cx('container-fluid')}>
-                        <section className={cx('content-header')}>
-                            <h1>
-                                Danh mục nghỉ <small>Thêm mới</small>
-                            </h1>
-                        </section>
-                        <div className={cx('row', 'no-gutters')}>
-                            <div className={cx('pc-12', 'm-12', 't-12')}>
-                                <div className={cx('card')}>
-                                    <div className={cx('card-header')}>
-                                        <p className={cx('card-title')}>
-                                            Những trường đánh dấu (<span className={cx('text-red')}>*</span>) là bắt buộc
-                                        </p>
-                                    </div>
-
-                                    <form onSubmit={(e) => handleSubmitForm(e)} id="formReset">
-                                        <div className={cx('card-body')}>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4')}>
-                                                    Tên danh mục nghỉ<span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="text" id="name" />
-                                                </div>
-                                            </div>
-                                            <div className={cx('form-group', 'row', 'no-gutters')}>
-                                                <label className={cx('pc-2', 'm-3', 't-4')}>
-                                                    Giới hạn giờ nghỉ<span className={cx('text-red')}> *</span>
-                                                </label>
-                                                <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                    <input className={cx('form-control')} type="text" id="time" />
-                                                </div>
-                                            </div>
-                                            <div className={cx('alert')}>
-                                                <ul className={cx('pc-11', 't-11', 'm-11')}>
-                                                    <li className={cx('alert-content')}>Tên không được để trống.</li>
-                                                </ul>
-                                                <button type="button" className={cx('close')} onClick={clickClose}>
-                                                    ×
-                                                </button>
-                                            </div>
-                                            <div className={cx('text-center')}>
-                                                {path.includes('/holidays/day_off/create') ? (
-                                                    <button type="submit" className={cx('btn', 'btn-success')} onClick={saveHoliday}>
-                                                        Thêm mới
-                                                    </button>
-                                                ) : (
-                                                    <button type="submit" className={cx('btn', 'btn-info')} onClick={saveHoliday}>
-                                                        Lưu lại
-                                                    </button>
-                                                )}
-                                                <button type="reset" className={cx('btn', 'btn-danger')}>
-                                                    Nhập lại
-                                                </button>
-                                                <a href={routes.holidayDayOff}>
-                                                    <button type="button" className={cx('btn', 'btn-default')}>
-                                                        Thoát
-                                                    </button>
-                                                </a>
-                                            </div>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-        </>
+        <div className={cx('hrmPage')}>
+            <PageHeader eyebrow={t('eyebrow')} title={t(isEdit ? 'form.editCategory' : 'form.newCategory')} description={t('form.categorySubtitle')} />
+            <section className={cx('section')}>
+                {loading ? <p className={cx('formHint')}>{t('form.categorySubtitle')}</p> : formContent}
+            </section>
+        </div>
     );
 }
+
+export default Create;

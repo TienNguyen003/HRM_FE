@@ -157,7 +157,7 @@
 }
 
 /* Safari fallback */
-.btnPrimary:focus,
+/* .btnPrimary:focus,
 .btnSecondary:focus,
 .btnOutline:focus,
 .btnDanger:focus,
@@ -165,7 +165,7 @@
     outline: 2px solid var(--hrm-primary);
     outline-offset: 2px;
     background: transparent;
-}
+} */
 
 .btnPrimary {
     background: var(--hrm-primary);
@@ -228,6 +228,50 @@
     font-size: var(--hrm-fs-2xs);
     font-weight: var(--hrm-fw-bold);
     line-height: 1;
+}
+
+/* ------------------------------------------------------- date / time inputs --
+ * Some pages place these straight in a toolbar, outside `.formField`, so they
+ * only saw the global `input { background: none; border: none }` reset and
+ * rendered as a 21px tall bare text field. Give every native picker the same
+ * control chrome as the rest of the design system. */
+input[type='date'],
+input[type='month'],
+input[type='time'],
+input[type='datetime-local'] {
+    box-sizing: border-box;
+    min-height: var(--hrm-control-h);
+    padding: 0 var(--hrm-sp-3);
+    border: 1px solid var(--hrm-control-border);
+    border-radius: var(--hrm-r-md);
+    background: var(--hrm-control-bg);
+    color: var(--hrm-text);
+    color-scheme: light;
+    font-size: var(--hrm-fs-base);
+}
+
+input[type='date']:hover,
+input[type='month']:hover,
+input[type='time']:hover,
+input[type='datetime-local']:hover {
+    border-color: var(--hrm-control-border-hover);
+}
+
+input[type='date']:focus,
+input[type='month']:focus,
+input[type='time']:focus,
+input[type='datetime-local']:focus {
+    outline: none;
+    border-color: var(--hrm-primary);
+    box-shadow: var(--hrm-ring);
+}
+
+input[type='date']::-webkit-calendar-picker-indicator,
+input[type='month']::-webkit-calendar-picker-indicator,
+input[type='time']::-webkit-calendar-picker-indicator,
+input[type='datetime-local']::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.6;
 }
 
 /* ----------------------------------------------------------- icon button -- */

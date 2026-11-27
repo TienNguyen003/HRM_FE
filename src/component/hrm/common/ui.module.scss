@@ -452,7 +452,7 @@
     width: min(560px, 100%);
     max-height: calc(100vh - 48px);
     max-height: calc(100dvh - 48px);
-    overflow: hidden;
+    // overflow: hidden;
     border: 1px solid var(--hrm-border);
     border-radius: var(--hrm-r-lg);
     background: var(--hrm-surface);
@@ -474,13 +474,15 @@
     flex: 1 1 auto;
     min-height: 0;
     padding: var(--hrm-sp-5);
-    overflow-y: auto;
+    // overflow-y: auto;
     user-select: text;
+    font-family: inherit;
 }
 
 .modalHeader {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
+    font-family: inherit;
     justify-content: space-between;
     gap: var(--hrm-sp-4);
     flex: none;
@@ -506,6 +508,7 @@
 .modalFooter {
     display: flex;
     flex-wrap: wrap;
+    font-family: inherit;
     justify-content: flex-end;
     gap: var(--hrm-sp-2);
     flex: none;
@@ -514,10 +517,27 @@
     background: var(--hrm-surface-2);
 }
 
+/* The shared .iconButton / .btnSecondary primitives default to a white
+   `surface` background. Inside a modal that reads as a blank white block on
+   the white header and pale footer, so tint them for the dialog only. */
+.modalHeader :global(.iconButton) {
+    background: transparent;
+    border-color: transparent;
+}
+
+.modalHeader :global(.iconButton):hover:not(:disabled) {
+    background: var(--hrm-hover);
+    border-color: var(--hrm-border);
+}
+
+.modalFooter :global(.btnSecondary) {
+    background: var(--hrm-hover);
+}
+
 /* ------------------------------------------------------------ confirm ----- */
 .confirmBody {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: var(--hrm-sp-4);
 }
 
@@ -555,6 +575,7 @@
     font-weight: var(--hrm-fw-bold);
     letter-spacing: 0.02em;
     user-select: none;
+    object-fit: cover;
 }
 
 .avatar-sm { width: 32px; height: 32px; font-size: var(--hrm-fs-sm); }
@@ -632,6 +653,16 @@
 .pageButton:disabled {
     opacity: 0.45;
     cursor: not-allowed;
+}
+
+.ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--hrm-control-h-sm);
+    height: var(--hrm-control-h-sm);
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-sm);
 }
 
 .pageSizeSelect {
@@ -743,10 +774,12 @@
     font-weight: var(--hrm-fw-medium);
 }
 
-.selectField select,
-.formField input,
-.formField select,
-.formField textarea {
+/* Direct children only: react-select puts its own <input> inside the control,
+   and blanket descendant rules inflated those controls to 48–50px. */
+.selectField > select,
+.formField > input,
+.formField > select,
+.formField > textarea {
     width: 100%;
     min-height: var(--hrm-control-h);
     padding: 9px var(--hrm-sp-3);
@@ -761,20 +794,36 @@
         box-shadow var(--hrm-dur-fast) var(--hrm-ease);
 }
 
-.selectField select:hover,
-.formField input:hover,
-.formField select:hover,
-.formField textarea:hover {
+.selectField > select:hover,
+.formField > input:hover,
+.formField > select:hover,
+.formField > textarea:hover {
     border-color: var(--hrm-control-border-hover);
 }
 
-.selectField select:focus,
-.formField input:focus,
-.formField select:focus,
-.formField textarea:focus {
+.selectField > select:focus,
+.formField > input:focus,
+.formField > select:focus,
+.formField > textarea:focus {
     border-color: var(--hrm-primary);
     box-shadow: var(--hrm-ring);
     outline: none;
+}
+
+.formField > input[type='date'],
+.formField > input[type='month'],
+.formField > input[type='time'],
+.formField > input[type='datetime-local'] {
+    padding: 0 var(--hrm-sp-3);
+}
+
+/* Native pickers must inherit the surrounding font even when a library
+   (e.g. react-select) or a UA stylesheet supplies its own stack. */
+.modalDialog input,
+.modalDialog select,
+.modalDialog textarea,
+.modalDialog button {
+    font-family: inherit;
 }
 
 /* Keyboard focus ring for form controls - visible only on focus-visible */
@@ -787,15 +836,15 @@ textarea.formField:focus-visible {
     border-color: var(--hrm-primary);
 }
 
-.formField input[aria-invalid='true'],
-.formField select[aria-invalid='true'],
-.formField textarea[aria-invalid='true'] {
+.formField > input[aria-invalid='true'],
+.formField > select[aria-invalid='true'],
+.formField > textarea[aria-invalid='true'] {
     border-color: var(--hrm-danger);
 }
 
-.formField input[aria-invalid='true']:focus,
-.formField select[aria-invalid='true']:focus,
-.formField textarea[aria-invalid='true']:focus {
+.formField > input[aria-invalid='true']:focus,
+.formField > select[aria-invalid='true']:focus,
+.formField > textarea[aria-invalid='true']:focus {
     box-shadow: var(--hrm-ring-danger);
 }
 
