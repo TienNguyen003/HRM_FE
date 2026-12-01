@@ -11,6 +11,23 @@
         "status": "Trạng thái",
         "allStatuses": "Tất cả trạng thái"
     },
+    "statuses": {
+        "open": "Mở",
+        "inProgress": "Đang xử lý",
+        "resolved": "Đã giải quyết",
+        "closed": "Đã đóng"
+    },
+    "categories": {
+        "hrDocument": "Hồ sơ nhân sự",
+        "itSupport": "Hỗ trợ CNTT",
+        "payroll": "Bảng lương",
+        "benefits": "Phúc lợi"
+    },
+    "priorities": {
+        "low": "Thấp",
+        "medium": "Trung bình",
+        "high": "Cao"
+    },
     "columns": {
         "employee": "Nhân viên",
         "category": "Danh mục",

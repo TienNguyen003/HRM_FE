@@ -11,6 +11,23 @@
         "status": "Status",
         "allStatuses": "All statuses"
     },
+    "statuses": {
+        "open": "Open",
+        "inProgress": "In Progress",
+        "resolved": "Resolved",
+        "closed": "Closed"
+    },
+    "categories": {
+        "hrDocument": "HR Document",
+        "itSupport": "IT Support",
+        "payroll": "Payroll",
+        "benefits": "Benefits"
+    },
+    "priorities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+    },
     "columns": {
         "employee": "Employee",
         "category": "Category",

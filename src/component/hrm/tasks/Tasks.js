@@ -15,6 +15,16 @@ import LibrarySelect from '../common/LibrarySelect.js';
 const cx = classNames.bind(styles);
 const emptyForm = { title: '', description: '', assignee: '', dueDate: '', priority: 'Medium' };
 
+const STATUS_VALUES = ['Pending', 'In Progress', 'Completed', 'Cancelled'];
+const PRIORITY_VALUES = ['Low', 'Medium', 'High'];
+const statusKey = {
+    Pending: 'pending',
+    'In Progress': 'inProgress',
+    Completed: 'completed',
+    Cancelled: 'cancelled',
+};
+const priorityKey = { Low: 'low', Medium: 'medium', High: 'high' };
+
 /**
  * Tasks workspace.
  *
@@ -23,7 +33,9 @@ const emptyForm = { title: '', description: '', assignee: '', dueDate: '', prior
  * the same screen in "mine" mode and never calls the gated search endpoint.
  */
 export default function Tasks() {
-    const { t } = useTranslation(['translation']);
+    const { t } = useTranslation(['tasks', 'translation']);
+    const statusLabel = (status) => t(`statuses.${statusKey[status] || 'pending'}`, { defaultValue: status });
+    const priorityLabel = (priority) => t(`priorities.${priorityKey[priority] || 'medium'}`, { defaultValue: priority });
     const { pathname } = useLocation();
     const { state, redirectLogin, hasPermission } = useAuth();
     const mine = pathname === '/tasks/me';
@@ -62,11 +74,11 @@ export default function Tasks() {
                 });
             }
         } catch (loadError) {
-            setError(loadError?.message || 'Không thể tải danh sách nhiệm vụ.');
+            setError(loadError?.message || t('errors.load'));
         } finally {
             setLoading(false);
         }
-    }, [filters.search, filters.status, mine, page]);
+    }, [filters.search, filters.status, mine, page, t]);
 
     useEffect(() => {
         if (!state.isAuthenticated) {
@@ -80,13 +92,13 @@ export default function Tasks() {
     const submit = async (event) => {
         event.preventDefault();
         if (!form.title.trim()) {
-            toast.error('Tiêu đề không được để trống.');
+            toast.error(t('toasts.titleRequired'));
             return;
         }
         setBusy(true);
         try {
             await hrmService.createTask(form);
-            toast.success('Đã tạo nhiệm vụ.');
+            toast.success(t('toasts.created'));
             setModalOpen(false);
             setForm(emptyForm);
             await load();
@@ -100,7 +112,7 @@ export default function Tasks() {
     const updateStatus = async (task, status) => {
         try {
             await hrmService.updateTask(task.id, { status });
-            toast.success(`Nhiệm vụ: ${status}`);
+            toast.success(t('toasts.updated', { status: statusLabel(status) }));
             await load();
         } catch (error) {
             notifyWorkflowError(error, 'toasts.updateError');
@@ -108,10 +120,10 @@ export default function Tasks() {
     };
 
     const remove = async (task) => {
-        if (!window.confirm(`Xóa nhiệm vụ "${task.title}"?`)) return;
+        if (!window.confirm(t('confirm.delete', { title: task.title }))) return;
         try {
             await hrmService.deleteTask(task.id);
-            toast.success('Đã xóa nhiệm vụ.');
+            toast.success(t('toasts.deleted'));
             await load();
         } catch (error) {
             notifyWorkflowError(error, 'toasts.deleteFailed');
@@ -122,52 +134,52 @@ export default function Tasks() {
         return <PermissionGate permissions={['TASK_VIEW', 'TASK_MANAGE']}><div /></PermissionGate>;
     }
 
-    const title = mine ? 'Nhiệm vụ của tôi' : 'Quản lý nhiệm vụ';
+    const title = t(mine ? 'title.mine' : 'title.all');
 
     return (
         <div className={cx('hrmPage')}>
             <PageHeader
-                eyebrow="Tasks"
+                eyebrow={t('eyebrow')}
                 title={title}
-                description={mine ? 'Các nhiệm vụ được gán cho bạn.' : 'Theo dõi và quản lý nhiệm vụ của tổ chức.'}
+                description={t(mine ? 'description.mine' : 'description.all')}
                 actions={canManage && !mine ? (
-                    <button type="button" className={cx('btnPrimary')} onClick={() => setModalOpen(true)}><i className="fas fa-plus" />{t('actions.new', { defaultValue: 'Thêm' })}</button>
+                    <button type="button" className={cx('btnPrimary')} onClick={() => setModalOpen(true)}><i className="fas fa-plus" />{t('actions.new')}</button>
                 ) : null}
             />
             <section className={cx('section')}>
                 {!mine && (
                     <div className={cx('toolbar')}>
-                        <SearchField value={filters.search} onChange={(value) => { setFilters((c) => ({ ...c, search: value })); setPage(1); }} placeholder="Tìm nhiệm vụ" />
+                        <SearchField value={filters.search} onChange={(value) => { setFilters((c) => ({ ...c, search: value })); setPage(1); }} placeholder={t('toolbar.searchPlaceholder')} />
                         <label className={cx('selectField')}>
-                            <span>Trạng thái</span>
+                            <span>{t('toolbar.status')}</span>
                             <LibrarySelect value={filters.status} onChange={(e) => { setFilters((c) => ({ ...c, status: e.target.value })); setPage(1); }}>
-                                <option value="">Tất cả</option>
-                                {['Pending', 'In Progress', 'Completed', 'Cancelled'].map((status) => <option key={status} value={status}>{status}</option>)}
+                                <option value="">{t('toolbar.allStatuses')}</option>
+                                {STATUS_VALUES.map((status) => <option key={status} value={status}>{statusLabel(status)}</option>)}
                             </LibrarySelect>
                         </label>
                     </div>
                 )}
                 {loading ? <LoadingState rows={6} /> : error ? (
-                    <ErrorState title="Không thể tải" description={error} onRetry={load} />
+                    <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} />
                 ) : items.length === 0 ? (
-                    <EmptyState title="Không có nhiệm vụ" description="Không có nhiệm vụ nào phù hợp." icon="fas fa-list-check" />
+                    <EmptyState title={t('states.emptyTitle')} description={t('states.emptyDescription')} icon="fas fa-list-check" />
                 ) : (
                     <>
                         <div className={cx('dataTableWrap', 'desktopOnly')}>
                             <table className={cx('dataTable')}>
-                                <thead><tr><th>Tiêu đề</th><th>Người thực hiện</th><th>Hạn</th><th>Ưu tiên</th><th>Trạng thái</th><th>Hành động</th></tr></thead>
+                                <thead><tr><th>{t('columns.title')}</th><th>{t('columns.assignee')}</th><th>{t('columns.dueDate')}</th><th>{t('columns.priority')}</th><th>{t('columns.status')}</th><th>{t('columns.actions')}</th></tr></thead>
                                 <tbody>
                                     {items.map((task) => (
                                         <tr key={task.id}>
                                             <td><strong>{task.title}</strong><span className={cx('formHint', 'blockHint')}>{task.description}</span></td>
                                             <td>{task.assignee || task.employeeName || '—'}</td>
                                             <td>{task.dueDate || '—'}</td>
-                                            <td>{task.priority || '—'}</td>
+                                            <td>{task.priority ? priorityLabel(task.priority) : '—'}</td>
                                             <td><StatusBadge status={task.status} /></td>
                                             <td>
                                                 <div className={cx('tableActions')}>
                                                     {canManage && allowedTransitions('task', task.status).map((status) => (
-                                                        <button type="button" className={cx('btnSecondary')} key={status} onClick={() => updateStatus(task, status)}>{status}</button>
+                                                        <button type="button" className={cx('btnSecondary')} key={status} onClick={() => updateStatus(task, status)}>{statusLabel(status)}</button>
                                                     ))}
                                                     {canManage && <button type="button" className={cx('btnDanger')} onClick={() => remove(task)}><i className="fas fa-trash" /></button>}
                                                 </div>
@@ -182,16 +194,16 @@ export default function Tasks() {
                 )}
             </section>
 
-            <Modal open={modalOpen} title="Thêm nhiệm vụ" onClose={() => setModalOpen(false)}>
+            <Modal open={modalOpen} title={t('modal.title')} onClose={() => setModalOpen(false)}>
                 <form onSubmit={submit} className={cx('formGrid')}>
-                    <label className={cx('formField', 'formFieldFull')}><span>Tiêu đề</span><input value={form.title} onChange={(e) => setForm((c) => ({ ...c, title: e.target.value }))} /></label>
-                    <label className={cx('formField', 'formFieldFull')}><span>Mô tả</span><textarea rows={3} value={form.description} onChange={(e) => setForm((c) => ({ ...c, description: e.target.value }))} /></label>
-                    <label className={cx('formField')}><span>Người thực hiện</span><input value={form.assignee} onChange={(e) => setForm((c) => ({ ...c, assignee: e.target.value }))} /></label>
-                    <label className={cx('formField')}><span>Hạn</span><input type="date" value={form.dueDate} onChange={(e) => setForm((c) => ({ ...c, dueDate: e.target.value }))} /></label>
-                    <label className={cx('formField')}><span>Ưu tiên</span><LibrarySelect value={form.priority} onChange={(e) => setForm((c) => ({ ...c, priority: e.target.value }))}><option>Low</option><option>Medium</option><option>High</option></LibrarySelect></label>
+                    <label className={cx('formField', 'formFieldFull')}><span>{t('form.title')}</span><input value={form.title} onChange={(e) => setForm((c) => ({ ...c, title: e.target.value }))} /></label>
+                    <label className={cx('formField', 'formFieldFull')}><span>{t('form.description')}</span><textarea rows={3} value={form.description} onChange={(e) => setForm((c) => ({ ...c, description: e.target.value }))} /></label>
+                    <label className={cx('formField')}><span>{t('form.assignee')}</span><input value={form.assignee} onChange={(e) => setForm((c) => ({ ...c, assignee: e.target.value }))} /></label>
+                    <label className={cx('formField')}><span>{t('form.dueDate')}</span><input type="date" value={form.dueDate} onChange={(e) => setForm((c) => ({ ...c, dueDate: e.target.value }))} /></label>
+                    <label className={cx('formField')}><span>{t('form.priority')}</span><LibrarySelect value={form.priority} onChange={(e) => setForm((c) => ({ ...c, priority: e.target.value }))}>{PRIORITY_VALUES.map((priority) => <option key={priority} value={priority}>{priorityLabel(priority)}</option>)}</LibrarySelect></label>
                     <div className={cx('formActions')}>
-                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>Hủy</button>
-                        <button type="submit" className={cx('btnPrimary')} disabled={busy}>{busy && <i className="fas fa-spinner fa-spin" />}Lưu</button>
+                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>{t('actions.cancel')}</button>
+                        <button type="submit" className={cx('btnPrimary')} disabled={busy}>{busy && <i className="fas fa-spinner fa-spin" />}{t('actions.save')}</button>
                     </div>
                 </form>
             </Modal>

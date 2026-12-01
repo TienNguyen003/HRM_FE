@@ -12,8 +12,12 @@ import LibrarySelect from '../common/LibrarySelect.js';
 const cx = classNames.bind(styles);
 const emptyForm = { name: '', type: 'Insurance', provider: '', coverage: '', status: 'Active' };
 
+const TYPE_VALUES = ['Insurance', 'Allowance', 'Wellness'];
+const typeKey = { Insurance: 'insurance', Allowance: 'allowance', Wellness: 'wellness' };
+
 export default function Benefits() {
     const { t } = useTranslation(['benefits', 'translation']);
+    const typeLabel = (type) => t(`types.${typeKey[type] || 'insurance'}`, { defaultValue: type });
     const { state, redirectLogin } = useAuth();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -72,7 +76,7 @@ export default function Benefits() {
                                 <thead><tr><th>{t('columns.name')}</th><th>{t('columns.type')}</th><th>{t('columns.provider')}</th><th>{t('columns.coverage')}</th><th>{t('columns.status')}</th></tr></thead>
                                 <tbody>
                                     {items.map((item) => (
-                                        <tr key={item.id}><td>{item.name}</td><td>{item.type}</td><td>{item.provider}</td><td>{item.coverage}</td><td><StatusBadge status={item.status} /></td></tr>
+                                        <tr key={item.id}><td>{item.name}</td><td>{typeLabel(item.type)}</td><td>{item.provider}</td><td>{item.coverage}</td><td><StatusBadge status={item.status} /></td></tr>
                                     ))}
                                 </tbody>
                             </table>
@@ -83,7 +87,7 @@ export default function Benefits() {
                                     <div className={cx('entityCardTop')}>
                                         <div className={cx('entityCardText')}>
                                             <strong>{item.name}</strong>
-                                            <span>{item.type} · {item.provider}</span>
+                                            <span>{typeLabel(item.type)} · {item.provider}</span>
                                         </div>
                                         <StatusBadge status={item.status} />
                                     </div>
@@ -99,7 +103,7 @@ export default function Benefits() {
             <Modal open={modalOpen} title={t('modal.title')} onClose={() => setModalOpen(false)}>
                 <form onSubmit={submit} className={cx('formGrid')}>
                     <label className={cx('formField')}><span>{t('form.name')}</span><input name="name" value={form.name} onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))} /></label>
-                    <label className={cx('formField')}><span>{t('form.type')}</span><LibrarySelect name="type" value={form.type} onChange={(e) => setForm((c) => ({ ...c, type: e.target.value }))}><option>Insurance</option><option>Allowance</option><option>Wellness</option></LibrarySelect></label>
+                    <label className={cx('formField')}><span>{t('form.type')}</span><LibrarySelect name="type" value={form.type} onChange={(e) => setForm((c) => ({ ...c, type: e.target.value }))}>{TYPE_VALUES.map((type) => <option key={type} value={type}>{typeLabel(type)}</option>)}</LibrarySelect></label>
                     <label className={cx('formField')}><span>{t('form.provider')}</span><input name="provider" value={form.provider} onChange={(e) => setForm((c) => ({ ...c, provider: e.target.value }))} /></label>
                     <label className={cx('formField')}><span>{t('form.coverage')}</span><input name="coverage" value={form.coverage} onChange={(e) => setForm((c) => ({ ...c, coverage: e.target.value }))} /></label>
                     <div className={cx('formActions')}><button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>{t('actions.cancel')}</button><button type="submit" className={cx('btnPrimary')} disabled={submitting}>{submitting && <i className="fas fa-spinner fa-spin" />}{t('actions.create')}</button></div>

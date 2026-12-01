@@ -1,5 +1,14 @@
 const routes = {
+    // Public website routes (no authentication required).
     home: '/',
+    about: '/about',
+    careers: '/careers',
+    jobDetail: '/careers/:slug',
+    apply: '/apply/:slug',
+    contact: '/contact',
+
+    // Internal dashboard (protected by the application shell + auth context).
+    dashboardHome: '/dashboard',
 
     login: '/login',
     role: '/roles',

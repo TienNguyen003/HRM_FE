@@ -159,7 +159,7 @@ export default function EmployeeDashboard() {
         }
     };
 
-    const name = employee?.name || state.account?.employee?.name || state.account?.username || 'there';
+    const name = employee?.name || state.account?.employee?.name || state.account?.username || t('nameFallback');
     const initials = initialsOf(name);
     const annual = leaveBalance?.annual || {};
     const leaveRemaining = Math.max(0, (annual.total || 0) - (annual.used || 0) - (annual.pending || 0));
@@ -223,7 +223,7 @@ export default function EmployeeDashboard() {
                 <MetricCard
                     label={t('today.attendance')}
                     value={attendance?.status || t('today.noCheckIn')}
-                    detail={attendance?.checkIn && attendance.checkIn !== '--' ? `Check-in ${attendance.checkIn}` : t('today.noCheckIn')}
+                    detail={attendance?.checkIn && attendance.checkIn !== '--' ? t('today.checkInDetail', { time: attendance.checkIn }) : t('today.noCheckIn')}
                     icon="fas fa-fingerprint"
                     tone={attendance?.status === 'Present' ? 'success' : attendance?.status === 'Late' ? 'warning' : 'neutral'}
                 />
@@ -274,7 +274,7 @@ export default function EmployeeDashboard() {
                             </div>
                             <div className={cx('attendanceRow')}>
                                 <span>{t('today.workingHours')}</span>
-                                <strong>{attendance.hours || '0h 00m'}</strong>
+                                <strong>{attendance.hours || t('today.noWorkingHours')}</strong>
                             </div>
                         </div>
                     ) : (
@@ -378,7 +378,7 @@ export default function EmployeeDashboard() {
                                     <span className={cx('activityIcon', 'tone-info')}><i className="fas fa-plane" aria-hidden="true" /></span>
                                     <div className={cx('activityContent')}>
                                         <strong>{item.type}</strong>
-                                        <p>{item.start} → {item.end} ({item.days} days)</p>
+                                        <p>{item.start} → {item.end} ({t('myLeave.days', { days: item.days })})</p>
                                     </div>
                                     <StatusBadge status={item.status} />
                                 </li>
@@ -424,7 +424,7 @@ export default function EmployeeDashboard() {
                                         <p>{item.message || item.detail || ''}</p>
                                         <time>{item.date || item.createdAt || ''}</time>
                                     </div>
-                                    {item.unread && <span className={cx('notificationDot')} aria-label="Unread" />}
+                                    {item.unread && <span className={cx('notificationDot')} aria-label={t('notificationsSection.unread')} />}
                                 </li>
                             ))}
                         }

@@ -10,6 +10,7 @@
         "evening": "Good evening"
     },
     "employee": "Employee",
+    "nameFallback": "there",
     "status": "Status",
     "checkedInSuccessfully": "Checked in successfully.",
     "unableToCheckIn": "Unable to check in right now.",
@@ -44,7 +45,9 @@
         "checkIn": "Check-in",
         "checkOut": "Check-out",
         "workingHours": "Working hours",
-        "noCheckIn": "No check-in recorded yet"
+        "noCheckIn": "No check-in recorded yet",
+        "checkInDetail": "Check-in {{time}}",
+        "noWorkingHours": "0h 00m"
     },
     "leaveBalance": {
         "label": "Leave balance",
@@ -95,7 +98,8 @@
         "pending": "Pending",
         "remaining": "Remaining",
         "noRequestsTitle": "No leave requests",
-        "noRequestsDesc": "You have not submitted any leave requests yet."
+        "noRequestsDesc": "You have not submitted any leave requests yet.",
+        "days": "{{days}} days"
     },
     "mySalary": {
         "title": "My salary",
@@ -111,7 +115,8 @@
         "viewAll": "View all",
         "emptyTitle": "No notifications",
         "emptyDesc": "You are all caught up.",
-        "fallbackTitle": "Notification"
+        "fallbackTitle": "Notification",
+        "unread": "Unread"
     },
     "errors": {
         "loadTitle": "Unable to load your workspace",

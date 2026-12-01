@@ -229,12 +229,12 @@ function User() {
                                         <table className={cx('table')}>
                                             <thead>
                                                 <tr>
-                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.No')}</th>
                                                     <th scope="col" className={cx('text-center', 'm-0')}>{t('common.username')}</th>
                                                     <th scope="col" className={cx('text-center')}>{t('common.Name')}</th>
                                                     <th scope="col" className={cx('text-center', 'm-0')}>{t('common.Decentralization')}</th>
                                                     <th scope="col" className={cx('text-center', 'm-0')}>{t('common.Department')}</th>
-                                                    <th scope="col" className={cx('text-center')}>Reset password</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('nav.Reset password')}</th>
                                                     <th scope="col" className={cx('text-center')}>{t('common.Status')}</th>
                                                     <th scope="col" className={cx('text-center')}>{t('common.Edit')}</th>
                                                     <th scope="col" className={cx('text-center')}>{t('common.Delete')}</th>
@@ -253,7 +253,7 @@ function User() {
                                                             {item.employee?.department?.name} {item.employee?.department?.officeI?.name ? `(${item.employee.department.officeI.name})` : ''}
                                                         </td>
                                                         <td className={cx('text-center')}>
-                                                            <a href={routes.userRsPass.replace(':name', item.id)}>Reset</a>
+                                                            <a href={routes.userRsPass.replace(':name', item.id)}>{t('common.Reset')}</a>
                                                         </td>
                                                         <td>
                                                             <Status id={item.id} isStatus={item.status} handleChange={(e) => changeStatus(e)} />
@@ -275,9 +275,10 @@ function User() {
                                         </div>
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
-                                                <p>
-                                                    Showing <b>{Math.min((pages.currentPage || 1) * (pages.totalItemsPerPage || 0), pages.totalItems || 0)}</b> of <b>{pages.totalItems || 0}</b> records
-                                                </p>
+                                                <p dangerouslySetInnerHTML={{ __html: t('common.showingXOfYRecords', {
+                                                    from: Math.min((pages.currentPage || 1) * (pages.totalItemsPerPage || 0), pages.totalItems || 0),
+                                                    total: pages.totalItems || 0,
+                                                }) }} />
                                             </div>
                                             <div className={cx('pc-5')}>
                                                 <Page page={parseInt(pages.currentPage || 1, 10)} total={parseInt(pages.totalPages || pages.totalItems || 0, 10)} />
@@ -293,9 +294,9 @@ function User() {
 
             <ConfirmDialog
                 open={Boolean(confirmTarget)}
-                title="Xác nhận xóa"
-                message="Bạn có chắc chắn muốn xóa?"
-                confirmLabel="Xóa"
+                title={t('common.confirmDeleteTitle')}
+                message={t('common.confirmDeleteMessage')}
+                confirmLabel={t('common.confirmDelete')}
                 loading={deleting}
                 onConfirm={confirmDelete}
                 onClose={() => setConfirmTarget(null)}

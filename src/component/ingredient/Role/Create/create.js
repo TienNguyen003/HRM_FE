@@ -11,7 +11,7 @@ const cx = classNames.bind(styles);
 
 function Role({ itemId } = {}) {
     const { state, redirectLogin, refresh, checkRole } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(['translation', 'legacy']);
     const path = itemId != null ? String(itemId) : window.location.pathname.replace('/roles/edit/', '');
 
     const handleClickRole = (isCheck) => {
@@ -67,7 +67,7 @@ function Role({ itemId } = {}) {
                 alert.classList.add(`${cx('alert-success')}`);
                 alert.classList.remove(`${cx('alert-danger')}`);
                 alert.classList.remove(`${cx('hidden')}`);
-                alertCt.textContent = 'ThĂªm dá»¯ liá»‡u thĂ nh cĂ´ng';
+                alertCt.textContent = t('roleCreate.created', { ns: 'legacy' });
                 setTimeout(() => {
                     document.querySelector('#formReset').reset();
                     clickClose();
@@ -76,11 +76,11 @@ function Role({ itemId } = {}) {
                 alert.classList.add(`${cx('alert-danger')}`);
                 alert.classList.remove(`${cx('alert-success')}`);
                 alert.classList.remove(`${cx('hidden')}`);
-                alertCt.textContent = 'TĂªn Ä‘Ă£ tá»“n táº¡i';
+                alertCt.textContent = t('roleCreate.duplicateName', { ns: 'legacy' });
             }
         } else {
             alert.classList.add(`${cx('alert-danger')}`);
-            alertCt.textContent = 'TĂªn khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng';
+            alertCt.textContent = t('roleCreate.nameRequired', { ns: 'legacy' });
         }
     };
 
@@ -149,12 +149,12 @@ function Role({ itemId } = {}) {
         if (data.code === 303) {
             alert.classList.add(`${cx('alert-success')}`);
             alert.classList.remove(`${cx('hidden')}`);
-            alertCt.textContent = 'Cáº­p nháº­t dá»¯ liá»‡u thĂ nh cĂ´ng';
+            alertCt.textContent = t('roleCreate.updated', { ns: 'legacy' });
             refresh(state.user);
         } else if (data.code === 502) {
             alert.classList.add(`${cx('alert-danger')}`);
             alert.classList.remove(`${cx('hidden')}`);
-            alertCt.textContent = 'Cáº­p nháº­t tháº¥t báº¡i';
+            alertCt.textContent = t('roleCreate.updateFailed', { ns: 'legacy' });
         }
     };
 
@@ -192,7 +192,7 @@ function Role({ itemId } = {}) {
                                                 <span className={cx('text-red')}> *</span>
                                             </label>
                                             <div className={cx('pc-8', 'm-8', 't-8')}>
-                                                <input className={cx('form-control')} id="name-role" type="text" name="name" placeholder="VD: Quáº£n lĂ½" />
+                                                <input className={cx('form-control')} id="name-role" type="text" name="name" placeholder={t('roleCreate.namePlaceholder', { ns: 'legacy' })} />
                                             </div>
                                         </div>
                                         <div className={cx('well')}>
@@ -201,7 +201,7 @@ function Role({ itemId } = {}) {
                                                 <div className={cx('controls', 'pc-9', 'list-role')}>
                                                     <label className={cx('fl')}>
                                                         <input type="checkbox" name="check_all" id="check_all" value="all" onClick={(e) => clickRole(e)} />
-                                                        ToĂ n quyá»n
+                                                        {t('roleCreate.allPermissions', { ns: 'legacy' })}
                                                     </label>
                                                 </div>
                                             </div>
@@ -551,7 +551,7 @@ function Role({ itemId } = {}) {
                                                     &emsp;
                                                     <label className={cx('fl')}>
                                                         <input type="checkbox" name="authorizations[]" value="user_rspass" />
-                                                        Reset password
+                                                        {t('roleCreate.resetPassword', { ns: 'legacy' })}
                                                     </label>
                                                     &emsp;
                                                 </div>
@@ -664,10 +664,10 @@ function Role({ itemId } = {}) {
                                         </div>
                                         <div className={cx('alert_head')}>
                                             <ul className={cx('pc-11', 't-11', 'm-11')}>
-                                                <li className={cx('alert-content')}>TĂªn khĂ´ng Ä‘Æ°á»£c Ä‘á»ƒ trá»‘ng.</li>
+                                                <li className={cx('alert-content')}>{t('common.nameRequired', { ns: 'legacy' })}</li>
                                             </ul>
                                             <button type="button" className={cx('close', 'pc-1')} onClick={clickClose}>
-                                                Ă—
+                                                {t('common.close', { ns: 'legacy' })}
                                             </button>
                                         </div>
                                         <div className={cx('text-center')}>

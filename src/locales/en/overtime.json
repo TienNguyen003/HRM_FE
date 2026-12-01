@@ -2,7 +2,14 @@
     "actions": {
         "addOvertime": "Add overtime",
         "editOvertime": "Edit overtime",
-        "deleteOvertime": "Delete overtime"
+        "deleteOvertime": "Delete overtime",
+        "refresh": "Refresh",
+        "newRequest": "New request",
+        "clearFilters": "Clear filters",
+        "cancel": "Cancel",
+        "submitRequest": "Submit request",
+        "approve": "Approve",
+        "reject": "Reject"
     },
     "calendar": {
         "title": "Overtime Schedule",
@@ -12,7 +19,11 @@
         "employee": "Employee",
         "date": "Date",
         "hours": "Hours",
-        "status": "Status"
+        "status": "Status",
+        "department": "Department",
+        "time": "Time",
+        "reason": "Reason",
+        "actions": "Actions"
     },
     "status": {
         "pending": "Pending",
@@ -23,5 +34,68 @@
         "pending": "Pending approval",
         "approved": "Approved",
         "rejected": "Rejected"
+    },
+    "eyebrow": "Time",
+    "title": "Overtime management",
+    "loadingDescription": "Track and approve overtime requests.",
+    "pageDescription": "Submit, track and approve overtime requests.",
+    "metrics": {
+        "pending": { "label": "Pending", "detail": "Awaiting approval" },
+        "approved": { "label": "Approved", "detail": "Approved requests" },
+        "rejected": { "label": "Rejected", "detail": "Rejected requests" },
+        "approvedHours": { "label": "Approved hours", "detail": "Total approved overtime" }
+    },
+    "requests": {
+        "title": "Overtime requests",
+        "description": "Filter by status or search by employee, department or reason.",
+        "hoursSuffix": "{{hours}}h overtime"
+    },
+    "filters": {
+        "searchPlaceholder": "Search overtime requests",
+        "status": "Status",
+        "allStatuses": "All statuses"
+    },
+    "states": {
+        "loadError": "Unable to load overtime data. Please try again.",
+        "loadErrorTitle": "Unable to load overtime",
+        "emptyTitle": "No overtime requests",
+        "emptyDescription": "No overtime requests match the selected filters."
+    },
+    "validation": {
+        "selectEmployee": "Select an employee.",
+        "dateRequired": "Date is required.",
+        "startTimeRequired": "Start time is required.",
+        "endTimeRequired": "End time is required.",
+        "hoursMinimum": "Hours must be at least 0.5."
+    },
+    "toasts": {
+        "submitted": "Overtime request submitted.",
+        "submitError": "Unable to submit overtime request.",
+        "approved": "Overtime request approved.",
+        "rejected": "Overtime request rejected.",
+        "decisionError": "Unable to update the overtime request."
+    },
+    "modal": {
+        "title": "New overtime request",
+        "description": "Submit an overtime request for approval.",
+        "employee": "Employee",
+        "selectEmployee": "Select employee",
+        "date": "Date",
+        "startTime": "Start time",
+        "endTime": "End time",
+        "hours": "Hours",
+        "reason": "Reason"
+    },
+    "confirm": {
+        "approveTitle": "Approve overtime request",
+        "rejectTitle": "Reject overtime request",
+        "message": "Are you sure you want to {{status}} {{name}}'s overtime request?",
+        "approveLabel": "Approve",
+        "rejectLabel": "Reject"
+    },
+    "cards": {
+        "date": "Date",
+        "time": "Time",
+        "reason": "Reason"
     }
 }

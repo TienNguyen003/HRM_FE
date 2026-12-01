@@ -13,6 +13,9 @@
     },
     "statuses": {
         "draft": "Draft",
+        "approved": "Approved",
+        "paid": "Paid",
+        "cancelled": "Cancelled",
         "completed": "Completed"
     },
     "states": {
@@ -25,14 +28,16 @@
     },
     "toasts": {
         "created": "Payroll run created.",
-        "createFailed": "Unable to create payroll run."
+        "createFailed": "Unable to create payroll run.",
+        "updated": "Payroll run: {{status}}"
     },
     "columns": {
         "month": "Month",
         "department": "Department",
         "totalAmount": "Total amount",
         "status": "Status",
-        "created": "Created"
+        "created": "Created",
+        "actions": "Actions"
     },
     "modal": {
         "title": "New payroll run"

@@ -2,11 +2,16 @@
     "searchPlaceholder": "Tìm theo tên, email hoặc ID",
     "searchLabel": "Tìm nhân viên",
     "departmentLabel": "Phòng ban",
+    "allDepartments": "Tất cả phòng ban",
     "statusLabel": "Trạng thái",
+    "allStatuses": "Tất cả trạng thái",
     "moreFilters": "Nhiều hơn các bộ lọc",
     "reset": "Khôi phục",
     "addEmployee": "Thêm nhân viên",
     "positionLabel": "Vị trí",
+    "allPositions": "Tất cả vị trí",
     "employmentTypeLabel": "Loại hình làm việc",
-    "workLocationLabel": "Nơi làm việc"
+    "allTypes": "Tất cả loại hình",
+    "workLocationLabel": "Nơi làm việc",
+    "allLocations": "Tất cả địa điểm"
 }

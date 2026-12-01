@@ -1,4 +1,5 @@
 import { toast } from 'react-toastify';
+import i18next from 'i18next';
 
 import { canTransition, nextStatuses } from '../../../untils/permissions';
 
@@ -17,13 +18,22 @@ export const isTransitionAllowed = (kind, currentStatus, nextStatus) =>
 
 /** Show the BE message for 400 (transition invalid) and permission toasts for 403. */
 export const notifyWorkflowError = (error, fallbackKey, t) => {
+    // `t` comes from the calling component's namespace; fall back to the
+    // generic ui namespace when no translator (or no key) was supplied.
+    const translate = (key, defaultValue, useCaller = true) => {
+        const result = useCaller && typeof t === 'function' ? t(key, { defaultValue: null }) : i18next.t(key, { ns: 'ui', defaultValue: null });
+        return result && result !== key ? result : defaultValue;
+    };
+
     if (Number(error?.status) === 403) {
-        toast.error('Bạn không có quyền');
+        toast.error(translate('errors.noPermission', i18next.t('errors.noPermission', { ns: 'ui' })));
         return;
     }
     if (Number(error?.status) === 400) {
-        toast.error(error?.message || t?.(fallbackKey, 'Không thể chuyển trạng thái.'));
+        const defaultMessage = i18next.t('errors.transitionFailed', { ns: 'ui' });
+        toast.error(error?.message || (fallbackKey ? translate(fallbackKey, defaultMessage) : defaultMessage));
         return;
     }
-    toast.error(t?.(fallbackKey, 'Cập nhật thất bại.'));
+    const defaultMessage = i18next.t('errors.updateFailed', { ns: 'ui' });
+    toast.error(fallbackKey ? translate(fallbackKey, defaultMessage) : defaultMessage);
 };

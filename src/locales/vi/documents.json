@@ -1,0 +1,49 @@
+{
+    "eyebrow": "Tài liệu",
+    "title": "Tài liệu nhân sự",
+    "description": "Quản lý tài liệu và file đính kèm.",
+    "toolbar": {
+        "searchPlaceholder": "Tìm tài liệu",
+        "type": "Loại",
+        "allTypes": "Tất cả"
+    },
+    "types": {
+        "contract": "Hợp đồng",
+        "identity": "Giấy tờ tùy thân",
+        "certificate": "Chứng chỉ",
+        "other": "Khác"
+    },
+    "columns": {
+        "name": "Tên",
+        "type": "Loại",
+        "size": "Kích thước",
+        "expires": "Hạn",
+        "createdBy": "Người tạo"
+    },
+    "states": {
+        "errorTitle": "Không thể tải",
+        "emptyTitle": "Không có tài liệu",
+        "emptyDescription": "Không có tài liệu nào phù hợp."
+    },
+    "errors": {
+        "load": "Không thể tải tài liệu."
+    },
+    "toasts": {
+        "fileRequired": "Vui lòng chọn file.",
+        "uploaded": "Đã tải file lên."
+    },
+    "modal": {
+        "title": "Tải file lên"
+    },
+    "form": {
+        "file": "File",
+        "name": "Tên",
+        "type": "Loại",
+        "expires": "Hạn"
+    },
+    "actions": {
+        "upload": "Tải file lên",
+        "cancel": "Hủy",
+        "submit": "Tải lên"
+    }
+}

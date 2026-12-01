@@ -14,7 +14,7 @@ const cx = classNames.bind(styles);
 
 function Leave() {
     const { state, redirectLogin, checkRole } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(['translation', 'legacy']);
     const [isStatus, setIsStatus] = useState(0);
     const [leave, setLeave] = useState([]);
     const path = window.location.pathname.replace('/day_off_letters/approval/', '');
@@ -67,23 +67,23 @@ function Leave() {
 
             const data = await response.json();
             if (data.code === 303) {
-                toast.success('Cập nhật thành công!');
+                toast.success(t('leave.updateSuccess', { ns: 'legacy' }));
                 setIsStatus((pre) => !pre);
             } else {
-                toast.error(data.messages || data.message || 'Cập nhật thất bại!');
+                toast.error(data.messages || data.message || t('leave.updateFailed', { ns: 'legacy' }));
             }
         } catch (error) {
             console.log(error);
-            toast.error('Cập nhật thất bại!');
+            toast.error(t('leave.updateFailed', { ns: 'legacy' }));
         }
     };
 
     // them lich su
     const saveLeaveLogs = async (status, employeeId, fluctuatesTime, remaining) => {
         const messages = {
-            1: ' đã duyệt đơn xin nghỉ',
-            2: ' đã từ chối đơn xin nghỉ',
-            3: ' đã hủy đơn xin nghỉ',
+            1: t('leave.logApproved', { ns: 'legacy' }),
+            2: t('leave.logRejected', { ns: 'legacy' }),
+            3: t('leave.logCancelled', { ns: 'legacy' }),
         };
 
         const content = messages[status] ? state.account.employee.name + messages[status] : '';
@@ -111,7 +111,7 @@ function Leave() {
         const status = document.querySelector('#status').value;
         const employeeId = document.querySelector('#employeeId').getAttribute('data-employee');
         let remaining = document.querySelector('#employeeId').getAttribute('data-remaining');
-        const time = document.querySelector('#timeTotal').innerHTML.replace(' giờ', '');
+        const time = document.querySelector('#timeTotal').innerHTML.replace(` ${t('common.Hours')}`, '');
         if (status != isStatus) {
             handleUpdateStt(status, employeeId, time);
             remaining = status == 1 ? remaining - time : remaining;
@@ -134,7 +134,7 @@ function Leave() {
                                 {leave.length === 0 && (
                                     <div className={cx('card')}>
                                         <div className={cx('card-body', 'card-body-padded')}>
-                                            <p className={cx('modal-notif')}>No leave request found for this link. It may have been processed already or the record does not exist.</p>
+                                            <p className={cx('modal-notif')}>{t('leave.notFound', { ns: 'legacy' })}</p>
                                             <a href={routes.leaveApprovals} className={cx('btn')}>{t('common.button.exit')}</a>
                                         </div>
                                     </div>

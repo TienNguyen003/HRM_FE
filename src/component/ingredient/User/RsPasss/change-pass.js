@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import classNames from 'classnames/bind';
+import i18next from 'i18next';
 
 import styles from '../../create.module.scss';
 import Load from '../../../globalstyle/Loading/load';
@@ -32,7 +33,7 @@ export default function ChangePass() {
             const data = await response.json();
             if (data.code === 303) {
                 load.classList.add('hidden');
-                handleAlert('alert-success', 'Thêm dữ liệu thành công');
+                handleAlert('alert-success', i18next.t('legacy:common.created'));
                 logout();
             } else handleAlert('alert-danger', data.message);
         } catch (error) {
@@ -45,13 +46,13 @@ export default function ChangePass() {
         const password = document.querySelector('#password').value;
         const comfirm_pass = document.querySelector('#comfirm_pass').value;
 
-        if (old_pass === '') handleAlert('alert-danger', 'Vui lòng nhập mật khẩu cũ');
-        else if (password === '') handleAlert('alert-danger', 'Mật khẩu mới không được để trống');
-        else if (old_pass === password) handleAlert('alert-danger', 'Mật khẩu mới không được trùng mật khẩu cũ');
-        else if (password.length < 6) handleAlert('alert-danger', 'Mật khẩu mới ít nhất 6 ký tự');
-        else if (comfirm_pass === '') handleAlert('alert-danger', 'Mật khẩu nhập lại không được trống');
-        else if (comfirm_pass.length < 6) handleAlert('alert-danger', 'Mật khẩu nhập lại ít nhất 6 ký tự');
-        else if (comfirm_pass !== password) handleAlert('alert-danger', 'Mật khẩu không khớp');
+        if (old_pass === '') handleAlert('alert-danger', i18next.t('legacy:password.oldRequired'));
+        else if (password === '') handleAlert('alert-danger', i18next.t('legacy:password.newRequired'));
+        else if (old_pass === password) handleAlert('alert-danger', i18next.t('legacy:password.sameAsOld'));
+        else if (password.length < 6) handleAlert('alert-danger', i18next.t('legacy:password.newTooShort'));
+        else if (comfirm_pass === '') handleAlert('alert-danger', i18next.t('legacy:password.confirmRequired'));
+        else if (comfirm_pass.length < 6) handleAlert('alert-danger', i18next.t('legacy:password.confirmTooShort'));
+        else if (comfirm_pass !== password) handleAlert('alert-danger', i18next.t('legacy:password.mismatch'));
         else handleChangePass(state.account.id, password, old_pass);
     };
 
@@ -72,26 +73,32 @@ export default function ChangePass() {
                 <section className={cx('content')}>
                     <div className={cx('container-fluid')}>
                         <section className={cx('content-header')}>
-                            <h1>Thay đổi mật khẩu</h1>
+                            <h1>{i18next.t('legacy:password.change')}</h1>
                         </section>
                         <div className={cx('row', 'no-gutters')}>
                             <div className={cx('pc-12')}>
                                 <div className={cx('card')}>
                                     <div className={cx('card-header')}>
                                         <p className={cx('card-title')}>
-                                            Những trường đánh dấu (<span className={cx('text-red')}>*</span>) là bắt buộc
+                                            {i18next.t('legacy:common.requiredFieldsPrefix')}
+                                            <span className={cx('text-red')}>*</span>
+                                            {i18next.t('legacy:common.requiredFieldsSuffix')}
                                         </p>
                                     </div>
                                     <div className={cx('card-body')}>
                                         <div className={cx('form-group', 'row', 'no-gutters')}>
-                                            <label className={cx('pc-2', 'control-label')}>Mật khẩu cũ<span className={cx('text-red')}> *</span></label>
+                                            <label className={cx('pc-2', 'control-label')}>
+                                                {i18next.t('legacy:password.oldPassword')}
+                                                <span className={cx('text-red')}> *</span>
+                                            </label>
                                             <div className={cx('pc-8')}>
                                                 <input className={cx('form-control')} type="password" id="old_pass" />
                                             </div>
                                         </div>
                                         <div className={cx('form-group', 'row', 'no-gutters')}>
                                             <label className={cx('pc-2', 'control-label')}>
-                                                Mật khẩu mới<span className={cx('text-red')}> *</span>
+                                                {i18next.t('legacy:password.newPassword')}
+                                                <span className={cx('text-red')}> *</span>
                                             </label>
                                             <div className={cx('pc-8')}>
                                                 <div className={cx('input-group', 'row', 'no-gutters')}>
@@ -100,7 +107,7 @@ export default function ChangePass() {
                                                             type="password"
                                                             className={cx('form-control', 'pc-11', 'input-10', 'password-input')}
                                                             id="password"
-                                                            placeholder="Nhập mật khẩu hoặc dùng tính năng tạo tự động"
+                                                            placeholder={i18next.t('legacy:password.enterPasswordPlaceholder')}
                                                             onChange={(e) => changePassword(e)}
                                                         />
                                                         <i className={cx('fa-solid fa-eye', 'pc-1')} id="iconShow" onClick={() => tooglePass(true)}></i>
@@ -112,7 +119,7 @@ export default function ChangePass() {
                                                     </div>
                                                     <span className={cx('input-group-btn', 'pc-2')}>
                                                         <button onClick={clickAutoPassword} className={cx('btn', 'btn-primary', 'button-2')}>
-                                                            Tạo tự động
+                                                            {i18next.t('legacy:password.autoGenerate')}
                                                         </button>
                                                     </span>
                                                 </div>
@@ -137,7 +144,10 @@ export default function ChangePass() {
                                             </div>
                                         </div>
                                         <div className={cx('form-group', 'row', 'no-gutters')}>
-                                            <label className={cx('pc-2', 'control-label')}>Nhập lại mật khẩu<span className={cx('text-red')}> *</span></label>
+                                            <label className={cx('pc-2', 'control-label')}>
+                                                {i18next.t('legacy:password.confirmPassword')}
+                                                <span className={cx('text-red')}> *</span>
+                                            </label>
                                             <div className={cx('pc-8')}>
                                                 <input className={cx('form-control')} type="password" id="comfirm_pass" />
                                             </div>
@@ -152,7 +162,7 @@ export default function ChangePass() {
                                         </div>
                                         <div className={cx('box-footer', 'text-center')}>
                                             <button type="submit" className={cx('btn', 'btn-success')} onClick={changePass}>
-                                                Cập nhật mật khẩu
+                                                {i18next.t('legacy:password.update')}
                                             </button>
                                             &nbsp;
                                         </div>

@@ -1,0 +1,67 @@
+{
+    "eyebrow": "Nhiệm vụ",
+    "title": {
+        "all": "Quản lý nhiệm vụ",
+        "mine": "Nhiệm vụ của tôi"
+    },
+    "description": {
+        "all": "Theo dõi và quản lý nhiệm vụ của tổ chức.",
+        "mine": "Các nhiệm vụ được gán cho bạn."
+    },
+    "toolbar": {
+        "searchPlaceholder": "Tìm nhiệm vụ",
+        "status": "Trạng thái",
+        "allStatuses": "Tất cả"
+    },
+    "columns": {
+        "title": "Tiêu đề",
+        "assignee": "Người thực hiện",
+        "dueDate": "Hạn",
+        "priority": "Ưu tiên",
+        "status": "Trạng thái",
+        "actions": "Hành động"
+    },
+    "statuses": {
+        "pending": "Chờ xử lý",
+        "inProgress": "Đang thực hiện",
+        "completed": "Hoàn thành",
+        "cancelled": "Đã hủy"
+    },
+    "priorities": {
+        "low": "Thấp",
+        "medium": "Trung bình",
+        "high": "Cao"
+    },
+    "states": {
+        "errorTitle": "Không thể tải",
+        "emptyTitle": "Không có nhiệm vụ",
+        "emptyDescription": "Không có nhiệm vụ nào phù hợp."
+    },
+    "errors": {
+        "load": "Không thể tải danh sách nhiệm vụ."
+    },
+    "toasts": {
+        "titleRequired": "Tiêu đề không được để trống.",
+        "created": "Đã tạo nhiệm vụ.",
+        "deleted": "Đã xóa nhiệm vụ.",
+        "updated": "Nhiệm vụ: {{status}}"
+    },
+    "confirm": {
+        "delete": "Xóa nhiệm vụ \"{{title}}\"?"
+    },
+    "modal": {
+        "title": "Thêm nhiệm vụ"
+    },
+    "form": {
+        "title": "Tiêu đề",
+        "description": "Mô tả",
+        "assignee": "Người thực hiện",
+        "dueDate": "Hạn",
+        "priority": "Ưu tiên"
+    },
+    "actions": {
+        "new": "Thêm",
+        "cancel": "Hủy",
+        "save": "Lưu"
+    }
+}

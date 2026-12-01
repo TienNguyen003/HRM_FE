@@ -7,7 +7,12 @@
         "toggleColumns": "Ẩn hiện cột",
         "rowsPerPage": "Số dòng mỗi trang",
         "previousPage": "Trang trước",
-        "nextPage": "Trang sau"
+        "nextPage": "Trang sau",
+        "pagination": "Phân trang",
+        "firstPage": "Trang đầu",
+        "lastPage": "Trang cuối",
+        "page": "Trang {{page}}",
+        "unread": "Chưa đọc"
     },
     "actions": {
         "confirm": "Xác nhận",
@@ -22,10 +27,16 @@
         "showing": "Hiển thị",
         "of": "trong tổng số",
         "records": "bản ghi",
-        "rows": "Số dòng"
+        "rows": "Số dòng",
+        "showingXOfYRecords": "Hiển thị <strong>{{from}}</strong> trong tổng số <strong>{{total}}</strong> bản ghi"
     },
     "errors": {
-        "defaultTitle": "Đã xảy ra lỗi"
+        "defaultTitle": "Đã xảy ra lỗi",
+        "noPermissionTitle": "Không có quyền",
+        "noPermission": "Bạn không có quyền truy cập màn hình này.",
+        "transitionFailed": "Không thể chuyển trạng thái.",
+        "updateFailed": "Cập nhật thất bại.",
+        "loadError": "Không thể tải dữ liệu. Vui lòng thử lại."
     },
     "charts": {
         "trend": "Biểu đồ xu hướng",
@@ -35,5 +46,19 @@
         "donut": "Biểu đồ tròn",
         "empty": "Chưa có dữ liệu.",
         "total": "tổng"
+    },
+    "errorBoundary": {
+        "description": "Không thể hiển thị trang này do lỗi ngoài dự kiến. Tải lại trang thường sẽ khắc phục được.",
+        "reload": "Tải lại trang",
+        "goToDashboard": "Về trang tổng quan"
+    },
+    "notFound": {
+        "title": "Không tìm thấy trang này",
+        "description": "Địa chỉ có thể đã cũ hoặc trang đã được di chuyển. Hãy quay lại hoặc bắt đầu từ trang tổng quan.",
+        "backToDashboard": "Về trang tổng quan",
+        "goToSignIn": "Đi đến trang đăng nhập",
+        "goBack": "Quay lại",
+        "suggestedPages": "Trang gợi ý",
+        "orJumpTo": "Hoặc đi trực tiếp đến"
     }
 }

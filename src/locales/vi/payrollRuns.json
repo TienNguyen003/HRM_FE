@@ -13,6 +13,9 @@
     },
     "statuses": {
         "draft": "Nháp",
+        "approved": "Đã duyệt",
+        "paid": "Đã chi trả",
+        "cancelled": "Đã hủy",
         "completed": "Hoàn thành"
     },
     "states": {
@@ -25,14 +28,16 @@
     },
     "toasts": {
         "created": "Đã tạo kỳ lương.",
-        "createFailed": "Không thể tạo kỳ lương."
+        "createFailed": "Không thể tạo kỳ lương.",
+        "updated": "Đợt lương: {{status}}"
     },
     "columns": {
         "month": "Tháng",
         "department": "Phòng ban",
         "totalAmount": "Tổng số tiền",
         "status": "Trạng thái",
-        "created": "Ngày tạo"
+        "created": "Ngày tạo",
+        "actions": "Thao tác"
     },
     "modal": {
         "title": "Kỳ lương mới"

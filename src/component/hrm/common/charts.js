@@ -36,9 +36,9 @@ const TONE_MAP = {
 const valueOf = (item) => Number(item?.value ?? item?.total ?? 0) || 0;
 
 /** Area + line chart used for employee growth trends. */
-export function TrendChart({ data = [], xKey = 'month', yKey = 'total', height = 220, tone = 'primary', ariaLabel = 'Trend chart' }) {
+export function TrendChart({ data = [], xKey = 'month', yKey = 'total', height = 220, tone = 'primary', ariaLabel }) {
     const gradientId = `trend-fill-${useId().replace(/:/g, '')}`;
-    const { i18n } = useTranslation();
+    const { t, i18n } = useTranslation('ui');
 
     const locale = i18n.language === 'vi' ? 'vi-VN' : 'en-US';
 
@@ -57,7 +57,7 @@ export function TrendChart({ data = [], xKey = 'month', yKey = 'total', height =
     }));
 
     if (points.length < 2) {
-        return <p className={cx('chartEmpty')}>Not enough data to draw a trend yet.</p>;
+        return <p className={cx('chartEmpty')}>{t('charts.trendEmpty')}</p>;
     }
 
     const width = 640;
@@ -81,7 +81,7 @@ export function TrendChart({ data = [], xKey = 'month', yKey = 'total', height =
 
     return (
         <figure className={cx('chart', 'trendChart')}>
-            <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={ariaLabel} preserveAspectRatio="xMidYMid meet">
+            <svg viewBox={`0 0 ${width} ${height}`} role="img" aria-label={ariaLabel || t('charts.trend')} preserveAspectRatio="xMidYMid meet">
                 <defs>
                     <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stopColor={color} stopOpacity="0.28" />
@@ -119,14 +119,15 @@ export function TrendChart({ data = [], xKey = 'month', yKey = 'total', height =
 }
 
 /** Horizontal bar list — easier to read than a pie for small categorical sets. */
-export function BarListChart({ data = [], ariaLabel = 'Bar chart', showPercent = true }) {
+export function BarListChart({ data = [], ariaLabel, showPercent = true }) {
+    const { t } = useTranslation('ui');
     const items = data.filter((item) => valueOf(item) > 0);
-    if (!items.length) return <p className={cx('chartEmpty')}>No data available for this period.</p>;
+    if (!items.length) return <p className={cx('chartEmpty')}>{t('charts.barEmpty')}</p>;
     const total = items.reduce((sum, item) => sum + valueOf(item), 0);
 
     return (
         <figure className={cx('chart', 'barChart')}>
-            <ul className={cx('barList')} aria-label={ariaLabel}>
+            <ul className={cx('barList')} aria-label={ariaLabel || t('charts.bar')}>
                 {items.map((item, index) => {
                     const value = valueOf(item);
                     const percent = total ? Math.round((value / total) * 100) : 0;
@@ -149,10 +150,11 @@ export function BarListChart({ data = [], ariaLabel = 'Bar chart', showPercent =
 }
 
 /** Donut chart with a centered total. */
-export function DonutChart({ data = [], size = 168, thickness = 22, ariaLabel = 'Donut chart' }) {
+export function DonutChart({ data = [], size = 168, thickness = 22, ariaLabel }) {
+    const { t } = useTranslation('ui');
     const items = data.filter((item) => valueOf(item) > 0);
     const total = items.reduce((sum, item) => sum + valueOf(item), 0);
-    if (!total) return <p className={cx('chartEmpty')}>No data available yet.</p>;
+    if (!total) return <p className={cx('chartEmpty')}>{t('charts.empty')}</p>;
 
     const radius = (size - thickness) / 2;
     const circumference = 2 * Math.PI * radius;
@@ -160,7 +162,7 @@ export function DonutChart({ data = [], size = 168, thickness = 22, ariaLabel = 
 
     return (
         <figure className={cx('chart', 'donutChart')}>
-            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={ariaLabel}>
+            <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={ariaLabel || t('charts.donut')}>
                 <g transform={`translate(${size / 2}, ${size / 2}) rotate(-90)`}>
                     {items.map((item, index) => {
                         const fraction = valueOf(item) / total;
@@ -186,7 +188,7 @@ export function DonutChart({ data = [], size = 168, thickness = 22, ariaLabel = 
                     {total}
                 </text>
                 <text x="50%" y="63%" textAnchor="middle" className={cx('donutLabel')}>
-                    total
+                    {t('charts.total')}
                 </text>
             </svg>
             <ul className={cx('donutLegend')}>

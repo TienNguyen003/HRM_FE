@@ -7,7 +7,12 @@
         "toggleColumns": "Toggle columns",
         "rowsPerPage": "Rows per page",
         "previousPage": "Previous page",
-        "nextPage": "Next page"
+        "nextPage": "Next page",
+        "pagination": "Pagination",
+        "firstPage": "First page",
+        "lastPage": "Last page",
+        "page": "Page {{page}}",
+        "unread": "Unread"
     },
     "actions": {
         "confirm": "Confirm",
@@ -22,10 +27,16 @@
         "showing": "Showing",
         "of": "of",
         "records": "records",
-        "rows": "Rows"
+        "rows": "Rows",
+        "showingXOfYRecords": "Showing <strong>{{from}}</strong> of <strong>{{total}}</strong> records"
     },
     "errors": {
-        "defaultTitle": "Something went wrong"
+        "defaultTitle": "Something went wrong",
+        "noPermissionTitle": "No permission",
+        "noPermission": "You do not have permission to access this screen.",
+        "transitionFailed": "Unable to change status.",
+        "updateFailed": "Update failed.",
+        "loadError": "Unable to load data. Please try again."
     },
     "charts": {
         "trend": "Trend chart",
@@ -35,5 +46,19 @@
         "donut": "Donut chart",
         "empty": "No data available yet.",
         "total": "total"
+    },
+    "errorBoundary": {
+        "description": "The page could not be displayed because of an unexpected error. Reloading usually resolves it.",
+        "reload": "Reload page",
+        "goToDashboard": "Go to dashboard"
+    },
+    "notFound": {
+        "title": "We couldn't find that page",
+        "description": "The address may be out of date, or the page may have moved. Try going back or start from the dashboard.",
+        "backToDashboard": "Back to dashboard",
+        "goToSignIn": "Go to sign in",
+        "goBack": "Go back",
+        "suggestedPages": "Suggested pages",
+        "orJumpTo": "Or jump straight to"
     }
 }

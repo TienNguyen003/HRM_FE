@@ -1,0 +1,369 @@
+{
+    "brand": {
+        "ariaLabel": "Northstar — trang chủ",
+        "tagline": "Talent & Culture"
+    },
+    "nav": {
+        "home": "Trang chủ",
+        "about": "Giới thiệu",
+        "careers": "Tuyển dụng",
+        "contact": "Liên hệ",
+        "mainAria": "Điều hướng chính",
+        "dashboard": "Dashboard",
+        "login": "Đăng nhập",
+        "accountMenuAria": "Menu tài khoản",
+        "enterDashboard": "Vào Dashboard",
+        "logout": "Đăng xuất",
+        "defaultUser": "Người dùng",
+        "defaultRole": "Tài khoản nội bộ",
+        "openMenu": "Mở menu",
+        "closeMenu": "Đóng menu",
+        "breadcrumbAria": "Breadcrumb"
+    },
+    "footer": {
+        "about": "Nền tảng tuyển dụng và quản lý nhân sự hiện đại — nơi những con người tài năng và những tổ chức có tầm nhìn cùng tìm thấy nhau.",
+        "explore": "Khám phá",
+        "featuredRoles": "Vị trí tiêu biểu",
+        "contact": "Liên hệ",
+        "engineering": "Kỹ thuật",
+        "productDesign": "Sản phẩm & Thiết kế",
+        "peopleCulture": "Con người & Văn hóa",
+        "finance": "Tài chính",
+        "hours": "Thứ 2 – Thứ 6, 08:00 – 17:30",
+        "rights": "All rights reserved.",
+        "builtWith": "Được xây dựng cùng hệ thống HRM nội bộ."
+    },
+    "common": {
+        "loading": "Đang tải dữ liệu…",
+        "loadError": "Không thể tải dữ liệu",
+        "retry": "Thử lại",
+        "details": "Chi tiết",
+        "unspecified": "Không xác định",
+        "deadline": "Hạn: ",
+        "skipToContent": "Chuyển đến nội dung chính",
+        "heroBannerAria": "Ảnh biểu trưng trang"
+    },
+    "home": {
+        "hero": {
+            "badge": "Nơi tài năng tìm thấy cơ hội",
+            "titleLine1": "Xây sự nghiệp",
+            "titleLine2": "tại Northstar",
+            "text": "Chúng tôi kết nối những con người đam mê với những vị trí phù hợp — nơi bạn được thử thách, được lắng nghe và được phát triển mỗi ngày.",
+            "exploreJobs": "Khám phá việc làm",
+            "learnMore": "Tìm hiểu thêm",
+            "newHires": "+96 nhân sự mới",
+            "joinedLastYear": "gia nhập trong năm qua",
+            "openRoles": "Vị trí mở",
+            "departments": "Phòng ban",
+            "rating": "Đánh giá",
+            "hiringToday": "Đăng tuyển mới hôm nay",
+            "hybridRemote": "Làm việc hybrid & remote",
+            "slider": {
+                "aria": "Điểm nhấn của công ty",
+                "previous": "Ảnh trước",
+                "next": "Ảnh tiếp",
+                "goTo": "Đến ảnh {{index}}",
+                "pause": "Tạm dừng trình chiếu",
+                "play": "Tiếp tục trình chiếu"
+            }
+        },
+        "about": {
+            "eyebrow": "Về chúng tôi",
+            "title": "Con người là trung tâm của mọi điều chúng tôi làm",
+            "description": "Northstar là nơi các ý tưởng được lắng nghe, năng lực được công nhận và mỗi cá nhân đều có chỗ để phát triển.",
+            "link": "Tìm hiểu về chúng tôi",
+            "visualTitle": "Together, we go further",
+            "visualSub": "Một đội ngũ, một tầm nhìn",
+            "founded": "Năm thành lập",
+            "staff": "Nhân sự",
+            "countries": "Quốc gia",
+            "text": "Bắt đầu từ một nhóm nhỏ với niềm tin rằng công nghệ có thể làm cho việc tuyển dụng và quản lý con người trở nên nhân văn hơn, Northstar đã phát triển thành nền tảng được hàng trăm tổ chức tin dùng. Chúng tôi xây dựng sản phẩm cho chính đội ngũ của mình trước — và chỉ ra mắt khi chúng tôi thực sự hài lòng với trải nghiệm đó.",
+            "visionLabel": "Tầm nhìn: ",
+            "vision": "Trở thành nền tảng nhân sự được yêu thích nhất khu vực, nơi mọi tổ chức đều tìm được đúng người và mọi người đều tìm được đúng việc.",
+            "missionLabel": "Sứ mệnh: ",
+            "mission": "Đơn giản hóa quy trình tuyển dụng, minh bạch hóa dữ liệu nhân sự và tạo ra trải nghiệm công bằng cho mọi ứng viên."
+        },
+        "values": {
+            "integrity": {
+                "title": "Chính trực",
+                "description": "Làm đúng điều đúng, ngay cả khi không ai theo dõi."
+            },
+            "innovation": {
+                "title": "Đổi mới",
+                "description": "Không ngại thử nghiệm, luôn tìm cách tốt hơn."
+            },
+            "teamwork": {
+                "title": "Đồng đội",
+                "description": "Cùng nhau chiến thắng, cùng nhau trưởng thành."
+            },
+            "customer": {
+                "title": "Khách hàng",
+                "description": "Lấy trải nghiệm của người dùng làm gốc mọi quyết định."
+            }
+        },
+        "why": {
+            "eyebrow": "Lợi thế",
+            "title": "Tại sao nên lựa chọn chúng tôi?",
+            "description": "Không chỉ là một công việc — mà là một nơi bạn có thể cống hiến, học hỏi và được trân trọng.",
+            "fast": {
+                "title": "Tuyển dụng nhanh chóng",
+                "description": "Quy trình tinh gọn giúp bạn từ ứng tuyển đến phỏng vấn chỉ trong vài ngày, không bị kẹt giữa các bước hành chính."
+            },
+            "transparent": {
+                "title": "Minh bạch &amp; công bằng",
+                "description": "Mọi vị trí, mức lương và tiêu chí đều được công khai. Ứng viên luôn biết mình đang ở đâu trong tiến trình."
+            },
+            "empathetic": {
+                "title": "Văn hóa đồng cảm",
+                "description": "Chúng tôi tin vào phản hồi thẳng thắn, quyền sở hữu và sự tôn trọng — đó là nền tảng của mọi đội ngũ bền vững."
+            },
+            "growth": {
+                "title": "Phát triển bền vững",
+                "description": "Ngân sách học tập, mentoring và lộ trình thăng tiến rõ ràng để bạn lớn lên cùng tổ chức."
+            },
+            "flexible": {
+                "title": "Linh hoạt &amp; hiện đại",
+                "description": "Mô hình làm việc hybrid, thiết bị hiện đại và công cụ nội bộ được đầu tư để đội ngũ làm việc hiệu quả."
+            },
+            "wellbeing": {
+                "title": "Chăm lo toàn diện",
+                "description": "Bảo hiểm y tế cho bạn và người thân,activities cho sức khỏe tinh thần và các chương trình wellness."
+            }
+        },
+        "jobs": {
+            "eyebrow": "Cơ hội",
+            "title": "Việc làm nổi bật",
+            "description": "Những vị trí đang được tuyển dụng và sẵn sàng đón nhận hồ sơ của bạn.",
+            "viewAll": "Xem tất cả việc làm",
+            "emptyTitle": "Hiện chưa có việc làm nổi bật",
+            "emptyDescription": "Vui lòng quay lại sau hoặc xem toàn bộ các vị trí đang mở.",
+            "viewJobs": "Xem việc làm"
+        },
+        "culture": {
+            "eyebrow": "Cuộc sống tại Northstar",
+            "title": "Văn hóa lấy con người làm trung tâm",
+            "description": "Không gian làm việc cởi mở, kết nối chân thật và tự do để phát huy tốt nhất — xem nhịp sống thường ngày tại đây.",
+            "workspace": "Nơi ý tưởng ra đời",
+            "workspaceSub": "Không gian sáng, rộng, thiết kế để hợp tác",
+            "team": "Con người là trên hết",
+            "teamSub": "Một đội ngũ cùng nhau ăn mừng mọi thành công",
+            "growth": "Cùng chúng tôi lớn lên",
+            "growthSub": "Học hỏi, cố vấn và không gian để khám phá"
+        },
+        "stats": {
+            "openJobs": "Vị trí đang tuyển",
+            "candidates": "Ứng viên trong hệ thống",
+            "departments": "Phòng ban",
+            "hiredThisYear": "Nhân sự mới năm nay"
+        },
+        "testimonials": {
+            "eyebrow": "Chia sẻ từ đội ngũ",
+            "title": "Những câu chuyện thật từ con người thật",
+            "description": "Không phải lời hứa từ sand-box — mà là trải nghiệm được chia sẻ bởi các thành viên và ứng viên của chúng tôi."
+        },
+        "cta": {
+            "title": "Sẵn sàng cho bước tiếp theo?",
+            "description": "Khám phá các vị trí đang mở và gửi hồ sơ chỉ trong vài phút — không cần tạo tài khoản.",
+            "contact": "Liên hệ với chúng tôi"
+        }
+    },
+    "about": {
+        "home": "Trang chủ",
+        "about": "Giới thiệu",
+        "title": "Về Northstar",
+        "subtitle": "Chúng tôi xây dựng công cụ và văn hóa giúp con người và tổ chức phát triển cùng nhau.",
+        "heroBadge": "Câu chuyện của chúng tôi · Từ 2018",
+        "storyEyebrow": "Câu chuyện của chúng tôi",
+        "storyTitle": "Từ một ý tưởng nhỏ đến một hệ sinh thái",
+        "visualTitle": "People first, always",
+        "visualSub": "Con người là đích đến, không phải công cụ",
+        "text1": "Northstar ra đời từ một câu hỏi đơn giản: tại sao việc tìm kiếm công việc và quản lý nhân sự lại phải phức tạp đến vậy? Chúng tôi bắt đầu bằng việc số hóa quy trình nội bộ của chính mình, sau đó mở ra cho các tổ chức khác.",
+        "text2": "Ngày nay, hệ thống của chúng tôi hỗ trợ toàn bộ vòng đời nhân sự — từ đăng tuyển, tiếp nhận hồ sơ, đánh giá ứng viên đến quản lý nhân viên, chấm công và phát triển năng lực. Cổng tuyển dụng bạn đang sử dụng là một phần của hệ thống ấy.",
+        "vision": {
+            "title": "Tầm nhìn",
+            "text": "Trở thành nền tảng nhân sự được tin tưởng nhất khu vực — nơi mọi tổ chức tìm đúng người và mọi người tìm đúng việc."
+        },
+        "mission": {
+            "title": "Sứ mệnh",
+            "text": "Đơn giản hóa tuyển dụng, minh bạch hóa dữ liệu và mang lại trải nghiệm công bằng cho mỗi ứng viên."
+        },
+        "values": {
+            "title": "Giá trị cốt lõi",
+            "text": "Chính trực, đổi mới, đồng đội và lấy trải nghiệm con người làm trung tâm trong mọi quyết định."
+        },
+        "journeyEyebrow": "Hành trình",
+        "journeyTitle": "Những dấu mốc đáng nhớ",
+        "milestones": {
+            "2018": {
+                "title": "Khởi đầu",
+                "text": "Thành lập với một nhóm nhỏ 7 người tại TP. Hồ Chí Minh."
+            },
+            "2020": {
+                "title": "Mở rộng",
+                "text": "Ra mắt nền tảng HRM nội bộ, phục vụ 50+ doanh nghiệp."
+            },
+            "2023": {
+                "title": "Bứt phá",
+                "text": "Vượt mốc 200 nhân sự, mở rộng sang 4 quốc gia trong khu vực."
+            },
+            "2026": {
+                "title": "Hôm nay",
+                "text": "Cổng tuyển dụng công khai ra mắt — kết nối trực tiếp ứng viên với đội ngũ tuyển dụng."
+            }
+        },
+        "cta": {
+            "title": "Trở thành một phần của hành trình",
+            "description": "Xem những vị trí đang mở và tìm nơi bạn có thể tạo khác biệt."
+        }
+    },
+    "contact": {
+        "home": "Trang chủ",
+        "contact": "Liên hệ",
+        "title": "Liên hệ với chúng tôi",
+        "subtitle": "Có câu hỏi về vị trí tuyển dụng hay quy trình ứng tuyển? Đội ngũ tuyển dụng luôn sẵn sàng hỗ trợ bạn.",
+        "heroBadge": "Chúng tôi luôn sẵn sàng hỗ trợ",
+        "infoEyebrow": "Thông tin liên hệ",
+        "headquarters": "Văn phòng chính",
+        "emailTitle": "Email tuyển dụng",
+        "phoneTitle": "Điện thoại",
+        "hoursTitle": "Giờ làm việc",
+        "hoursWeekdays": "Thứ 2 – Thứ 6: 08:00 – 17:30",
+        "hoursWeekend": "Thứ 7, CN: Nghỉ",
+        "form": {
+            "eyebrow": "Gửi lời nhắn",
+            "title": "Chúng tôi sẽ phản hồi sớm",
+            "name": "Họ và tên",
+            "namePlaceholder": "Nguyễn Văn A",
+            "email": "Email",
+            "emailPlaceholder": "you@example.com",
+            "subject": "Chủ đề",
+            "subjectPlaceholder": "Câu hỏi về vị trí tuyển dụng",
+            "message": "Nội dung",
+            "messagePlaceholder": "Viết lời nhắn của bạn tại đây…",
+            "submit": "Gửi lời nhắn",
+            "notice": "Đã mở ứng dụng email của bạn để gửi lời nhắn."
+        },
+        "defaultSubject": "Liên hệ từ cổng tuyển dụng"
+    },
+    "careers": {
+        "breadcrumbHome": "Trang chủ",
+        "breadcrumb": "Breadcrumb",
+        "title": "Cơ hội nghề nghiệp tại Northstar",
+        "subtitle": "Khám phá các vị trí đang mở, lọc theo phòng ban và địa điểm, rồi ứng tuyển trực tiếp — không cần đăng nhập.",
+        "heroBadge": "Gia nhập đội ngũ chúng tôi",
+        "moreFilters": "Thêm bộ lọc",
+        "activeFilters": "{{count}} đang áp dụng",
+        "searchLabel": "Tìm kiếm",
+        "searchPlaceholder": "Tên vị trí hoặc từ khóa…",
+        "department": "Phòng ban",
+        "location": "Địa điểm",
+        "type": "Hình thức",
+        "experience": "Kinh nghiệm",
+        "all": "Tất cả",
+        "sortLabel": "Sắp xếp",
+        "sortNewest": "Mới nhất",
+        "sortDeadline": "Hạn ứng tuyển",
+        "sortTitle": "Tên vị trí (A–Z)",
+        "resultCount": "{{count}} vị trí",
+        "resultSuffix": "đang nhận hồ sơ",
+        "clearFilters": "Xóa bộ lọc",
+        "loading": "Đang tìm việc làm phù hợp…",
+        "loadError": "Không thể tải danh sách việc làm.",
+        "emptyTitle": "Không tìm thấy vị trí phù hợp",
+        "emptyDescription": "Thử thay đổi từ khóa hoặc xóa bớt bộ lọc để xem thêm cơ hội.",
+        "pagination": "Phân trang"
+    },
+    "job": {
+        "loadError": "Không thể tải chi tiết công việc.",
+        "documentTitle": "{{title}} | Northstar Tuyển dụng",
+        "defaultDocumentTitle": "Northstar — Tuyển dụng & Văn hóa",
+        "notFoundTitle": "Không tìm thấy công việc",
+        "notFoundDescription": "Vị trí này có thể đã được đóng, hết hạn ứng tuyển hoặc đường dẫn không đúng.",
+        "viewOpenJobs": "Xem các việc làm đang mở",
+        "breadcrumbHome": "Trang chủ",
+        "breadcrumbCareers": "Tuyển dụng",
+        "breadcrumb": "Breadcrumb",
+        "aboutRole": "Giới thiệu vị trí",
+        "responsibilities": "Trách nhiệm công việc",
+        "requirements": "Yêu cầu ứng viên",
+        "benefits": "Quyền lợi",
+        "infoTitle": "Thông tin công việc",
+        "department": "Phòng ban",
+        "location": "Địa điểm",
+        "type": "Hình thức",
+        "salary": "Mức lương",
+        "deadline": "Hạn ứng tuyển",
+        "openings": "Số lượng",
+        "openingsValue": "{{count}} vị trí",
+        "applyNow": "Ứng tuyển ngay",
+        "applyNote": "Chỉ mất khoảng 3 phút · Không cần tài khoản",
+        "whyApplyTitle": "Vì sao nên gia nhập?",
+        "relatedDescription": "Khám phá thêm các vị trí trong cùng đội ngũ.",
+        "shareTitle": "Chia sẻ công việc",
+        "copyLink": "Sao chép liên kết",
+        "relatedEyebrow": "Có thể bạn quan tâm",
+        "relatedTitle": "Vị trí tương tự"
+    },
+    "apply": {
+        "loadError": "Không thể tải thông tin công việc.",
+        "cannotApplyTitle": "Không thể ứng tuyển",
+        "cannotApplyDescription": "Công việc này đã đóng hoặc không còn nhận hồ sơ.",
+        "heroBadge": "Ứng tuyển trong vài phút",
+        "successTitle": "Ứng tuyển thành công!",
+        "successBodyStart": "Hồ sơ của bạn cho vị trí",
+        "successBodyMiddle": "đã được ghi nhận.",
+        "successBodyEnd": "Đội ngũ tuyển dụng sẽ xem xét và liên hệ với bạn qua email",
+        "successBodyTail": "trong thời gian sớm nhất.",
+        "viewOtherJobs": "Xem việc làm khác",
+        "backHome": "Về trang chủ",
+        "breadcrumbHome": "Trang chủ",
+        "breadcrumbCareers": "Tuyển dụng",
+        "breadcrumb": "Breadcrumb",
+        "breadcrumbApply": "Ứng tuyển",
+        "title": "Ứng tuyển: {{title}}",
+        "subtitle": "Điền thông tin bên dưới để gửi hồ sơ. Bạn không cần tạo tài khoản hay đăng nhập.",
+        "fullName": "Họ và tên",
+        "fullNamePlaceholder": "Nguyễn Văn A",
+        "email": "Email",
+        "phone": "Số điện thoại",
+        "phonePlaceholder": "090 123 4567",
+        "currentPosition": "Vị trí hiện tại",
+        "currentPositionPlaceholder": "Frontend Engineer",
+        "experienceYears": "Số năm kinh nghiệm",
+        "portfolio": "LinkedIn / Portfolio",
+        "cvLabel": "CV / Resume",
+        "removeFile": "Xóa file",
+        "fileDropHint": "Nhấn để chọn hoặc kéo thả file vào đây",
+        "fileDropTypes": "PDF, DOC, DOCX — tối đa 10MB",
+        "coverLetter": "Thư giới thiệu (Cover Letter)",
+        "coverLetterPlaceholder": "Chia sẻ ngắn gọn về bản thân và lý do bạn muốn tham gia đội ngũ…",
+        "submit": "Gửi hồ sơ ứng tuyển",
+        "submitting": "Đang gửi hồ sơ…",
+        "submitError": "Không thể gửi hồ sơ. Vui lòng thử lại sau.",
+        "notice": "Bằng cách gửi hồ sơ, bạn đồng ý để chúng tôi lưu trữ và xử lý thông tin nhằm mục đích tuyển dụng.",
+        "sideTitle": "Vị trí ứng tuyển",
+        "jobTitle": "Chức danh",
+        "department": "Phòng ban",
+        "location": "Địa điểm",
+        "deadline": "Hạn ứng tuyển",
+        "viewJobDetail": "Xem chi tiết công việc",
+        "tipsTitle": "Mẹo để hồ sơ nổi bật",
+        "tip1": "Điều chỉnh CV theo đúng vị trí bạn ứng tuyển.",
+        "tip2": "Nêu rõ kết quả đo lường được trong các dự án trước.",
+        "tip3": "Viết thư giới thiệu ngắn gọn, có trọng tâm.",
+        "validation": {
+            "fullNameRequired": "Vui lòng nhập họ và tên.",
+            "emailRequired": "Vui lòng nhập email.",
+            "emailInvalid": "Email không hợp lệ.",
+            "phoneRequired": "Vui lòng nhập số điện thoại.",
+            "phoneInvalid": "Số điện thoại không hợp lệ.",
+            "currentPositionRequired": "Vui lòng nhập vị trí hiện tại.",
+            "experienceInvalid": "Nhập số năm kinh nghiệm hợp lệ (0–60).",
+            "cvRequired": "Vui lòng tải lên CV / Resume.",
+            "cvFormat": "CV phải có định dạng PDF, DOC hoặc DOCX.",
+            "cvSize": "Dung lượng CV không được vượt quá 10MB.",
+            "portfolioUrl": "Link phải bắt đầu bằng http:// hoặc https://.",
+            "checkFields": "Vui lòng kiểm tra lại các thông tin được đánh dấu."
+        }
+    }
+}

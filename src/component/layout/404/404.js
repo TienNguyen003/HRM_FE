@@ -1,5 +1,6 @@
 import classNames from 'classnames/bind';
 import { Link, useNavigate } from 'react-router-dom';
+import i18next from 'i18next';
 
 import routesConfig from '../../../config/routes';
 import { useAuth } from '../../../untils/AuthContext';
@@ -21,7 +22,7 @@ export default function NotFound() {
 
     // Signed-in users can go straight back to their workspace; guests to login.
     const homeHref = state?.isAuthenticated ? routesConfig.dashboard : routesConfig.login;
-    const homeLabel = state?.isAuthenticated ? 'Back to dashboard' : 'Go to sign in';
+    const homeLabel = i18next.t(state?.isAuthenticated ? 'notFound.backToDashboard' : 'notFound.goToSignIn', { ns: 'ui' });
 
     return (
         <div className={cx('page')}>
@@ -29,9 +30,9 @@ export default function NotFound() {
                 <p className={cx('code')} aria-hidden="true">
                     404
                 </p>
-                <h1>We couldn&apos;t find that page</h1>
+                <h1>{i18next.t('notFound.title', { ns: 'ui' })}</h1>
                 <p className={cx('description')}>
-                    The address may be out of date, or the page may have been moved. Check the link or navigate back to a known section.
+                    {i18next.t('notFound.description', { ns: 'ui' })}
                 </p>
 
                 <div className={cx('actions')}>
@@ -39,24 +40,24 @@ export default function NotFound() {
                         <i className="fas fa-arrow-left" aria-hidden="true" /> {homeLabel}
                     </Link>
                     <button type="button" className={cx('secondary')} onClick={() => navigate(-1)} disabled={!window.history.length}>
-                        <i className="fas fa-rotate-left" aria-hidden="true" /> Go back
+                        <i className="fas fa-rotate-left" aria-hidden="true" /> {i18next.t('notFound.goBack', { ns: 'ui' })}
                     </button>
                 </div>
 
-                <nav className={cx('shortcuts')} aria-label="Suggested pages">
-                    <p>Or jump straight to</p>
+                <nav className={cx('shortcuts')} aria-label={i18next.t('notFound.suggestedPages', { ns: 'ui' })}>
+                    <p>{i18next.t('notFound.orJumpTo', { ns: 'ui' })}</p>
                     <ul>
                         <li>
-                            <Link to={routesConfig.dashboard}>Dashboard</Link>
+                            <Link to={routesConfig.dashboard}>{i18next.t('nav.Dashboard', { ns: 'translation' })}</Link>
                         </li>
                         <li>
-                            <Link to={routesConfig.userDirectory}>Employee directory</Link>
+                            <Link to={routesConfig.userDirectory}>{i18next.t('nav.Employee directory', { ns: 'translation' })}</Link>
                         </li>
                         <li>
-                            <Link to={routesConfig.attendance}>Attendance</Link>
+                            <Link to={routesConfig.attendance}>{i18next.t('nav.Attendance', { ns: 'translation' })}</Link>
                         </li>
                         <li>
-                            <Link to={routesConfig.leaveManagement}>Leave management</Link>
+                            <Link to={routesConfig.leaveManagement}>{i18next.t('nav.Leave management', { ns: 'translation' })}</Link>
                         </li>
                     </ul>
                 </nav>

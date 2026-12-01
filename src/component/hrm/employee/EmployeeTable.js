@@ -1,4 +1,5 @@
 import classNames from 'classnames/bind';
+import { useTranslation } from 'react-i18next';
 
 import { Avatar, EmptyState, SortableHeader, StatusBadge } from '../common/ui';
 import styles from '../hrm-pages.module.scss';
@@ -14,13 +15,14 @@ const initialsOf = (employee) => employee.initials || employee.name.split(' ').m
  * drift apart. Below 768px CSS swaps `.desktopOnly` for `.mobileOnly`.
  */
 export default function EmployeeTable({ items, visibleColumns, sort, sortDirection, onSort, onView, onEdit, onDelete, canEdit, canDelete }) {
+    const { t } = useTranslation(['employeeTable', 'translation']);
     const isVisible = (id) => visibleColumns.includes(id);
 
     if (items.length === 0) {
         return (
             <EmptyState
-                title="No employees found"
-                description="There are no employees matching your current search and filters. Try broadening the search or clearing a filter."
+                title={t('states.emptyTitle')}
+                description={t('states.emptyDescription')}
             />
         );
     }
@@ -30,19 +32,19 @@ export default function EmployeeTable({ items, visibleColumns, sort, sortDirecti
             {/* ------------------------------ desktop table ------------------- */}
             <div className={cx('dataTableWrap', 'desktopOnly')}>
                 <table className={cx('dataTable')}>
-                    <caption className={cx('srOnlyTableCaption')}>Employee directory, {items.length} records</caption>
+                    <caption className={cx('srOnlyTableCaption')}>{t('caption', { count: items.length })}</caption>
                     <thead>
                         <tr>
                             {isVisible('employee') && (
-                                <SortableHeader label="Employee" field="name" sort={sort} sortDirection={sortDirection} onSort={onSort} />
+                                <SortableHeader label={t('columns.employee')} field="name" sort={sort} sortDirection={sortDirection} onSort={onSort} />
                             )}
-                            {isVisible('position') && <SortableHeader label="Position" field="position" sort={sort} sortDirection={sortDirection} onSort={onSort} />}
-                            {isVisible('department') && <SortableHeader label="Department" field="department" sort={sort} sortDirection={sortDirection} onSort={onSort} />}
-                            {isVisible('contact') && <th scope="col">Contact</th>}
-                            {isVisible('status') && <th scope="col">Status</th>}
-                            {isVisible('joined') && <SortableHeader label="Joined" field="joined" sort={sort} sortDirection={sortDirection} onSort={onSort} />}
+                            {isVisible('position') && <SortableHeader label={t('columns.position')} field="position" sort={sort} sortDirection={sortDirection} onSort={onSort} />}
+                            {isVisible('department') && <SortableHeader label={t('columns.department')} field="department" sort={sort} sortDirection={sortDirection} onSort={onSort} />}
+                            {isVisible('contact') && <th scope="col">{t('columns.contact')}</th>}
+                            {isVisible('status') && <th scope="col">{t('columns.status')}</th>}
+                            {isVisible('joined') && <SortableHeader label={t('columns.joined')} field="joined" sort={sort} sortDirection={sortDirection} onSort={onSort} />}
                             <th scope="col" className={cx('actionsHead')}>
-                                Actions
+                                {t('columns.actions')}
                             </th>
                         </tr>
                     </thead>
@@ -78,16 +80,16 @@ export default function EmployeeTable({ items, visibleColumns, sort, sortDirecti
                                 {isVisible('joined') && <td>{employee.joinedDate}</td>}
                                 <td>
                                     <div className={cx('tableActions')}>
-                                        <button type="button" className={cx('tableAction')} onClick={() => onView(employee)} aria-label={`View ${employee.name}`} title="View profile">
+                                        <button type="button" className={cx('tableAction')} onClick={() => onView(employee)} aria-label={t('aria.view', { name: employee.name })} title={t('titles.view')}>
                                             <i className="fas fa-eye" aria-hidden="true" />
                                         </button>
                                         {canEdit && (
-                                            <button type="button" className={cx('tableAction')} onClick={() => onEdit(employee)} aria-label={`Edit ${employee.name}`} title="Edit employee">
+                                            <button type="button" className={cx('tableAction')} onClick={() => onEdit(employee)} aria-label={t('aria.edit', { name: employee.name })} title={t('titles.edit')}>
                                                 <i className="fas fa-pen" aria-hidden="true" />
                                             </button>
                                         )}
                                         {canDelete && (
-                                            <button type="button" className={cx('tableAction', 'dangerAction')} onClick={() => onDelete(employee)} aria-label={`Delete ${employee.name}`} title="Delete employee">
+                                            <button type="button" className={cx('tableAction', 'dangerAction')} onClick={() => onDelete(employee)} aria-label={t('aria.delete', { name: employee.name })} title={t('titles.delete')}>
                                                 <i className="fas fa-trash" aria-hidden="true" />
                                             </button>
                                         )}
@@ -115,34 +117,34 @@ export default function EmployeeTable({ items, visibleColumns, sort, sortDirecti
                         </div>
                         <dl className={cx('entityCardMeta')}>
                             <div>
-                                <dt>Employee ID</dt>
+                                <dt>{t('labels.employeeId')}</dt>
                                 <dd>{employee.id}</dd>
                             </div>
                             <div>
-                                <dt>Joined</dt>
+                                <dt>{t('labels.joined')}</dt>
                                 <dd>{employee.joinedDate}</dd>
                             </div>
                             <div>
-                                <dt>Email</dt>
+                                <dt>{t('labels.email')}</dt>
                                 <dd className={cx('breakAll')}>{employee.email}</dd>
                             </div>
                             <div>
-                                <dt>Phone</dt>
+                                <dt>{t('labels.phone')}</dt>
                                 <dd>{employee.phone}</dd>
                             </div>
                         </dl>
                         <div className={cx('entityCardActions')}>
                             <button type="button" className={cx('btnSecondary')} onClick={() => onView(employee)}>
-                                <i className="fas fa-eye" aria-hidden="true" /> View profile
+                                <i className="fas fa-eye" aria-hidden="true" /> {t('actions.viewProfile')}
                             </button>
                             {canEdit && (
                                 <button type="button" className={cx('btnSecondary')} onClick={() => onEdit(employee)}>
-                                    <i className="fas fa-pen" aria-hidden="true" /> Edit
+                                    <i className="fas fa-pen" aria-hidden="true" /> {t('actions.edit')}
                                 </button>
                             )}
                             {canDelete && (
                                 <button type="button" className={cx('btnDanger')} onClick={() => onDelete(employee)}>
-                                    <i className="fas fa-trash" aria-hidden="true" /> Delete
+                                    <i className="fas fa-trash" aria-hidden="true" /> {t('actions.delete')}
                                 </button>
                             )}
                         </div>

@@ -1,5 +1,6 @@
 import { Component } from 'react';
 import classNames from 'classnames/bind';
+import i18next from 'i18next';
 
 import routesConfig from '../../config/routes';
 import styles from './errorBoundary.module.scss';
@@ -46,14 +47,14 @@ export default class ErrorBoundary extends Component {
                     <span className={cx('icon')} aria-hidden="true">
                         <i className="fas fa-triangle-exclamation" />
                     </span>
-                    <h1>Something went wrong</h1>
-                    <p>The page could not be displayed because of an unexpected error. Reloading usually resolves it.</p>
+                    <h1>{i18next.t('errors.defaultTitle', { ns: 'ui' })}</h1>
+                    <p>{i18next.t('errorBoundary.description', { ns: 'ui' })}</p>
                     <div className={cx('actions')}>
                         <button type="button" className={cx('primary')} onClick={() => window.location.reload()}>
-                            <i className="fas fa-rotate" aria-hidden="true" /> Reload page
+                            <i className="fas fa-rotate" aria-hidden="true" /> {i18next.t('errorBoundary.reload', { ns: 'ui' })}
                         </button>
                         <button type="button" className={cx('secondary')} onClick={this.handleReload}>
-                            <i className="fas fa-house" aria-hidden="true" /> Go to dashboard
+                            <i className="fas fa-house" aria-hidden="true" /> {i18next.t('errorBoundary.goToDashboard', { ns: 'ui' })}
                         </button>
                     </div>
                 </div>

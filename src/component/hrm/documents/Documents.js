@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import classNames from 'classnames/bind';
 import { toast } from 'react-toastify';
+import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
@@ -13,6 +14,9 @@ import LibrarySelect from '../common/LibrarySelect.js';
 const cx = classNames.bind(styles);
 const emptyForm = { name: '', type: 'Other', expires: '' };
 
+const TYPE_VALUES = ['Contract', 'Identity', 'Certificate', 'Other'];
+const typeKey = { Contract: 'contract', Identity: 'identity', Certificate: 'certificate', Other: 'other' };
+
 /**
  * Documents workspace backed by `/api/documents` and `/api/files/upload`.
  *
@@ -20,6 +24,8 @@ const emptyForm = { name: '', type: 'Other', expires: '' };
  * with EMP_VIEW or SELF_VIEW. The BE enforces the same rules server-side.
  */
 export default function Documents() {
+    const { t } = useTranslation(['documents', 'translation']);
+    const typeLabel = (type) => t(`types.${typeKey[type] || 'other'}`, { defaultValue: type });
     const { state, redirectLogin, hasPermission } = useAuth();
     const canManage = hasPermission(['FILE_MANAGE']);
     const canRead = hasPermission(['FILE_MANAGE', 'EMP_VIEW', 'SELF_VIEW']);
@@ -52,11 +58,11 @@ export default function Documents() {
                 pageSize: Number(p.totalItemsPerPage) || 30,
             });
         } catch (loadError) {
-            setError(loadError?.message || 'Không thể tải tài liệu.');
+            setError(loadError?.message || t('errors.load'));
         } finally {
             setLoading(false);
         }
-    }, [filters.search, filters.type, page]);
+    }, [filters.search, filters.type, page, t]);
 
     useEffect(() => {
         if (!state.isAuthenticated) {
@@ -69,7 +75,7 @@ export default function Documents() {
     const upload = async (event) => {
         event.preventDefault();
         if (!file) {
-            toast.error('Vui lòng chọn file.');
+            toast.error(t('toasts.fileRequired'));
             return;
         }
         setBusy(true);
@@ -78,7 +84,7 @@ export default function Documents() {
             data.append('file', file);
             data.append('folderName', 'hrm-documents');
             await hrmService.uploadFile(data);
-            toast.success('Đã tải file lên.');
+            toast.success(t('toasts.uploaded'));
             setModalOpen(false);
             setFile(null);
             setForm(emptyForm);
@@ -97,38 +103,38 @@ export default function Documents() {
     return (
         <div className={cx('hrmPage')}>
             <PageHeader
-                eyebrow="Documents"
-                title="Tài liệu nhân sự"
-                description="Quản lý tài liệu và file đính kèm."
+                eyebrow={t('eyebrow')}
+                title={t('title')}
+                description={t('description')}
                 actions={canManage ? (
-                    <button type="button" className={cx('btnPrimary')} onClick={() => setModalOpen(true)}><i className="fas fa-upload" />Tải file lên</button>
+                    <button type="button" className={cx('btnPrimary')} onClick={() => setModalOpen(true)}><i className="fas fa-upload" />{t('actions.upload')}</button>
                 ) : null}
             />
             <section className={cx('section')}>
                 <div className={cx('toolbar')}>
-                    <SearchField value={filters.search} onChange={(value) => { setFilters((c) => ({ ...c, search: value })); setPage(1); }} placeholder="Tìm tài liệu" />
+                    <SearchField value={filters.search} onChange={(value) => { setFilters((c) => ({ ...c, search: value })); setPage(1); }} placeholder={t('toolbar.searchPlaceholder')} />
                     <label className={cx('selectField')}>
-                        <span>Loại</span>
+                        <span>{t('toolbar.type')}</span>
                         <LibrarySelect value={filters.type} onChange={(e) => { setFilters((c) => ({ ...c, type: e.target.value })); setPage(1); }}>
-                            <option value="">Tất cả</option>
-                            <option>Contract</option><option>Identity</option><option>Certificate</option><option>Other</option>
+                            <option value="">{t('toolbar.allTypes')}</option>
+                            {TYPE_VALUES.map((type) => <option key={type} value={type}>{typeLabel(type)}</option>)}
                         </LibrarySelect>
                     </label>
                 </div>
                 {loading ? <LoadingState rows={6} /> : error ? (
-                    <ErrorState title="Không thể tải" description={error} onRetry={load} />
+                    <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} />
                 ) : items.length === 0 ? (
-                    <EmptyState title="Không có tài liệu" description="Không có tài liệu nào phù hợp." icon="fas fa-folder-open" />
+                    <EmptyState title={t('states.emptyTitle')} description={t('states.emptyDescription')} icon="fas fa-folder-open" />
                 ) : (
                     <>
                         <div className={cx('dataTableWrap', 'desktopOnly')}>
                             <table className={cx('dataTable')}>
-                                <thead><tr><th>Tên</th><th>Loại</th><th>Kích thước</th><th>Hạn</th><th>Người tạo</th></tr></thead>
+                                <thead><tr><th>{t('columns.name')}</th><th>{t('columns.type')}</th><th>{t('columns.size')}</th><th>{t('columns.expires')}</th><th>{t('columns.createdBy')}</th></tr></thead>
                                 <tbody>
                                     {items.map((doc) => (
                                         <tr key={doc.id}>
                                             <td><strong>{doc.name}</strong></td>
-                                            <td><StatusBadge status={doc.type} /></td>
+                                            <td><StatusBadge status={doc.type}>{typeLabel(doc.type)}</StatusBadge></td>
                                             <td>{doc.size || '—'}</td>
                                             <td>{doc.expires || '—'}</td>
                                             <td>{doc.createdBy || '—'}</td>
@@ -142,15 +148,15 @@ export default function Documents() {
                 )}
             </section>
 
-            <Modal open={modalOpen} title="Tải file lên" onClose={() => setModalOpen(false)}>
+            <Modal open={modalOpen} title={t('modal.title')} onClose={() => setModalOpen(false)}>
                 <form onSubmit={upload} className={cx('formGrid')}>
-                    <label className={cx('formField', 'formFieldFull')}><span>File</span><input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label>
-                    <label className={cx('formField')}><span>Tên</span><input value={form.name} onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))} /></label>
-                    <label className={cx('formField')}><span>Loại</span><LibrarySelect value={form.type} onChange={(e) => setForm((c) => ({ ...c, type: e.target.value }))}><option>Contract</option><option>Identity</option><option>Certificate</option><option>Other</option></LibrarySelect></label>
-                    <label className={cx('formField')}><span>Hạn</span><input type="date" value={form.expires} onChange={(e) => setForm((c) => ({ ...c, expires: e.target.value }))} /></label>
+                    <label className={cx('formField', 'formFieldFull')}><span>{t('form.file')}</span><input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label>
+                    <label className={cx('formField')}><span>{t('form.name')}</span><input value={form.name} onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))} /></label>
+                    <label className={cx('formField')}><span>{t('form.type')}</span><LibrarySelect value={form.type} onChange={(e) => setForm((c) => ({ ...c, type: e.target.value }))}>{TYPE_VALUES.map((type) => <option key={type} value={type}>{typeLabel(type)}</option>)}</LibrarySelect></label>
+                    <label className={cx('formField')}><span>{t('form.expires')}</span><input type="date" value={form.expires} onChange={(e) => setForm((c) => ({ ...c, expires: e.target.value }))} /></label>
                     <div className={cx('formActions')}>
-                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>Hủy</button>
-                        <button type="submit" className={cx('btnPrimary')} disabled={busy}>{busy && <i className="fas fa-spinner fa-spin" />}Tải lên</button>
+                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>{t('actions.cancel')}</button>
+                        <button type="submit" className={cx('btnPrimary')} disabled={busy}>{busy && <i className="fas fa-spinner fa-spin" />}{t('actions.submit')}</button>
                     </div>
                 </form>
             </Modal>

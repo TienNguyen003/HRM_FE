@@ -1,0 +1,67 @@
+{
+    "eyebrow": "Tasks",
+    "title": {
+        "all": "Task management",
+        "mine": "My tasks"
+    },
+    "description": {
+        "all": "Track and manage tasks across the organization.",
+        "mine": "Tasks assigned to you."
+    },
+    "toolbar": {
+        "searchPlaceholder": "Search tasks",
+        "status": "Status",
+        "allStatuses": "All"
+    },
+    "columns": {
+        "title": "Title",
+        "assignee": "Assignee",
+        "dueDate": "Due date",
+        "priority": "Priority",
+        "status": "Status",
+        "actions": "Actions"
+    },
+    "statuses": {
+        "pending": "Pending",
+        "inProgress": "In Progress",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+    },
+    "priorities": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High"
+    },
+    "states": {
+        "errorTitle": "Unable to load",
+        "emptyTitle": "No tasks",
+        "emptyDescription": "No matching tasks found."
+    },
+    "errors": {
+        "load": "Unable to load the task list."
+    },
+    "toasts": {
+        "titleRequired": "Title is required.",
+        "created": "Task created.",
+        "deleted": "Task deleted.",
+        "updated": "Task: {{status}}"
+    },
+    "confirm": {
+        "delete": "Delete task \"{{title}}\"?"
+    },
+    "modal": {
+        "title": "New task"
+    },
+    "form": {
+        "title": "Title",
+        "description": "Description",
+        "assignee": "Assignee",
+        "dueDate": "Due date",
+        "priority": "Priority"
+    },
+    "actions": {
+        "new": "Add new",
+        "cancel": "Cancel",
+        "save": "Save"
+    }
+}

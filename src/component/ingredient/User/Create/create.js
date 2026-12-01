@@ -14,7 +14,7 @@ const cx = classNames.bind(styles);
 
 function Role() {
     const { state, redirectLogin, checkRole, isSelfScoped } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(['translation', 'legacy']);
     const [structures, setStructures] = useState([]);
     const [roles, setRoles] = useState([]);
     const [formula, setFormula] = useState([]);
@@ -125,9 +125,9 @@ function Role() {
 
             const data = await response.json();
             if (data.code === 303) {
-                handleAlert('alert-success', 'Cập nhật dữ liệu thành công');
+                handleAlert('alert-success', t('common.updated', { ns: 'legacy' }));
                 if (method == 'POST') {
-                    handleAlert('alert-success', 'Thêm dữ liệu thành công');
+                    handleAlert('alert-success', t('userCreate.created', { ns: 'legacy' }));
                     reloadAfterDelay(500);
                 }
                 return data.result.employee;
@@ -214,33 +214,33 @@ function Role() {
     const handleClickAddUser = () => {
         const form = formIp();
 
-        if (form.username.value === '') handleAlert('alert-danger', 'Tên đăng nhập không được để trống');
-        else if (form.username.value.length < 7) handleAlert('alert-danger', 'Tên đăng nhập phải nhiều hơn 6 ký tự');
-        else if (form.username.value.includes(' ')) handleAlert('alert-danger', 'Tên đăng nhập không được chứa khoảng trắng');
+        if (form.username.value === '') handleAlert('alert-danger', t('validation.usernameRequired', { ns: 'legacy' }));
+        else if (form.username.value.length < 7) handleAlert('alert-danger', t('validation.usernameTooShort', { ns: 'legacy' }));
+        else if (form.username.value.includes(' ')) handleAlert('alert-danger', t('validation.usernameNoSpaces', { ns: 'legacy' }));
         else if (startRgex.test(form.username.value) || endRegex.test(form.username.value))
-            handleAlert('alert-danger', 'Đầu và cuối không được chứa kí tự đặc biệt');
-        else if (form.email.value === '') handleAlert('alert-danger', 'Email không được để trống');
-        else if (startRgex.test(form.email.value) || endRegex.test(form.email.value)) handleAlert('alert-danger', 'Đầu và cuối không được chứa kí tự đặc biệt');
-        else if (!emailRegex.test(form.email.value)) handleAlert('alert-danger', 'Email không đúng định dạng');
-        else if (form.fullname.value.trim() === '') handleAlert('alert-danger', 'Tên không được để trống');
-        else if (numberRegex.test(form.fullname.value)) handleAlert('alert-danger', 'Tên không được chứa số');
-        else if (specialRegex.test(form.fullname.value)) handleAlert('alert-danger', 'Tên không được chứa ký tự đặc biệt');
-        else if (form.phone.value === '') handleAlert('alert-danger', 'Số điện thoại không được để trống');
-        else if (specialRegex.test(form.phone.value)) handleAlert('alert-danger', 'Số điện thoại không dược chứa ký tự đặc biệt');
-        else if (form.phone.value.includes(' ')) handleAlert('alert-danger', 'Số điện thoại không được chứa khoảng trắng');
-        else if (form.phone.value.length !== 10) handleAlert('alert-danger', 'Số điện thoại phải có 10 chữ số');
-        // else if (form.address.value === '') handleAlert('alert-danger', 'Địa chỉ không được để trống');
-        else if (form.birthday.value === '') handleAlert('alert-danger', 'Ngày sinh không được để trống');
-        else if (form.joined_date.value === '') handleAlert('alert-danger', 'Ngày tham gia không được để trống');
-        else if (form.timekeeper_id.value === '') handleAlert('alert-danger', 'Số giờ cần làm không được để trống');
-        else if (form.timekeeper_id.value <= 0) handleAlert('alert-danger', 'Số giờ cần làm phải lớn hơn 0');
-        else if (!numberRegex.test(form.timekeeper_id.value)) handleAlert('alert-danger', 'Số giờ cần làm chỉ được chứa số ');
-        else if (specialRegex.test(form.timekeeper_id.value)) handleAlert('alert-danger', 'Số giờ cần làm không được chứa ký tự đặc biệt');
-        else if (form.timekeeper_id.value.includes(' ')) handleAlert('alert-danger', 'Số giờ cần làm không được chứa khoảng trắng');
-        else if (form.sabbatical.value === '') handleAlert('alert-danger', 'Số giờ nghỉ phép không được để trống');
-        else if (!numberRegex.test(form.sabbatical.value)) handleAlert('alert-danger', 'Số giờ nghỉ phép chỉ được chứa số ');
-        else if (specialRegex.test(form.sabbatical.value)) handleAlert('alert-danger', 'Số giờ nghỉ phép không được chứa ký tự đặc biệt');
-        else if (form.sabbatical.value.includes(' ')) handleAlert('alert-danger', 'Số giờ cần làm không được chứa khoảng trắng');
+            handleAlert('alert-danger', t('validation.noSpecialAtEdges', { ns: 'legacy' }));
+        else if (form.email.value === '') handleAlert('alert-danger', t('validation.emailRequired', { ns: 'legacy' }));
+        else if (startRgex.test(form.email.value) || endRegex.test(form.email.value)) handleAlert('alert-danger', t('validation.noSpecialAtEdges', { ns: 'legacy' }));
+        else if (!emailRegex.test(form.email.value)) handleAlert('alert-danger', t('validation.emailInvalid', { ns: 'legacy' }));
+        else if (form.fullname.value.trim() === '') handleAlert('alert-danger', t('validation.fullNameRequired', { ns: 'legacy' }));
+        else if (numberRegex.test(form.fullname.value)) handleAlert('alert-danger', t('validation.fullNameNoNumbers', { ns: 'legacy' }));
+        else if (specialRegex.test(form.fullname.value)) handleAlert('alert-danger', t('validation.fullNameNoSpecial', { ns: 'legacy' }));
+        else if (form.phone.value === '') handleAlert('alert-danger', t('validation.phoneRequired', { ns: 'legacy' }));
+        else if (specialRegex.test(form.phone.value)) handleAlert('alert-danger', t('validation.phoneNoSpecial', { ns: 'legacy' }));
+        else if (form.phone.value.includes(' ')) handleAlert('alert-danger', t('validation.phoneNoSpaces', { ns: 'legacy' }));
+        else if (form.phone.value.length !== 10) handleAlert('alert-danger', t('validation.phoneLength', { ns: 'legacy' }));
+        // else if (form.address.value === '') handleAlert('alert-danger', t('validation.addressRequired', { ns: 'legacy' }));
+        else if (form.birthday.value === '') handleAlert('alert-danger', t('validation.birthdayRequired', { ns: 'legacy' }));
+        else if (form.joined_date.value === '') handleAlert('alert-danger', t('validation.joinedDateRequired', { ns: 'legacy' }));
+        else if (form.timekeeper_id.value === '') handleAlert('alert-danger', t('validation.workHoursRequired', { ns: 'legacy' }));
+        else if (form.timekeeper_id.value <= 0) handleAlert('alert-danger', t('validation.workHoursPositive', { ns: 'legacy' }));
+        else if (!numberRegex.test(form.timekeeper_id.value)) handleAlert('alert-danger', t('validation.workHoursNumbersOnly', { ns: 'legacy' }));
+        else if (specialRegex.test(form.timekeeper_id.value)) handleAlert('alert-danger', t('validation.workHoursNoSpecial', { ns: 'legacy' }));
+        else if (form.timekeeper_id.value.includes(' ')) handleAlert('alert-danger', t('validation.workHoursNoSpaces', { ns: 'legacy' }));
+        else if (form.sabbatical.value === '') handleAlert('alert-danger', t('validation.leaveHoursRequired', { ns: 'legacy' }));
+        else if (!numberRegex.test(form.sabbatical.value)) handleAlert('alert-danger', t('validation.leaveHoursNumbersOnly', { ns: 'legacy' }));
+        else if (specialRegex.test(form.sabbatical.value)) handleAlert('alert-danger', t('validation.leaveHoursNoSpecial', { ns: 'legacy' }));
+        else if (form.sabbatical.value.includes(' ')) handleAlert('alert-danger', t('validation.workHoursNoSpaces', { ns: 'legacy' }));
         else {
             if (form.username.value.includes(' ')) form.username.value = form.username.value.replace(/ /g, '');
             form.username.value = form.username.value
@@ -519,7 +519,7 @@ function Role() {
                                                                             type="password"
                                                                             className={cx('form-control', 'pc-11', 'm-11', 'input-10', 'password-input')}
                                                                             id="password"
-                                                                            placeholder="Nhập mật khẩu hoặc dùng tính năng tạo tự động"
+                                                                            placeholder={t('password.enterPasswordPlaceholder', { ns: 'legacy' })}
                                                                             onChange={(e) => changePassword(e)}
                                                                         />
                                                                         <i
@@ -589,7 +589,7 @@ function Role() {
                                             </section>
                                             <div className={cx('alert')}>
                                                 <ul className={cx('pc-11', 't-11', 'm-11')}>
-                                                    <li className={cx('alert-content')}>Tên không được để trống.</li>
+                                                    <li className={cx('alert-content')}>{t('common.nameRequired', { ns: 'legacy' })}</li>
                                                 </ul>
                                                 <button type="button" className={cx('close', 'pc-1')} onClick={clickClose}>
                                                     ×

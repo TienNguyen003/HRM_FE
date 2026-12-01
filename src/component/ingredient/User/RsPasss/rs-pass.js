@@ -1,4 +1,5 @@
 import classNames from 'classnames/bind';
+import i18next from 'i18next';
 import { useEffect } from 'react';
 import { toast } from 'react-toastify';
 
@@ -56,14 +57,14 @@ function RsPass() {
 
             const data = await response.json();
             if (data.code === 303) {
-                toast.success('Cập nhật thành công');
+                toast.success(i18next.t('legacy:password.updateSuccess'));
                 reloadAfterDelay(500);
             } else {
-                toast.error(data.message || 'Cập nhật thất bại');
+                toast.error(data.message || i18next.t('legacy:password.updateFail'));
             }
         } catch (error) {
             console.error('Error fetching offices:', error.message);
-            toast.error('Cập nhật thất bại');
+            toast.error(i18next.t('legacy:password.updateFail'));
         }
     };
 
@@ -81,7 +82,7 @@ function RsPass() {
         const id = document.querySelector(`.${cx('employee_name')}`).textContent;
         const pass = document.querySelector('#password').value;
 
-        if (path === '' || pass.length < 6) toast.error('Mật khẩu không được để trống và phải lớn hơn 6 ký tự');
+        if (path === '' || pass.length < 6) toast.error(i18next.t('legacy:password.notEmptyAndLength'));
         else if (!path.includes('token')) handleRsPass(path, pass, email);
     };
 
@@ -105,15 +106,15 @@ function RsPass() {
             const data = await response.json();
             if (data.code === 303) {
                 load.classList.toggle(`${cx('hidden')}`);
-                toast.success(data.result || 'Cập nhật thành công');
+                toast.success(data.result || i18next.t('legacy:password.updateSuccess'));
                 reloadAfterDelay(400);
             } else {
                 load.classList.toggle(`${cx('hidden')}`);
-                toast.error(data.message || 'Cập nhật thất bại');
+                toast.error(data.message || i18next.t('legacy:password.updateFail'));
             }
         } catch (error) {
             console.error('Error fetching offices:', error.message);
-            toast.error('Cập nhật thất bại');
+            toast.error(i18next.t('legacy:password.updateFail'));
         }
     };
 
@@ -130,19 +131,21 @@ function RsPass() {
                 <section className={cx('content')}>
                     <div className={cx('container-fluid')}>
                         <section className={cx('content-header')}>
-                            <h1>Quên mật khẩu</h1>
+                            <h1>{i18next.t('legacy:password.forgot')}</h1>
                         </section>
                         <div className={cx('row', 'no-gutters')}>
                             <div className={cx('pc-12')}>
                                 <div className={cx('card')}>
                                     <div className={cx('card-header')}>
                                         <p className={cx('card-title')}>
-                                            Những trường đánh dấu (<span className={cx('text-red')}>*</span>) là bắt buộc
+                                            {i18next.t('legacy:common.requiredFieldsPrefix')}
+                                            <span className={cx('text-red')}>*</span>
+                                            {i18next.t('legacy:common.requiredFieldsSuffix')}
                                         </p>
                                     </div>
                                     <div className={cx('card-body')}>
                                         <div className={cx('form-group', 'row', 'no-gutters')}>
-                                            <label className={cx('pc-2')}>Người dùng</label>
+                                            <label className={cx('pc-2')}>{i18next.t('legacy:password.user')}</label>
                                             <div className={cx('pc-8')}>
                                                 <div className={cx('employee_name')}></div>
                                                 <div id="email" className={cx('hidden')}></div>
@@ -150,7 +153,8 @@ function RsPass() {
                                         </div>
                                         <div className={cx('form-group', 'row', 'no-gutters')}>
                                             <label className={cx('pc-2', 'control-label')}>
-                                                Mật khẩu mới<span className={cx('text-red')}> *</span>
+                                                {i18next.t('legacy:password.newPassword')}
+                                                <span className={cx('text-red')}> *</span>
                                             </label>
                                             <div className={cx('pc-8')}>
                                                 <div className={cx('input-group', 'row', 'no-gutters')}>
@@ -159,7 +163,7 @@ function RsPass() {
                                                             type="password"
                                                             className={cx('form-control', 'pc-11', 'input-10', 'password-input')}
                                                             id="password"
-                                                            placeholder="Nhập mật khẩu hoặc dùng tính năng tạo tự động"
+                                                            placeholder={i18next.t('legacy:password.enterPasswordPlaceholder')}
                                                             onChange={(e) => changePassword(e)}
                                                         />
                                                         <i className={cx('fa-solid fa-eye', 'pc-1')} id="iconShow" onClick={() => tooglePass(true)}></i>
@@ -171,7 +175,7 @@ function RsPass() {
                                                     </div>
                                                     <span className={cx('input-group-btn', 'pc-2')}>
                                                         <button onClick={clickAutoPassword} className={cx('btn', 'btn-primary', 'button-2')}>
-                                                            Tạo tự động
+                                                            {i18next.t('legacy:password.autoGenerate')}
                                                         </button>
                                                     </span>
                                                 </div>
@@ -197,7 +201,7 @@ function RsPass() {
                                         </div>
                                         <div className={cx('alert')}>
                                             <ul className={cx('pc-11', 't-11', 'm-11')}>
-                                                <li className={cx('alert-content')}>Tên không được để trống.</li>
+                                                <li className={cx('alert-content')}>{i18next.t('legacy:common.nameRequired')}</li>
                                             </ul>
                                             <button type="button" className={cx('close', 'pc-1')} onClick={clickClose}>
                                                 ×
@@ -205,7 +209,7 @@ function RsPass() {
                                         </div>
                                         <div className={cx('box-footer', 'text-center')}>
                                             <button type="submit" className={cx('btn', 'btn-success')} onClick={resetPass}>
-                                                Cập nhật mật khẩu
+                                                {i18next.t('legacy:password.update')}
                                             </button>
                                             &nbsp;
                                         </div>

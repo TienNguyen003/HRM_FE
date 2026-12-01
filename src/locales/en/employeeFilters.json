@@ -2,11 +2,16 @@
     "searchPlaceholder": "Search by name, email or ID",
     "searchLabel": "Search employees",
     "departmentLabel": "Department",
+    "allDepartments": "All departments",
     "statusLabel": "Status",
+    "allStatuses": "All statuses",
     "moreFilters": "More filters",
     "reset": "Reset",
     "addEmployee": "Add employee",
     "positionLabel": "Position",
+    "allPositions": "All positions",
     "employmentTypeLabel": "Employment type",
-    "workLocationLabel": "Work location"
+    "allTypes": "All types",
+    "workLocationLabel": "Work location",
+    "allLocations": "All locations"
 }

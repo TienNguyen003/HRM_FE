@@ -36,9 +36,22 @@ export const AuthProvider = ({ children }) => {
         loading: true,
     });
 
-    const redirectLogin = useCallback(() => {
-        return (window.location.href = '/login');
+    /**
+     * Public website pages must stay reachable even when a stale admin token
+     * exists in localStorage. Only internal screens are bounced to /login.
+     */
+    const isPublicWebsitePath = useCallback(() => {
+        if (typeof window === 'undefined') return false;
+        const path = window.location.pathname;
+        return ['/', '/about', '/careers', '/contact'].includes(path)
+            || /^\/careers\/[^/]+\/?$/.test(path)
+            || /^\/apply\/[^/]+\/?$/.test(path);
     }, []);
+
+    const redirectLogin = useCallback(() => {
+        if (isPublicWebsitePath()) return undefined;
+        return (window.location.href = '/login');
+    }, [isPublicWebsitePath]);
 
     /** Live permission names of the signed-in account (canonical, ALL-aware). */
     const permissions = useMemo(
@@ -61,10 +74,15 @@ export const AuthProvider = ({ children }) => {
 
     const logout = useCallback(() => {
         localStorage.removeItem('authorizationData');
-        dispatch({ type: 'SET_LOADING', payload: true });
         dispatch({ type: 'LOGOUT' });
+        if (isPublicWebsitePath()) {
+            // Public visitors never see the admin loading gate or a redirect.
+            dispatch({ type: 'SET_LOADING', payload: false });
+            return;
+        }
+        dispatch({ type: 'SET_LOADING', payload: true });
         redirectLogin();
-    }, [redirectLogin]);
+    }, [isPublicWebsitePath, redirectLogin]);
 
     const refresh = async (token) => {
         try {

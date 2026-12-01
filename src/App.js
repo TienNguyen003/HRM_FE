@@ -11,6 +11,13 @@ import NotFound from './component/layout/404/404.js';
 import ErrorBoundary from './component/layout/ErrorBoundary';
 import AppShell from './component/layout/shell/Shell';
 import { publicRoutes } from '../src/routes/routes';
+import PublicShell from './component/public/PublicShell';
+import HomePage from './component/public/HomePage';
+import AboutPage from './component/public/AboutPage';
+import CareersPage from './component/public/CareersPage';
+import JobDetailPage from './component/public/JobDetailPage';
+import ApplyPage from './component/public/ApplyPage';
+import ContactPage from './component/public/ContactPage';
 import { apiFetch, apiUrl, getToken, setToken } from './services/apiClient.js';
 import { AuthProvider } from './untils/AuthContext.js';
 
@@ -27,18 +34,37 @@ const cx = classNames.bind(styles);
 
 registerLicense('Ngo9BigBOggjHTQxAR8/V1NDaF5cWGtCf1FpRmJGdld5fUVHYVZUTXxaS00DNHVRdkdnWH5edHZVQmVZUEZ0V0U=');
 
-/** Routes rendered without the application shell (login). */
+/** Routes rendered without the application shell (login and public website). */
 const SHELL_EXCLUDED_PATHS = ['/login'];
+
+/** Public website routes rendered inside their own marketing shell. */
+const WEBSITE_ROUTES = [
+    { path: '/', component: HomePage },
+    { path: '/about', component: AboutPage },
+    { path: '/careers', component: CareersPage },
+    { path: '/careers/:slug', component: JobDetailPage },
+    { path: '/apply/:slug', component: ApplyPage },
+    { path: '/contact', component: ContactPage },
+];
 
 /** Milliseconds of continuous user inactivity before the token is refreshed. */
 const TOKEN_REFRESH_THRESHOLD_MS = 5 * 60 * 1000;
 
+const matchesRoute = (pathname, route) => {
+    const pattern = `^${route.path.replace(/:[^/]+/g, '[^/]+')}/?$`;
+    return new RegExp(pattern).test(pathname);
+};
+
+/** True when the path belongs to the public marketing website. */
+function isWebsiteRoute(pathname) {
+    return WEBSITE_ROUTES.some((route) => matchesRoute(pathname, route));
+}
+
+/** True when the internal application shell (sidebar/topbar) should render. */
 function isShellRoute(pathname) {
     if (SHELL_EXCLUDED_PATHS.includes(pathname)) return false;
-    return publicRoutes.some((route) => {
-        const pattern = `^${route.path.replace(/:[^/]+/g, '[^/]+')}/?$`;
-        return new RegExp(pattern).test(pathname);
-    });
+    if (isWebsiteRoute(pathname)) return false;
+    return publicRoutes.some((route) => matchesRoute(pathname, route));
 }
 
 
@@ -70,20 +96,27 @@ function App() {
         <ErrorBoundary>
             <AuthProvider>
                 <BrowserRouter>
-                    <AppContent showShell={isShellRoute(pathname)} />
+                    <AppContent showShell={isShellRoute(pathname)} showWebsite={isWebsiteRoute(pathname)} />
                 </BrowserRouter>
             </AuthProvider>
         </ErrorBoundary>
     );
 }
 
-function AppContent({ showShell }) {
+function AppContent({ showShell, showWebsite }) {
     const pageRoutes = publicRoutes.map((item) => <Route key={item.path} path={item.path} element={<item.component />} />);
     const notFound = <Route path="*" element={<NotFound />} />;
 
     return (
         <div className={cx('appRoot')}>
-            {showShell ? (
+            {showWebsite ? (
+                <PublicShell>
+                    <Routes>
+                        {WEBSITE_ROUTES.map((item) => <Route key={item.path} path={item.path} element={<item.component />} />)}
+                        {notFound}
+                    </Routes>
+                </PublicShell>
+            ) : showShell ? (
                 <AppShell>
                     <Routes>
                         {pageRoutes}

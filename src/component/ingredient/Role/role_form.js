@@ -82,7 +82,7 @@ function RoleForm({ mode = 'create', name: roleName = '', onDone } = {}) {
                 setSelected(new Set(values));
             } catch (error) {
                 if (Number(error?.status) === 403) {
-                    toast.error(t('form.forbidden', 'Bạn không có quyền'));
+                    toast.error(t('form.forbidden'));
                 } else {
                     setLoadError(t('form.loadError'));
                 }
@@ -124,7 +124,7 @@ function RoleForm({ mode = 'create', name: roleName = '', onDone } = {}) {
         const assigningAdminRole = name.trim().toUpperCase() === 'ADMIN';
         const assigningAll = selected.has(SUPER_PERMISSION);
         if ((assigningAdminRole || assigningAll) && !canGrantSuper) {
-            toast.error(t('form.forbidden', 'Bạn không có quyền'));
+            toast.error(t('form.forbidden'));
             return;
         }
 
@@ -148,7 +148,7 @@ function RoleForm({ mode = 'create', name: roleName = '', onDone } = {}) {
                 onDone?.();
             }
         } catch (error) {
-            if (Number(error?.status) === 403) toast.error(t('form.forbidden', 'Bạn không có quyền'));
+            if (Number(error?.status) === 403) toast.error(t('form.forbidden'));
             else if (error?.code === 502 || error?.payload?.code === 502) toast.error(t('form.nameExisted'));
             else toast.error(error?.message || t('form.saveError'));
         } finally {
@@ -179,7 +179,7 @@ function RoleForm({ mode = 'create', name: roleName = '', onDone } = {}) {
                             checked={selected.has(SUPER_PERMISSION)}
                             onChange={() => toggle(SUPER_PERMISSION)}
                         />
-                        {t('form.selectAll', 'ALL (super permission)')}
+                        {t('form.selectAll')}
                     </label>
                     <p className={cx('formHint')}>{t('form.selected', { count: selected.size })}</p>
                 </div>

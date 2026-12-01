@@ -10,6 +10,7 @@
         "evening": "Chào buổi tối"
     },
     "employee": "Nhân viên",
+    "nameFallback": "bạn",
     "status": "Trạng thái",
     "checkedInSuccessfully": "Chấm công vào thành công.",
     "unableToCheckIn": "Không thể chấm công vào lúc này.",
@@ -44,7 +45,9 @@
         "checkIn": "Giờ vào",
         "checkOut": "Giờ ra",
         "workingHours": "Giờ làm việc",
-        "noCheckIn": "Chưa chấm công vào"
+        "noCheckIn": "Chưa chấm công vào",
+        "checkInDetail": "Giờ vào {{time}}",
+        "noWorkingHours": "0h 00m"
     },
     "leaveBalance": {
         "label": "Dư phép",
@@ -95,7 +98,8 @@
         "pending": "Chờ duyệt",
         "remaining": "Còn lại",
         "noRequestsTitle": "Không có đơn nghỉ phép",
-        "noRequestsDesc": "Bạn chưa nộp đơn nghỉ phép nào."
+        "noRequestsDesc": "Bạn chưa nộp đơn nghỉ phép nào.",
+        "days": "{{days}} ngày"
     },
     "mySalary": {
         "title": "Lương của tôi",
@@ -111,7 +115,8 @@
         "viewAll": "Xem tất cả",
         "emptyTitle": "Không có thông báo",
         "emptyDesc": "Bạn đã xem hết.",
-        "fallbackTitle": "Thông báo"
+        "fallbackTitle": "Thông báo",
+        "unread": "Chưa đọc"
     },
     "errors": {
         "loadTitle": "Không thể tải không gian làm việc",

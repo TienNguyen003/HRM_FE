@@ -1,0 +1,49 @@
+{
+    "eyebrow": "Documents",
+    "title": "HR documents",
+    "description": "Manage documents and attached files.",
+    "toolbar": {
+        "searchPlaceholder": "Search documents",
+        "type": "Type",
+        "allTypes": "All"
+    },
+    "types": {
+        "contract": "Contract",
+        "identity": "Identity",
+        "certificate": "Certificate",
+        "other": "Other"
+    },
+    "columns": {
+        "name": "Name",
+        "type": "Type",
+        "size": "Size",
+        "expires": "Expiry",
+        "createdBy": "Created by"
+    },
+    "states": {
+        "errorTitle": "Unable to load",
+        "emptyTitle": "No documents",
+        "emptyDescription": "No matching documents found."
+    },
+    "errors": {
+        "load": "Unable to load documents."
+    },
+    "toasts": {
+        "fileRequired": "Please select a file.",
+        "uploaded": "File uploaded."
+    },
+    "modal": {
+        "title": "Upload file"
+    },
+    "form": {
+        "file": "File",
+        "name": "Name",
+        "type": "Type",
+        "expires": "Expiry"
+    },
+    "actions": {
+        "upload": "Upload file",
+        "cancel": "Cancel",
+        "submit": "Upload"
+    }
+}

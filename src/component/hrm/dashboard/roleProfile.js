@@ -68,9 +68,16 @@ export const getRoleProfile = (permissions = []) => {
 
 export const isEmployeeExperience = (permissions = []) => getRoleProfile(permissions) === 'employee';
 
-export const EXPERIENCE_LABEL = {
-    admin: 'Administrator',
-    subadmin: 'Operations',
-    manager: 'Team lead',
-    employee: 'Employee',
-};
+/**
+ * Localised labels for the derived experience profiles.
+ *
+ * The roleProfile locale namespace already contains these strings, so pass the
+ * `t` function from a component's `useTranslation('roleProfile')` here. Use
+ * `experienceLabel(t)[profile]` (for example `profile: 'admin'`).
+ */
+export const experienceLabel = (t) => ({
+    admin: t('roles.administrator'),
+    subadmin: t('roles.operations'),
+    manager: t('roles.teamLead'),
+    employee: t('roles.employee'),
+});

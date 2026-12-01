@@ -36,6 +36,7 @@
         "created": "Đã thêm vai trò.",
         "updated": "Đã cập nhật vai trò.",
         "saveError": "Không thể lưu vai trò. Vui lòng thử lại.",
+        "forbidden": "Bạn không có quyền.",
         "loadError": "Không thể tải dữ liệu để chỉnh sửa.",
         "save": "Lưu",
         "cancel": "Hủy",

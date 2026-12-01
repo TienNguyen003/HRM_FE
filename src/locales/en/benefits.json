@@ -34,6 +34,11 @@
         "provider": "Provider",
         "coverage": "Coverage"
     },
+    "types": {
+        "insurance": "Insurance",
+        "allowance": "Allowance",
+        "wellness": "Wellness"
+    },
     "actions": {
         "new": "New benefit",
         "create": "Create",

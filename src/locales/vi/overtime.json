@@ -2,7 +2,14 @@
     "actions": {
         "addOvertime": "Thêm giờ làm thêm",
         "editOvertime": "Sửa giờ làm thêm",
-        "deleteOvertime": "Xóa giờ làm thêm"
+        "deleteOvertime": "Xóa giờ làm thêm",
+        "refresh": "Làm mới",
+        "newRequest": "Tạo đơn mới",
+        "clearFilters": "Xóa bộ lọc",
+        "cancel": "Hủy",
+        "submitRequest": "Gửi yêu cầu",
+        "approve": "Phê duyệt",
+        "reject": "Từ chối"
     },
     "calendar": {
         "title": "Lịch giờ làm thêm",
@@ -12,7 +19,11 @@
         "employee": "Nhân viên",
         "date": "Ngày",
         "hours": "Giờ",
-        "status": "Trạng thái"
+        "status": "Trạng thái",
+        "department": "Phòng ban",
+        "time": "Thời gian",
+        "reason": "Lý do",
+        "actions": "Thao tác"
     },
     "status": {
         "pending": "Chờ duyệt",
@@ -23,5 +34,68 @@
         "pending": "Chờ duyệt",
         "approved": "Đã duyệt",
         "rejected": "Từ chối"
+    },
+    "eyebrow": "Thời gian",
+    "title": "Quản lý giờ làm thêm",
+    "loadingDescription": "Theo dõi và phê duyệt các yêu cầu làm thêm giờ.",
+    "pageDescription": "Gửi, theo dõi và phê duyệt các yêu cầu làm thêm giờ.",
+    "metrics": {
+        "pending": { "label": "Chờ duyệt", "detail": "Đang chờ phê duyệt" },
+        "approved": { "label": "Đã duyệt", "detail": "Các yêu cầu đã duyệt" },
+        "rejected": { "label": "Từ chối", "detail": "Các yêu cầu bị từ chối" },
+        "approvedHours": { "label": "Số giờ đã duyệt", "detail": "Tổng giờ làm thêm đã duyệt" }
+    },
+    "requests": {
+        "title": "Yêu cầu làm thêm giờ",
+        "description": "Lọc theo trạng thái hoặc tìm kiếm theo nhân viên, phòng ban hoặc lý do.",
+        "hoursSuffix": "làm thêm {{hours}} giờ"
+    },
+    "filters": {
+        "searchPlaceholder": "Tìm kiếm yêu cầu làm thêm giờ",
+        "status": "Trạng thái",
+        "allStatuses": "Tất cả trạng thái"
+    },
+    "states": {
+        "loadError": "Không thể tải dữ liệu làm thêm giờ. Vui lòng thử lại.",
+        "loadErrorTitle": "Không thể tải giờ làm thêm",
+        "emptyTitle": "Không có yêu cầu làm thêm giờ",
+        "emptyDescription": "Không có yêu cầu làm thêm giờ nào khớp với bộ lọc đã chọn."
+    },
+    "validation": {
+        "selectEmployee": "Vui lòng chọn nhân viên.",
+        "dateRequired": "Vui lòng chọn ngày.",
+        "startTimeRequired": "Vui lòng nhập giờ bắt đầu.",
+        "endTimeRequired": "Vui lòng nhập giờ kết thúc.",
+        "hoursMinimum": "Số giờ phải ít nhất là 0,5."
+    },
+    "toasts": {
+        "submitted": "Đã gửi yêu cầu làm thêm giờ.",
+        "submitError": "Không thể gửi yêu cầu làm thêm giờ.",
+        "approved": "Đã phê duyệt yêu cầu làm thêm giờ.",
+        "rejected": "Đã từ chối yêu cầu làm thêm giờ.",
+        "decisionError": "Không thể cập nhật yêu cầu làm thêm giờ."
+    },
+    "modal": {
+        "title": "Yêu cầu làm thêm giờ mới",
+        "description": "Gửi yêu cầu làm thêm giờ để phê duyệt.",
+        "employee": "Nhân viên",
+        "selectEmployee": "Chọn nhân viên",
+        "date": "Ngày",
+        "startTime": "Giờ bắt đầu",
+        "endTime": "Giờ kết thúc",
+        "hours": "Số giờ",
+        "reason": "Lý do"
+    },
+    "confirm": {
+        "approveTitle": "Phê duyệt yêu cầu làm thêm giờ",
+        "rejectTitle": "Từ chối yêu cầu làm thêm giờ",
+        "message": "Bạn có chắc chắn muốn {{status}} yêu cầu làm thêm giờ của {{name}} không?",
+        "approveLabel": "Phê duyệt",
+        "rejectLabel": "Từ chối"
+    },
+    "cards": {
+        "date": "Ngày",
+        "time": "Thời gian",
+        "reason": "Lý do"
     }
 }

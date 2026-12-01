@@ -38,7 +38,7 @@ export default function EmployeeFilters({
                 <label className={cx('selectField')}>
                     <span>{t('departmentLabel')}</span>
                     <LibrarySelect value={filters.department} onChange={(event) => onFilterChange('department', event.target.value)}>
-                        <option value="">All departments</option>
+                        <option value="">{t('allDepartments')}</option>
                         {(options.departments || []).map((option) => (
                             <option key={option} value={option}>
                                 {option}
@@ -50,7 +50,7 @@ export default function EmployeeFilters({
                 <label className={cx('selectField')}>
                     <span>{t('statusLabel')}</span>
                     <LibrarySelect value={filters.status} onChange={(event) => onFilterChange('status', event.target.value)}>
-                        <option value="">All statuses</option>
+                        <option value="">{t('allStatuses')}</option>
                         {(options.statuses || []).map((option) => (
                             <option key={option} value={option}>
                                 {option}
@@ -93,7 +93,7 @@ export default function EmployeeFilters({
                     <label className={cx('selectField')}>
                         <span>{t('positionLabel')}</span>
                         <LibrarySelect value={filters.position} onChange={(event) => onFilterChange('position', event.target.value)}>
-                            <option value="">All positions</option>
+                            <option value="">{t('allPositions')}</option>
                             {(options.positions || []).map((option) => (
                                 <option key={option} value={option}>
                                     {option}
@@ -105,7 +105,7 @@ export default function EmployeeFilters({
                     <label className={cx('selectField')}>
                         <span>{t('employmentTypeLabel')}</span>
                         <LibrarySelect value={filters.employmentType} onChange={(event) => onFilterChange('employmentType', event.target.value)}>
-                            <option value="">All types</option>
+                            <option value="">{t('allTypes')}</option>
                             {(options.employmentTypes || []).map((option) => (
                                 <option key={option} value={option}>
                                     {option}
@@ -117,7 +117,7 @@ export default function EmployeeFilters({
                     <label className={cx('selectField')}>
                         <span>{t('workLocationLabel')}</span>
                         <LibrarySelect value={filters.location} onChange={(event) => onFilterChange('location', event.target.value)}>
-                            <option value="">All locations</option>
+                            <option value="">{t('allLocations')}</option>
                             {(options.locations || []).map((option) => (
                                 <option key={option} value={option}>
                                     {option}

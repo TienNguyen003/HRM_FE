@@ -13,7 +13,7 @@ const cx = classNames.bind(styles);
 
 export default function Create() {
     const { state, redirectLogin, checkRole, isSelfScoped } = useAuth();
-    const { t } = useTranslation();
+    const { t } = useTranslation(['translation', 'legacy']);
     const [isStatus, setIsStatus] = useState(0);
     const [user, setUser] = useState([]);
     const [dayOff, setDayOff] = useState([]);
@@ -92,14 +92,14 @@ export default function Create() {
 
             const data = await response.json();
             if (data.code === 303) {
-                handleAlert('alert-success', 'Thêm thành công');
+                handleAlert('alert-success', t('leave.created', { ns: 'legacy' }));
                 setTimeout(() => {
                     if (method === 'POST') {
                         document.querySelector('#formReset').reset();
                     }
                     clickClose();
                 }, 3000);
-            } else handleAlert('alert-danger', 'Thêm thất bại');
+            } else handleAlert('alert-danger', t('leave.createFailed', { ns: 'legacy' }));
         } catch (error) {
             console.error('Error fetching roles:', error.message);
         }
@@ -118,12 +118,12 @@ export default function Create() {
         const endDay = new Date(end.value + ' ' + (timeEnd.value + ':00'));
         const total = (endDay - startDay) / (1000 * 3600);
 
-        if (start.value === '') handleAlert('alert-danger', 'Ngày bắt đầu không được để trống');
-        else if (end.value === '') handleAlert('alert-danger', 'Ngày kết thúc không được để trống');
-        else if (end.value < start.value) handleAlert('alert-danger', 'Ngày kết thúc phải lớn hơn ngày bắt đầu');
-        else if (timeStart.value === '') handleAlert('alert-danger', 'Thời gian bắt đầu không được để trống');
-        else if (timeEnd.value === '') handleAlert('alert-danger', 'Thời gian kết thúc không được để trống');
-        else if (end.value == start.value && timeEnd.value <= timeStart.value) handleAlert('alert-danger', 'Thời gian kết thúc phải lớn hơn thời gian bắt đầu');
+        if (start.value === '') handleAlert('alert-danger', t('leave.startDateRequired', { ns: 'legacy' }));
+        else if (end.value === '') handleAlert('alert-danger', t('leave.endDateRequired', { ns: 'legacy' }));
+        else if (end.value < start.value) handleAlert('alert-danger', t('leave.endAfterStart', { ns: 'legacy' }));
+        else if (timeStart.value === '') handleAlert('alert-danger', t('leave.startTimeRequired', { ns: 'legacy' }));
+        else if (timeEnd.value === '') handleAlert('alert-danger', t('leave.endTimeRequired', { ns: 'legacy' }));
+        else if (end.value == start.value && timeEnd.value <= timeStart.value) handleAlert('alert-danger', t('leave.endTimeAfterStart', { ns: 'legacy' }));
         else {
             if (path.includes('/day_off_letters/create'))
                 saveLeave(day_off, start.value + ' ' + timeStart.value, end.value + ' ' + timeEnd.value, Math.floor(total), '', message, user.value, 'POST');
@@ -171,7 +171,7 @@ export default function Create() {
                                         <div className={cx('card-body')}>
                                             <div className={cx('form-group', 'row', 'no-gutters')}>
                                                 <label className={cx('pc-12', 'm-12', 't-12')}>
-                                                    {isStatus !== 0 ? `Chỉ đơn chưa duyệt mới được phép chỉnh sửa` : ''}
+                                                    {isStatus !== 0 ? t('leave.onlyPendingEditable', { ns: 'legacy' }) : ''}
                                                 </label>
                                             </div>
                                             <div className={cx('form-group', 'row', 'no-gutters')}>
@@ -244,7 +244,7 @@ export default function Create() {
                                             </div>
                                             <div className={cx('alert')}>
                                                 <ul className={cx('pc-11', 't-11', 'm-11')}>
-                                                    <li className={cx('alert-content')}>Tên không được để trống.</li>
+                                                    <li className={cx('alert-content')}>{t('common.nameRequired', { ns: 'legacy' })}</li>
                                                 </ul>
                                                 <button type="button" className={cx('close')} onClick={clickClose}>
                                                     ×

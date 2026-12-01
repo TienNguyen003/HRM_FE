@@ -34,6 +34,11 @@
         "provider": "Nhà cung cấp",
         "coverage": "Phạm vi"
     },
+    "types": {
+        "insurance": "Bảo hiểm",
+        "allowance": "Trợ cấp",
+        "wellness": "Chăm sóc sức khỏe"
+    },
     "actions": {
         "new": "Thêm phúc lợi",
         "create": "Thêm mới",

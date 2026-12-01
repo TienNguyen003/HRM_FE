@@ -25,9 +25,13 @@ const formatAmount = (value) => (Number.isFinite(Number(value)) ? Number(value).
 
 const emptyForm = () => ({ month: currentMonth(), department: 'All', totalAmount: 0, status: 'Draft' });
 
+const STATUS_VALUES = ['Draft', 'Approved', 'Paid', 'Cancelled'];
+const statusKey = { Draft: 'draft', Approved: 'approved', Paid: 'paid', Cancelled: 'cancelled' };
+
 export default function PayrollRuns() {
     const { state, redirectLogin } = useAuth();
     const { t } = useTranslation(['payrollRuns', 'translation']);
+    const statusLabel = (status) => t(`statuses.${statusKey[status] || 'draft'}`, { defaultValue: status });
     const [items, setItems] = useState([]);
     const [pagination, setPagination] = useState({ page: 1, totalPages: 1, total: 0, from: 0, to: 0, pageSize: 10 });
     const [filters, setFilters] = useState({ search: '', status: '' });
@@ -77,7 +81,7 @@ export default function PayrollRuns() {
     const updateStatus = async (id, status) => {
         try {
             await hrmService.updatePayrollRunStatus(id, status);
-            toast.success(t('toasts.updated', { defaultValue: `Đợt lương: ${status}` }));
+            toast.success(t('toasts.updated', { status: statusLabel(status) }));
             await load();
         } catch (error) {
             notifyWorkflowError(error, 'toasts.updateFailed', t);
@@ -100,7 +104,7 @@ export default function PayrollRuns() {
                         <span>{t('filters.status')}</span>
                         <LibrarySelect value={filters.status} onChange={(e) => { setFilters((c) => ({ ...c, status: e.target.value })); setPage(1); }}>
                             <option value="">{t('filters.allStatuses')}</option>
-                            {['Draft', 'Approved', 'Paid', 'Cancelled'].map((item) => <option key={item} value={item}>{item}</option>)}
+                            {STATUS_VALUES.map((item) => <option key={item} value={item}>{statusLabel(item)}</option>)}
                         </LibrarySelect>
                     </label>
                 </div>
@@ -108,16 +112,16 @@ export default function PayrollRuns() {
                     <>
                         <div className={cx('dataTableWrap', 'desktopOnly')}>
                             <table className={cx('dataTable')}>
-                                <thead><tr><th>{t('columns.month')}</th><th>{t('columns.department')}</th><th>{t('columns.totalAmount')}</th><th>{t('columns.status')}</th><th>{t('columns.created')}</th><th>{t('columns.actions', { defaultValue: 'Actions' })}</th></tr></thead>
+                                <thead><tr><th>{t('columns.month')}</th><th>{t('columns.department')}</th><th>{t('columns.totalAmount')}</th><th>{t('columns.status')}</th><th>{t('columns.created')}</th><th>{t('columns.actions')}</th></tr></thead>
                                 <tbody>
                                     {items.map((item) => (
                                         <tr key={item.id}>
                                             <td>{item.month}</td><td>{item.department}</td><td>{formatAmount(item.totalAmount)}</td>
-                                            <td><StatusBadge status={item.status} /></td><td>{item.createdAt}</td>
+                                            <td><StatusBadge status={item.status}>{statusLabel(item.status)}</StatusBadge></td><td>{item.createdAt}</td>
                                             <td>
                                                 <div className={cx('tableActions')}>
                                                     {allowedTransitions('payrollRun', item.status).map((status) => (
-                                                        <button type="button" className={cx('btnSecondary')} key={status} onClick={() => updateStatus(item.id, status)}>{status}</button>
+                                                        <button type="button" className={cx('btnSecondary')} key={status} onClick={() => updateStatus(item.id, status)}>{statusLabel(status)}</button>
                                                     ))}
                                                 </div>
                                             </td>
@@ -134,7 +138,7 @@ export default function PayrollRuns() {
                                             <strong>{item.month}</strong>
                                             <span>{item.department}</span>
                                         </div>
-                                        <StatusBadge status={item.status} />
+                                        <StatusBadge status={item.status}>{statusLabel(item.status)}</StatusBadge>
                                     </div>
                                     <dl className={cx('entityCardMeta')}>
                                         <div><dt>{t('columns.totalAmount')}</dt><dd>{formatAmount(item.totalAmount)}</dd></div>
@@ -143,7 +147,7 @@ export default function PayrollRuns() {
                                     {allowedTransitions('payrollRun', item.status).length > 0 && (
                                         <div className={cx('entityCardActions')}>
                                             {allowedTransitions('payrollRun', item.status).map((status) => (
-                                                <button type="button" className={cx('btnPrimary')} key={status} onClick={() => updateStatus(item.id, status)}>{status}</button>
+                                                <button type="button" className={cx('btnPrimary')} key={status} onClick={() => updateStatus(item.id, status)}>{statusLabel(status)}</button>
                                             ))}
                                         </div>
                                     )}

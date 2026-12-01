@@ -18,6 +18,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import classNames from 'classnames/bind';
+import { useTranslation } from 'react-i18next';
 
 import styles from './pagination.module.scss';
 
@@ -45,6 +46,7 @@ export const Page = ({ page, total, currentPage, totalPages, style }) => {
 
     const [activePage, setActivePage] = useState(active);
     const navigate = useNavigate();
+    const { t } = useTranslation('ui');
 
     useEffect(() => {
         setActivePage(active);
@@ -63,11 +65,11 @@ export const Page = ({ page, total, currentPage, totalPages, style }) => {
     const items = buildPageWindow(activePage, count);
 
     return (
-        <nav className={cx('pagination')} style={style} aria-label="Pagination">
-            <button type="button" className={cx('pageButton', 'edge')} onClick={() => goTo(1)} disabled={activePage === 1} aria-label="First page">
+        <nav className={cx('pagination')} style={style} aria-label={t('aria.pagination')}>
+            <button type="button" className={cx('pageButton', 'edge')} onClick={() => goTo(1)} disabled={activePage === 1} aria-label={t('aria.firstPage')}>
                 <i className="fas fa-angles-left" aria-hidden="true" />
             </button>
-            <button type="button" className={cx('pageButton', 'edge')} onClick={() => goTo(activePage - 1)} disabled={activePage === 1} aria-label="Previous page">
+            <button type="button" className={cx('pageButton', 'edge')} onClick={() => goTo(activePage - 1)} disabled={activePage === 1} aria-label={t('aria.previousPage')}>
                 <i className="fas fa-angle-left" aria-hidden="true" />
             </button>
             {items.map((item, index) =>
@@ -82,16 +84,16 @@ export const Page = ({ page, total, currentPage, totalPages, style }) => {
                         className={cx('pageButton', { active: item === activePage })}
                         onClick={() => goTo(item)}
                         aria-current={item === activePage ? 'page' : undefined}
-                        aria-label={`Page ${item}`}
+                        aria-label={t('aria.page', { page: item })}
                     >
                         {item}
                     </button>
                 ),
             )}
-            <button type="button" className={cx('pageButton', 'edge')} onClick={() => goTo(activePage + 1)} disabled={activePage === count} aria-label="Next page">
+            <button type="button" className={cx('pageButton', 'edge')} onClick={() => goTo(activePage + 1)} disabled={activePage === count} aria-label={t('aria.nextPage')}>
                 <i className="fas fa-angle-right" aria-hidden="true" />
             </button>
-            <button type="button" className={cx('pageButton', 'edge')} onClick={() => goTo(count)} disabled={activePage === count} aria-label="Last page">
+            <button type="button" className={cx('pageButton', 'edge')} onClick={() => goTo(count)} disabled={activePage === count} aria-label={t('aria.lastPage')}>
                 <i className="fas fa-angles-right" aria-hidden="true" />
             </button>
         </nav>

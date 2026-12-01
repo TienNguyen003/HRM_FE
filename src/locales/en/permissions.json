@@ -36,6 +36,7 @@
         "created": "Role added.",
         "updated": "Role updated.",
         "saveError": "Unable to save the role. Please try again.",
+        "forbidden": "You do not have permission.",
         "loadError": "Unable to load data for editing.",
         "save": "Save",
         "cancel": "Cancel",

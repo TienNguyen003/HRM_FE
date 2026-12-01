@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import classNames from 'classnames/bind';
+import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import { useAuth } from '../../../untils/AuthContext';
@@ -15,6 +16,7 @@ const cx = classNames.bind(styles);
 const emptyForm = { employeeId: '', date: '', startTime: '18:00', endTime: '21:00', hours: 3, reason: '' };
 
 export default function Overtime() {
+    const { t } = useTranslation(['overtime', 'translation']);
     const { state, redirectLogin, checkRolePermission } = useAuth();
     const permissions = state.account?.role?.permissions || [];
     const profile = getRoleProfile(permissions);
@@ -55,11 +57,11 @@ export default function Overtime() {
             setSummary(summaryResult);
             setEmployees(directory.allItems || directory.items || []);
         } catch (loadError) {
-            setError('Unable to load overtime data. Please try again.');
+            setError(t('states.loadError'));
         } finally {
             setLoading(false);
         }
-    }, [filters, isEmployeeExperience, page, pageSize, scopedEmployeeId, state.account?.employee]);
+    }, [filters, isEmployeeExperience, page, pageSize, scopedEmployeeId, state.account?.employee, t]);
 
     useEffect(() => {
         if (!state.isAuthenticated) {
@@ -89,22 +91,22 @@ export default function Overtime() {
     const submitRequest = async (event) => {
         event.preventDefault();
         const errors = {};
-        if (!form.employeeId) errors.employeeId = 'Select an employee.';
-        if (!form.date) errors.date = 'Date is required.';
-        if (!form.startTime) errors.startTime = 'Start time is required.';
-        if (!form.endTime) errors.endTime = 'End time is required.';
-        if (Number(form.hours) < 0.5) errors.hours = 'Hours must be at least 0.5.';
+        if (!form.employeeId) errors.employeeId = t('validation.selectEmployee');
+        if (!form.date) errors.date = t('validation.dateRequired');
+        if (!form.startTime) errors.startTime = t('validation.startTimeRequired');
+        if (!form.endTime) errors.endTime = t('validation.endTimeRequired');
+        if (Number(form.hours) < 0.5) errors.hours = t('validation.hoursMinimum');
         setFormErrors(errors);
         if (Object.keys(errors).length) return;
 
         setSubmitting(true);
         try {
             await hrmService.createOvertimeRequest(form);
-            toast.success('Overtime request submitted.');
+            toast.success(t('toasts.submitted'));
             setModalOpen(false);
             await load();
         } catch {
-            toast.error('Unable to submit overtime request.');
+            toast.error(t('toasts.submitError'));
         } finally {
             setSubmitting(false);
         }
@@ -120,7 +122,7 @@ export default function Overtime() {
         setDecisionLoading(true);
         try {
             await hrmService.updateOvertimeStatus(decisionTarget.id, decisionStatus, state.account?.employee?.name || state.account?.username);
-            toast.success(`Overtime request ${decisionStatus.toLowerCase()}.`);
+            toast.success(decisionStatus === 'Approved' ? t('toasts.approved') : t('toasts.rejected'));
             setDecisionTarget(null);
             await load();
         } catch (error) {
@@ -135,7 +137,7 @@ export default function Overtime() {
     if (loading) {
         return (
             <div className={cx('hrmPage')}>
-                <PageHeader eyebrow="Time" title="Overtime" description="Track and approve overtime requests." />
+                <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('loadingDescription')} />
                 <section className={cx('section')}><LoadingState rows={6} /></section>
             </div>
         );
@@ -144,8 +146,8 @@ export default function Overtime() {
     if (error) {
         return (
             <div className={cx('hrmPage')}>
-                <PageHeader eyebrow="Time" title="Overtime" description="Track and approve overtime requests." />
-                <section className={cx('section')}><ErrorState title="Unable to load overtime" description={error} onRetry={load} /></section>
+                <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('loadingDescription')} />
+                <section className={cx('section')}><ErrorState title={t('states.loadErrorTitle')} description={error} onRetry={load} /></section>
             </div>
         );
     }
@@ -153,64 +155,68 @@ export default function Overtime() {
     return (
         <div className={cx('hrmPage')}>
             <PageHeader
-                eyebrow="Time"
-                title="Overtime management"
-                description="Submit, track and approve overtime requests."
-                actions={<button type="button" className={cx('btnSecondary')} onClick={load}><i className="fas fa-rotate" aria-hidden="true" />Refresh</button>}
+                eyebrow={t('eyebrow')}
+                title={t('title')}
+                description={t('pageDescription')}
+                actions={<button type="button" className={cx('btnSecondary')} onClick={load}><i className="fas fa-rotate" aria-hidden="true" />{t('actions.refresh')}</button>}
             />
 
             <div className={cx('metricGrid', 'metricGridCompact')}>
-                <MetricCard label="Pending" value={summary?.pending ?? '-'} detail="Awaiting approval" icon="fas fa-hourglass-half" tone="warning" />
-                <MetricCard label="Approved" value={summary?.approved ?? '-'} detail="Approved requests" icon="fas fa-check" tone="success" />
-                <MetricCard label="Rejected" value={summary?.rejected ?? '-'} detail="Rejected requests" icon="fas fa-xmark" tone="danger" />
-                <MetricCard label="Approved hours" value={summary?.totalHours ?? '-'} detail="Total approved overtime" icon="fas fa-business-time" tone="info" />
+                <MetricCard label={t('metrics.pending.label')} value={summary?.pending ?? '-'} detail={t('metrics.pending.detail')} icon="fas fa-hourglass-half" tone="warning" />
+                <MetricCard label={t('metrics.approved.label')} value={summary?.approved ?? '-'} detail={t('metrics.approved.detail')} icon="fas fa-check" tone="success" />
+                <MetricCard label={t('metrics.rejected.label')} value={summary?.rejected ?? '-'} detail={t('metrics.rejected.detail')} icon="fas fa-xmark" tone="danger" />
+                <MetricCard label={t('metrics.approvedHours.label')} value={summary?.totalHours ?? '-'} detail={t('metrics.approvedHours.detail')} icon="fas fa-business-time" tone="info" />
             </div>
 
             <section className={cx('section')}>
                 <div className={cx('sectionHeader')}>
                     <div>
-                        <h2>Overtime requests</h2>
-                        <p>Filter by status or search by employee, department or reason.</p>
+                        <h2>{t('requests.title')}</h2>
+                        <p>{t('requests.description')}</p>
                     </div>
                     <button type="button" className={cx('btnPrimary')} onClick={openCreate}>
-                        <i className="fas fa-plus" aria-hidden="true" />New request
+                        <i className="fas fa-plus" aria-hidden="true" />{t('actions.newRequest')}
                     </button>
                 </div>
 
                 <div className={cx('toolbar')}>
-                    <SearchField value={filters.search} onChange={(value) => setFilter('search', value)} placeholder="Search overtime requests" />
+                    <SearchField value={filters.search} onChange={(value) => setFilter('search', value)} placeholder={t('filters.searchPlaceholder')} />
                     <label className={cx('selectField')}>
-                        <span>Status</span>
+                        <span>{t('filters.status')}</span>
                         <LibrarySelect value={filters.status} onChange={(event) => setFilter('status', event.target.value)}>
-                            <option value="">All statuses</option>
-                            {['Pending', 'Approved', 'Rejected'].map((item) => <option key={item} value={item}>{item}</option>)}
+                            <option value="">{t('filters.allStatuses')}</option>
+                            {[
+                                { value: 'Pending', key: 'pending' },
+                                { value: 'Approved', key: 'approved' },
+                                { value: 'Rejected', key: 'rejected' },
+                            ].map((item) => <option key={item.value} value={item.value}>{t(`status.${item.key}`)}</option>)}
                         </LibrarySelect>
                     </label>
                     {activeFilters > 0 && (
                         <div className={cx('toolbarActions')}>
                             <button type="button" className={cx('btnGhost')} onClick={() => { setFilters({ search: '', status: '' }); setPage(1); }}>
-                                <i className="fas fa-xmark" aria-hidden="true" />Clear filters
+                                <i className="fas fa-xmark" aria-hidden="true" />{t('actions.clearFilters')}
                             </button>
                         </div>
                     )}
                 </div>
 
                 {requests.length === 0 ? (
-                    <EmptyState title="No overtime requests" description="No overtime requests match the selected filters." icon="fas fa-business-time" />
+                    <EmptyState title={t('states.emptyTitle')} description={t('states.emptyDescription')} icon="fas fa-business-time" />
                 ) : (
                     <>
                         <div className={cx('dataTableWrap', 'desktopOnly')}>
                             <table className={cx('dataTable')}>
                                 <thead>
                                     <tr>
-                                        <th>Employee</th>
-                                        <th>Department</th>
-                                        <th>Date</th>
-                                        <th>Time</th>
-                                        <th>Hours</th>
-                                        <th>Reason</th>
-                                        <th>Status</th>
-                                        {canApprove && <th>Actions</th>}
+                                        <th>{t('columns.employee')}</th>
+                                        <th>{t('columns.department')}</th>
+                                        <th>{t('columns.date')}</th>
+                                        <th>{t('columns.time')}</th>
+                                        <th>{t('columns.hours')}</th>
+                                        <th>{t('columns.reason')}</th>
+                                        <th>{t('columns.status')}</th>
+                                        {canApprove && <th>{t('columns.actions')}</th>}
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -227,8 +233,8 @@ export default function Overtime() {
                                                 <td>
                                                     {item.status === 'Pending' && (
                                                         <div className={cx('tableActions')}>
-                                                            <button type="button" className={cx('btnSecondary')} onClick={() => openDecision(item, 'Approved')}>Approve</button>
-                                                            <button type="button" className={cx('btnDangerSolid')} onClick={() => openDecision(item, 'Rejected')}>Reject</button>
+                                                            <button type="button" className={cx('btnSecondary')} onClick={() => openDecision(item, 'Approved')}>{t('actions.approve')}</button>
+                                                            <button type="button" className={cx('btnDangerSolid')} onClick={() => openDecision(item, 'Rejected')}>{t('actions.reject')}</button>
                                                         </div>
                                                     )}
                                                 </td>
@@ -244,19 +250,19 @@ export default function Overtime() {
                                     <div className={cx('entityCardTop')}>
                                         <div className={cx('entityCardText')}>
                                             <strong>{item.employeeName}</strong>
-                                            <span>{item.department} · {item.hours}h overtime</span>
+                                            <span>{item.department} · {t('requests.hoursSuffix', { hours: item.hours })}</span>
                                         </div>
                                         <StatusBadge status={item.status} />
                                     </div>
                                     <dl className={cx('entityCardMeta')}>
-                                        <div><dt>Date</dt><dd>{item.date}</dd></div>
-                                        <div><dt>Time</dt><dd>{item.startTime} – {item.endTime}</dd></div>
-                                        <div><dt>Reason</dt><dd>{item.reason}</dd></div>
+                                        <div><dt>{t('cards.date')}</dt><dd>{item.date}</dd></div>
+                                        <div><dt>{t('cards.time')}</dt><dd>{item.startTime} – {item.endTime}</dd></div>
+                                        <div><dt>{t('cards.reason')}</dt><dd>{item.reason}</dd></div>
                                     </dl>
                                     {canApprove && item.status === 'Pending' && (
                                         <div className={cx('entityCardActions')}>
-                                            <button type="button" className={cx('btnPrimary')} onClick={() => openDecision(item, 'Approved')}><i className="fas fa-check" aria-hidden="true" />Approve</button>
-                                            <button type="button" className={cx('btnDanger')} onClick={() => openDecision(item, 'Rejected')}><i className="fas fa-xmark" aria-hidden="true" />Reject</button>
+                                            <button type="button" className={cx('btnPrimary')} onClick={() => openDecision(item, 'Approved')}><i className="fas fa-check" aria-hidden="true" />{t('actions.approve')}</button>
+                                            <button type="button" className={cx('btnDanger')} onClick={() => openDecision(item, 'Rejected')}><i className="fas fa-xmark" aria-hidden="true" />{t('actions.reject')}</button>
                                         </div>
                                     )}
                                 </article>
@@ -267,46 +273,46 @@ export default function Overtime() {
                 )}
             </section>
 
-            <Modal open={modalOpen} title="New overtime request" description="Submit an overtime request for approval." onClose={() => setModalOpen(false)} size="md">
+            <Modal open={modalOpen} title={t('modal.title')} description={t('modal.description')} onClose={() => setModalOpen(false)} size="md">
                 <form onSubmit={submitRequest} className={cx('formGrid')}>
                     {!isEmployeeExperience && (
                         <label className={cx('formField')}>
-                            <span>Employee</span>
+                            <span>{t('modal.employee')}</span>
                             <LibrarySelect name="employeeId" value={form.employeeId} onChange={updateForm}>
-                                <option value="">Select employee</option>
+                                <option value="">{t('modal.selectEmployee')}</option>
                                 {employees.map((employee) => <option key={employee.id} value={employee.id}>{employee.name}</option>)}
                             </LibrarySelect>
                             {formErrors.employeeId && <p className={cx('formError')}>{formErrors.employeeId}</p>}                        </label>
                     )}
                     <label className={cx('formField')}>
-                        <span>Date</span>
+                        <span>{t('modal.date')}</span>
                         <input type="date" name="date" value={form.date} onChange={updateForm} />
                         {formErrors.date && <p className={cx('formError')}>{formErrors.date}</p>}
                     </label>
                     <label className={cx('formField')}>
-                        <span>Start time</span>
+                        <span>{t('modal.startTime')}</span>
                         <input type="time" name="startTime" value={form.startTime} onChange={updateForm} />
                         {formErrors.startTime && <p className={cx('formError')}>{formErrors.startTime}</p>}
                     </label>
                     <label className={cx('formField')}>
-                        <span>End time</span>
+                        <span>{t('modal.endTime')}</span>
                         <input type="time" name="endTime" value={form.endTime} onChange={updateForm} />
                         {formErrors.endTime && <p className={cx('formError')}>{formErrors.endTime}</p>}
                     </label>
                     <label className={cx('formField')}>
-                        <span>Hours</span>
+                        <span>{t('modal.hours')}</span>
                         <input type="number" step="0.5" name="hours" value={form.hours} onChange={updateForm} />
                         {formErrors.hours && <p className={cx('formError')}>{formErrors.hours}</p>}
                     </label>
                     <label className={cx('formField', 'formFieldFull')}>
-                        <span>Reason</span>
+                        <span>{t('modal.reason')}</span>
                         <textarea name="reason" value={form.reason} onChange={updateForm} rows={3} />
                     </label>
                     <div className={cx('formActions')}>
-                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>Cancel</button>
+                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>{t('actions.cancel')}</button>
                         <button type="submit" className={cx('btnPrimary')} disabled={submitting}>
                             {submitting && <i className="fas fa-spinner fa-spin" aria-hidden="true" />}
-                            Submit request
+                            {t('actions.submitRequest')}
                         </button>
                     </div>
                 </form>
@@ -314,9 +320,9 @@ export default function Overtime() {
 
             <ConfirmDialog
                 open={Boolean(decisionTarget)}
-                title={`${decisionStatus} overtime request`}
-                message={decisionTarget ? `Are you sure you want to ${decisionStatus.toLowerCase()} ${decisionTarget.employeeName}'s overtime request?` : ''}
-                confirmLabel={decisionStatus}
+                title={decisionStatus === 'Approved' ? t('confirm.approveTitle') : t('confirm.rejectTitle')}
+                message={decisionTarget ? t('confirm.message', { status: decisionStatus === 'Approved' ? t('confirm.approveLabel') : t('confirm.rejectLabel'), name: decisionTarget.employeeName }) : ''}
+                confirmLabel={decisionStatus === 'Approved' ? t('confirm.approveLabel') : t('confirm.rejectLabel')}
                 tone={decisionStatus === 'Approved' ? 'primary' : 'danger'}
                 loading={decisionLoading}
                 onConfirm={submitDecision}

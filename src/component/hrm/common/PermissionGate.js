@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useAuth } from '../../../untils/AuthContext';
 import { ErrorState } from './ui';
@@ -14,12 +15,13 @@ import { ErrorState } from './ui';
  */
 export default function PermissionGate({ permissions: required, children, fallback }) {
     const { hasPermission, state } = useAuth();
+    const { t } = useTranslation('ui');
 
     if (!state.isAuthenticated || !hasPermission(required)) {
         return fallback || (
             <ErrorState
-                title="Không có quyền"
-                description="Bạn không có quyền truy cập màn hình này."
+                title={t('errors.noPermissionTitle')}
+                description={t('errors.noPermission')}
             />
         );
     }

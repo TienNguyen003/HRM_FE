@@ -97,7 +97,7 @@ function Leave() {
                                         <table className={cx('table')}>
                                             <thead>
                                                 <tr>
-                                                    <th scope="col" className={cx('text-center')}>STT</th>
+                                                    <th scope="col" className={cx('text-center')}>{t('common.No')}</th>
                                                     <th scope="col" className={cx('text-center')}>{t('common.Name')}</th>
                                                     <th scope="col" className={cx('text-center', 'm-0')}>{t('common.Time')}</th>
                                                     <th scope="col" className={cx('text-center', 'm-0')}>
@@ -126,9 +126,10 @@ function Leave() {
                                         </table>
                                         <div className={cx('pagination', 'pc-12')}>
                                             <div className={cx('pc-7')}>
-                                                <p>
-                                                    Showing <b>{Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0)}</b> of <b>{page.totalItems || 0}</b> records
-                                                </p>
+                                                <p dangerouslySetInnerHTML={{ __html: t('common.showingXOfYRecords', {
+                                                    from: Math.min((page.currentPage || 1) * (page.totalItemsPerPage || 0), page.totalItems || 0),
+                                                    total: page.totalItems || 0,
+                                                }) }} />
                                             </div>
                                             <div className={cx('pc-5')}>
                                                 <Page page={parseInt(page.currentPage)} total={parseInt(page.totalItems)} />

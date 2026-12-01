@@ -1,0 +1,369 @@
+{
+    "brand": {
+        "ariaLabel": "Northstar — home",
+        "tagline": "Talent & Culture"
+    },
+    "nav": {
+        "home": "Home",
+        "about": "About",
+        "careers": "Careers",
+        "contact": "Contact",
+        "mainAria": "Main navigation",
+        "dashboard": "Dashboard",
+        "login": "Log in",
+        "accountMenuAria": "Account menu",
+        "enterDashboard": "Go to Dashboard",
+        "logout": "Log out",
+        "defaultUser": "User",
+        "defaultRole": "Internal account",
+        "openMenu": "Open menu",
+        "closeMenu": "Close menu",
+        "breadcrumbAria": "Breadcrumb"
+    },
+    "footer": {
+        "about": "A modern recruitment and HR management platform — where talented people and visionary organizations find each other.",
+        "explore": "Explore",
+        "featuredRoles": "Featured roles",
+        "contact": "Contact",
+        "engineering": "Engineering",
+        "productDesign": "Product & Design",
+        "peopleCulture": "People & Culture",
+        "finance": "Finance",
+        "hours": "Monday – Friday, 08:00 – 17:30",
+        "rights": "All rights reserved.",
+        "builtWith": "Built together with the internal HRM system."
+    },
+    "common": {
+        "loading": "Loading data…",
+        "loadError": "Unable to load data",
+        "retry": "Try again",
+        "details": "Details",
+        "unspecified": "Not specified",
+        "deadline": "Deadline: ",
+        "skipToContent": "Skip to main content",
+        "heroBannerAria": "Decorative banner image"
+    },
+    "home": {
+        "hero": {
+            "badge": "Where talent finds opportunity",
+            "titleLine1": "Build your career",
+            "titleLine2": "at Northstar",
+            "text": "We connect passionate people with the right roles — places where you are challenged, heard and developed every day.",
+            "exploreJobs": "Explore jobs",
+            "learnMore": "Learn more",
+            "newHires": "+96 new hires",
+            "joinedLastYear": "joined in the past year",
+            "openRoles": "Open roles",
+            "departments": "Departments",
+            "rating": "Rating",
+            "hiringToday": "New posting today",
+            "hybridRemote": "Hybrid & remote work",
+            "slider": {
+                "aria": "Company highlights",
+                "previous": "Previous slide",
+                "next": "Next slide",
+                "goTo": "Go to slide {{index}}",
+                "pause": "Pause slideshow",
+                "play": "Play slideshow"
+            }
+        },
+        "about": {
+            "eyebrow": "About us",
+            "title": "People are at the heart of everything we do",
+            "description": "Northstar is a place where ideas are heard, abilities are recognized and everyone has room to grow.",
+            "link": "Learn about us",
+            "visualTitle": "Together, we go further",
+            "visualSub": "One team, one vision",
+            "founded": "Founded",
+            "staff": "Team members",
+            "countries": "Countries",
+            "text": "Starting as a small team with the belief that technology could make recruiting and people management more human, Northstar has grown into a platform trusted by hundreds of organizations. We build products for our own team first — and only launch when we are truly happy with the experience.",
+            "visionLabel": "Vision: ",
+            "vision": "To become the region's most loved HR platform, where every organization finds the right people and everyone finds the right job.",
+            "missionLabel": "Mission: ",
+            "mission": "To simplify hiring, make HR data transparent and create a fair experience for every candidate."
+        },
+        "values": {
+            "integrity": {
+                "title": "Integrity",
+                "description": "Doing the right thing, even when no one is watching."
+            },
+            "innovation": {
+                "title": "Innovation",
+                "description": "Never afraid to experiment, always looking for a better way."
+            },
+            "teamwork": {
+                "title": "Teamwork",
+                "description": "Winning together, growing together."
+            },
+            "customer": {
+                "title": "Customer",
+                "description": "Putting the user experience at the root of every decision."
+            }
+        },
+        "why": {
+            "eyebrow": "Advantages",
+            "title": "Why choose us?",
+            "description": "Not just a job — but a place where you can contribute, learn and be valued.",
+            "fast": {
+                "title": "Fast hiring",
+                "description": "A streamlined process takes you from application to interview in just days, with no administrative bottlenecks."
+            },
+            "transparent": {
+                "title": "Transparent &amp; fair",
+                "description": "Every role, salary and criterion is public. Candidates always know where they stand in the process."
+            },
+            "empathetic": {
+                "title": "Empathetic culture",
+                "description": "We believe in candid feedback, ownership and respect — the foundation of every sustainable team."
+            },
+            "growth": {
+                "title": "Sustainable growth",
+                "description": "Learning budgets, mentoring and clear career paths so you can grow with the organization."
+            },
+            "flexible": {
+                "title": "Flexible &amp; modern",
+                "description": "Hybrid work, modern equipment and well-invested internal tools help teams work effectively."
+            },
+            "wellbeing": {
+                "title": "Whole-person care",
+                "description": "Health insurance for you and your family, mental wellness activities and wellness programs."
+            }
+        },
+        "jobs": {
+            "eyebrow": "Opportunities",
+            "title": "Featured jobs",
+            "description": "Roles currently hiring and ready to receive your application.",
+            "viewAll": "View all jobs",
+            "emptyTitle": "No featured jobs yet",
+            "emptyDescription": "Please check back later or browse all open positions.",
+            "viewJobs": "View jobs"
+        },
+        "culture": {
+            "eyebrow": "Life at Northstar",
+            "title": "A culture built around people",
+            "description": "Collaborative spaces, real connections and the freedom to do your best work — see what everyday life here looks like.",
+            "workspace": "Where ideas happen",
+            "workspaceSub": "Open, bright spaces built for collaboration",
+            "team": "People first, always",
+            "teamSub": "A team that celebrates every win together",
+            "growth": "Grow with us",
+            "growthSub": "Learning, mentoring and room to explore"
+        },
+        "stats": {
+            "openJobs": "Open positions",
+            "candidates": "Candidates in the system",
+            "departments": "Departments",
+            "hiredThisYear": "New hires this year"
+        },
+        "testimonials": {
+            "eyebrow": "From our team",
+            "title": "Real stories from real people",
+            "description": "Not promises from a sandbox — but experiences shared by our members and candidates."
+        },
+        "cta": {
+            "title": "Ready for the next step?",
+            "description": "Explore open roles and apply in just a few minutes — no account required.",
+            "contact": "Contact us"
+        }
+    },
+    "about": {
+        "home": "Home",
+        "about": "About",
+        "title": "About Northstar",
+        "subtitle": "We build the tools and culture that help people and organizations grow together.",
+        "heroBadge": "Our story · Since 2018",
+        "storyEyebrow": "Our story",
+        "storyTitle": "From a small idea to a full ecosystem",
+        "visualTitle": "People first, always",
+        "visualSub": "People are the destination, not a tool",
+        "text1": "Northstar was born from a simple question: why must finding a job and managing people be so complicated? We began by digitizing our own internal processes, then opened the platform to other organizations.",
+        "text2": "Today, our system supports the entire employee lifecycle — from posting jobs and collecting applications to evaluating candidates, managing employees, tracking attendance and developing skills. The recruitment portal you are using is part of that system.",
+        "vision": {
+            "title": "Vision",
+            "text": "To become the region's most trusted HR platform — where every organization finds the right people and everyone finds the right job."
+        },
+        "mission": {
+            "title": "Mission",
+            "text": "To simplify hiring, make data transparent and deliver a fair experience for every candidate."
+        },
+        "values": {
+            "title": "Core values",
+            "text": "Integrity, innovation, teamwork and human experience at the center of every decision."
+        },
+        "journeyEyebrow": "Our journey",
+        "journeyTitle": "Milestones that matter",
+        "milestones": {
+            "2018": {
+                "title": "The beginning",
+                "text": "Founded by a small team of 7 people in Ho Chi Minh City."
+            },
+            "2020": {
+                "title": "Expansion",
+                "text": "Launched the internal HRM platform, serving 50+ businesses."
+            },
+            "2023": {
+                "title": "Breakthrough",
+                "text": "Passed 200 team members and expanded to 4 countries in the region."
+            },
+            "2026": {
+                "title": "Today",
+                "text": "The public careers portal launches — connecting candidates directly with recruiters."
+            }
+        },
+        "cta": {
+            "title": "Become part of the journey",
+            "description": "See open roles and find where you can make a difference."
+        }
+    },
+    "contact": {
+        "home": "Home",
+        "contact": "Contact",
+        "title": "Contact us",
+        "subtitle": "Questions about an open role or the application process? Our recruitment team is ready to help.",
+        "heroBadge": "We're here to help",
+        "infoEyebrow": "Contact details",
+        "headquarters": "Head office",
+        "emailTitle": "Recruitment email",
+        "phoneTitle": "Phone",
+        "hoursTitle": "Working hours",
+        "hoursWeekdays": "Monday – Friday: 08:00 – 17:30",
+        "hoursWeekend": "Saturday, Sunday: Closed",
+        "form": {
+            "eyebrow": "Send a message",
+            "title": "We'll get back to you soon",
+            "name": "Full name",
+            "namePlaceholder": "Nguyen Van A",
+            "email": "Email",
+            "emailPlaceholder": "you@example.com",
+            "subject": "Subject",
+            "subjectPlaceholder": "Question about an open role",
+            "message": "Message",
+            "messagePlaceholder": "Write your message here…",
+            "submit": "Send message",
+            "notice": "Your email application has been opened so you can send your message."
+        },
+        "defaultSubject": "Inquiry from the careers portal"
+    },
+    "careers": {
+        "breadcrumbHome": "Home",
+        "breadcrumb": "Breadcrumb",
+        "title": "Career opportunities at Northstar",
+        "subtitle": "Discover open roles, filter by department and location, then apply directly — no account needed.",
+        "heroBadge": "Join our team",
+        "moreFilters": "More filters",
+        "activeFilters": "{{count}} active",
+        "searchLabel": "Search",
+        "searchPlaceholder": "Job title or keyword…",
+        "department": "Department",
+        "location": "Location",
+        "type": "Employment type",
+        "experience": "Experience",
+        "all": "All",
+        "sortLabel": "Sort by",
+        "sortNewest": "Newest",
+        "sortDeadline": "Application deadline",
+        "sortTitle": "Job title (A–Z)",
+        "resultCount": "{{count}} positions",
+        "resultSuffix": "currently accepting applications",
+        "clearFilters": "Clear filters",
+        "loading": "Finding matching jobs…",
+        "loadError": "Could not load the job list.",
+        "emptyTitle": "No matching positions found",
+        "emptyDescription": "Try a different keyword or remove some filters to see more opportunities.",
+        "pagination": "Pagination"
+    },
+    "job": {
+        "loadError": "Could not load the job details.",
+        "documentTitle": "{{title}} | Northstar Careers",
+        "defaultDocumentTitle": "Northstar — Careers & Culture",
+        "notFoundTitle": "Job not found",
+        "notFoundDescription": "This position may have been closed, the deadline may have passed, or the link may be incorrect.",
+        "viewOpenJobs": "View open positions",
+        "breadcrumbHome": "Home",
+        "breadcrumbCareers": "Careers",
+        "breadcrumb": "Breadcrumb",
+        "aboutRole": "About the role",
+        "responsibilities": "Key responsibilities",
+        "requirements": "Candidate requirements",
+        "benefits": "Benefits",
+        "infoTitle": "Job information",
+        "department": "Department",
+        "location": "Location",
+        "type": "Employment type",
+        "salary": "Salary",
+        "deadline": "Application deadline",
+        "openings": "Openings",
+        "openingsValue": "{{count}} positions",
+        "applyNow": "Apply now",
+        "applyNote": "Only about 3 minutes · No account needed",
+        "whyApplyTitle": "Why join us?",
+        "relatedDescription": "Explore more roles in the same team.",
+        "shareTitle": "Share this job",
+        "copyLink": "Copy link",
+        "relatedEyebrow": "You may also be interested in",
+        "relatedTitle": "Similar positions"
+    },
+    "apply": {
+        "loadError": "Could not load the job information.",
+        "cannotApplyTitle": "Unable to apply",
+        "cannotApplyDescription": "This job is closed or is no longer accepting applications.",
+        "heroBadge": "Apply in minutes",
+        "successTitle": "Application submitted successfully!",
+        "successBodyStart": "Your application for",
+        "successBodyMiddle": "has been received.",
+        "successBodyEnd": "Our recruitment team will review it and contact you by email",
+        "successBodyTail": "as soon as possible.",
+        "viewOtherJobs": "View other jobs",
+        "backHome": "Back to home",
+        "breadcrumbHome": "Home",
+        "breadcrumbCareers": "Careers",
+        "breadcrumb": "Breadcrumb",
+        "breadcrumbApply": "Apply",
+        "title": "Apply: {{title}}",
+        "subtitle": "Fill in the details below to submit your application. You do not need to create an account or sign in.",
+        "fullName": "Full name",
+        "fullNamePlaceholder": "Nguyen Van A",
+        "email": "Email",
+        "phone": "Phone number",
+        "phonePlaceholder": "090 123 4567",
+        "currentPosition": "Current position",
+        "currentPositionPlaceholder": "Frontend Engineer",
+        "experienceYears": "Years of experience",
+        "portfolio": "LinkedIn / Portfolio",
+        "cvLabel": "CV / Resume",
+        "removeFile": "Remove file",
+        "fileDropHint": "Click to select or drag and drop a file here",
+        "fileDropTypes": "PDF, DOC, DOCX — up to 10MB",
+        "coverLetter": "Cover letter",
+        "coverLetterPlaceholder": "Briefly share about yourself and why you want to join the team…",
+        "submit": "Submit application",
+        "submitting": "Submitting application…",
+        "submitError": "Could not submit your application. Please try again later.",
+        "notice": "By submitting your application, you agree that we may store and process your information for recruitment purposes.",
+        "sideTitle": "Position applied for",
+        "jobTitle": "Job title",
+        "department": "Department",
+        "location": "Location",
+        "deadline": "Application deadline",
+        "viewJobDetail": "View job details",
+        "tipsTitle": "Tips to make your application stand out",
+        "tip1": "Tailor your CV to the position you are applying for.",
+        "tip2": "Highlight measurable results from previous projects.",
+        "tip3": "Write a short, focused cover letter.",
+        "validation": {
+            "fullNameRequired": "Please enter your full name.",
+            "emailRequired": "Please enter your email.",
+            "emailInvalid": "Invalid email address.",
+            "phoneRequired": "Please enter your phone number.",
+            "phoneInvalid": "Invalid phone number.",
+            "currentPositionRequired": "Please enter your current position.",
+            "experienceInvalid": "Enter a valid number of years of experience (0–60).",
+            "cvRequired": "Please upload your CV / Resume.",
+            "cvFormat": "CV must be in PDF, DOC or DOCX format.",
+            "cvSize": "CV size must not exceed 10MB.",
+            "portfolioUrl": "Link must start with http:// or https://.",
+            "checkFields": "Please review the highlighted fields."
+        }
+    }
+}
