@@ -146,7 +146,7 @@ export default function HomePage() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => { load(); }, [load]);
 

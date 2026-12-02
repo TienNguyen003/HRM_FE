@@ -2,7 +2,7 @@ import classNames from 'classnames/bind';
 import i18next from 'i18next';
 
 import styles from './create.module.scss';
-import { BASE_URL } from '../../config/config';
+import { apiFetch, apiUrl } from '../../services/apiClient';
 
 const cx = classNames.bind(styles);
 
@@ -147,23 +147,13 @@ export const clickAutoPassword = () => {
     }
 };
 
-// lấy phòng làm việc
+// The `token` argument is kept for backwards compatibility with existing
+// callers. apiFetch reads the current token via getToken() and adds the
+// Authorization header (and refreshes it on 401), so callers no longer need to
+// pass it explicitly.
 export async function getStructures(token) {
     try {
-        const response = await fetch(`${BASE_URL}structures/struc`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        if (!response.ok) {
-            throw new Error('Failed to fetch offices');
-        }
-
-        const data = await response.json();
-        if (data.code === 303) return data.result;
+        return await apiFetch(apiUrl('structures/struc'));
     } catch (error) {
         console.error('Error fetching offices:', error.message);
     }
@@ -172,20 +162,7 @@ export async function getStructures(token) {
 // lấy role
 export async function getRoles(token) {
     try {
-        const response = await fetch(`${BASE_URL}roles/get`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        if (!response.ok) {
-            throw new Error('Failed to fetch offices');
-        }
-
-        const data = await response.json();
-        if (data.code === 303) return data.result;
+        return await apiFetch(apiUrl('roles/get'));
     } catch (error) {
         console.error('Error fetching offices:', error.message);
     }
@@ -194,20 +171,7 @@ export async function getRoles(token) {
 // lấy user
 export async function getAllUser(token) {
     try {
-        const response = await fetch(`${BASE_URL}users/getAll`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        if (!response.ok) {
-            throw new Error('Failed to fetch roles');
-        }
-
-        const data = await response.json();
-        if (data.code === 303) return data.result;
+        return await apiFetch(apiUrl('users/getAll'));
     } catch (error) {
         console.error('Error fetching roles:', error.message);
     }
@@ -215,18 +179,7 @@ export async function getAllUser(token) {
 
 export const getUser = async (token, userId) => {
     try {
-        const response = await fetch(`${BASE_URL}users/user?userId=${userId}`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        const data = await response.json();
-        if (data.code === 303) {
-            return data.result;
-        }
+        return await apiFetch(apiUrl(`users/user?userId=${userId}`));
     } catch (error) {
         console.error('Error fetching roles:', error.message);
     }
@@ -235,71 +188,35 @@ export const getUser = async (token, userId) => {
 // danh sach ngay nghi
 export const getDayOffCate = async (token) => {
     try {
-        const response = await fetch(`${BASE_URL}day_off_categories`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        const data = await response.json();
-        if (data.code === 303) return data.result;
+        return await apiFetch(apiUrl('day_off_categories'));
     } catch (error) {
-        console.log(error);
+        console.error('Error fetching day off categories:', error.message);
     }
 };
 
 // tong thoi gian nghi le theo thang
 export const getTotalTimeHoliday = async (token, time) => {
     try {
-        const response = await fetch(`${BASE_URL}holidays/time?time=${time}`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        const data = await response.json();
-        if (data.code === 303) return data.result;
+        return await apiFetch(apiUrl(`holidays/time?time=${time}`));
     } catch (error) {
-        console.log(error);
+        console.error('Error fetching holiday hours:', error.message);
     }
 };
 
 // danh sach ngay nghi
 export const getAdvances = async (advancesId, token) => {
     try {
-        const response = await fetch(`${BASE_URL}advances/advance?advaceId=${advancesId}`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        const data = await response.json();
-        if (data.code === 303) return data.result;
+        return await apiFetch(apiUrl(`advances/advance?advaceId=${advancesId}`));
     } catch (error) {
-        console.log(error);
+        console.error('Error fetching advances:', error.message);
     }
 };
 
 // danh muc luong theo loai
 export const getSalaryCate = async (type, token) => {
     try {
-        const response = await fetch(`${BASE_URL}salary_categories/type?type=${type}`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${token}`,
-            },
-        });
-
-        const data = await response.json();
-        if (data.code === 303) return data.result;
+        return await apiFetch(apiUrl(`salary_categories/type?type=${type}`));
     } catch (error) {
-        console.log(error);
+        console.error('Error fetching salary categories:', error.message);
     }
 };

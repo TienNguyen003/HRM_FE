@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { useAuth } from '../../../untils/AuthContext';
 import { ConfirmDialog, EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar } from '../../hrm/common/ui';
 import { CreateRole } from './index';
@@ -33,13 +33,9 @@ function Role() {
         setError('');
         try {
             const query = new URLSearchParams({ pageNumber: String(page), name: appliedName.toUpperCase() });
-            const response = await fetch(`${BASE_URL}roles?${query.toString()}`, {
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-            });
-            const data = await response.json();
-            if (data.code !== 303 && !Array.isArray(data.result)) throw new Error('LOAD_FAILED');
-            setRoles(data.result || []);
+            const { body: data } = await apiFetch(apiUrl(`roles?${query.toString()}`), { method: 'GET' }, { raw: true });
+            if (!Array.isArray(data?.result)) throw new Error('LOAD_FAILED');
+            setRoles(data.result);
             setPageInfo(data.page || { currentPage: page, totalItems: 0, totalItemsPerPage: 30 });
         } catch {
             setError(t('loadError'));
@@ -77,12 +73,7 @@ function Role() {
         if (!confirmTarget) return;
         setDeleting(true);
         try {
-            const response = await fetch(`${BASE_URL}roles?name=${encodeURIComponent(confirmTarget)}`, {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-            });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('DELETE_FAILED');
+            await apiFetch(apiUrl(`roles?name=${encodeURIComponent(confirmTarget)}`), { method: 'DELETE' });
             setConfirmTarget(null);
             toast.success(t('deleted'));
             await load();

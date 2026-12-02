@@ -1,10 +1,19 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useReducer } from 'react';
-import { introspect, getMyInfo, refreshToken } from '../component/globalstyle/checkToken';
+import { introspect, getMyInfo } from '../component/globalstyle/checkToken';
 import { toast } from 'react-toastify';
 import Load from '../component/globalstyle/Loading/load';
 import { WebSocketService } from './WebSocketService';
 import { getPermissionNames, hasAnyPermission, hasSuperPermission, SUPER_PERMISSION } from './permissions';
-import { apiFetch, apiUrl, DEFAULT_MESSAGES } from '../services/apiClient';
+import {
+    apiFetch,
+    apiUrl,
+    clearToken,
+    getToken,
+    refreshToken,
+    setToken,
+    setRefreshToken,
+    DEFAULT_MESSAGES,
+} from '../services/apiClient';
 
 export const AuthContext = createContext();
 
@@ -66,14 +75,15 @@ export const AuthProvider = ({ children }) => {
     );
 
     const login = async (user) => {
-        localStorage.setItem('authorizationData', user.token);
-        dispatch({ type: 'LOGIN', payload: user });
+        setToken(user.token);
+        if (user.refreshToken) setRefreshToken(user.refreshToken);
+        dispatch({ type: 'LOGIN', payload: user.token });
         await getInfo(user.token);
         window.location.href = '/dashboard';
     };
 
     const logout = useCallback(() => {
-        localStorage.removeItem('authorizationData');
+        clearToken();
         dispatch({ type: 'LOGOUT' });
         if (isPublicWebsitePath()) {
             // Public visitors never see the admin loading gate or a redirect.
@@ -84,14 +94,13 @@ export const AuthProvider = ({ children }) => {
         redirectLogin();
     }, [isPublicWebsitePath, redirectLogin]);
 
-    const refresh = async (token) => {
+    const refresh = async () => {
         try {
-            const newToken = await refreshToken(token);
+            const newToken = await refreshToken();
             if (!newToken) {
                 logout();
                 return;
             }
-            localStorage.setItem('authorizationData', newToken);
             dispatch({ type: 'REFRESH_TOKEN', payload: newToken });
             await getInfo(newToken);
         } catch {
@@ -184,7 +193,7 @@ export const AuthProvider = ({ children }) => {
     }, [state.account?.role?.permissions]);
 
     useEffect(() => {
-        const token = localStorage.getItem('authorizationData');
+        const token = getToken();
         const checkLoginStatus = async () => {
             if (token) {
                 try {
@@ -210,14 +219,19 @@ export const AuthProvider = ({ children }) => {
 
         checkLoginStatus();
 
-        const handleWebSocketMessage = async () => {
-            const currentToken = localStorage.getItem('authorizationData');
-            if (currentToken) await getInfo(currentToken);
-        };
-        const cleanup = WebSocketService({
-            urlWs: 'updateStt',
-            callback: handleWebSocketMessage,
-        });
+        // Real-time update channel is only needed for signed-in users. Public
+        // website visitors must not open an authenticated WebSocket.
+        let cleanup = () => {};
+        if (token) {
+            const handleWebSocketMessage = async () => {
+                const currentToken = getToken();
+                if (currentToken) await getInfo(currentToken);
+            };
+            cleanup = WebSocketService({
+                urlWs: 'updateStt',
+                callback: handleWebSocketMessage,
+            });
+        }
 
         return cleanup;
     }, []);

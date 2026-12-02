@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { formatter, getAdvances } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
 import { EmptyState, StatusBadge } from '../../hrm/common/ui';
@@ -52,13 +52,10 @@ function ApprovalForm({ itemId, onDone } = {}) {
         event.preventDefault();
         setSaving(true);
         try {
-            const response = await fetch(`${BASE_URL}advances/approvals?advaceId=${encodeURIComponent(recordId)}`, {
+            await apiFetch(apiUrl(`advances/approvals?advaceId=${encodeURIComponent(recordId)}`), {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
                 body: JSON.stringify({ approvedBy: state.account?.employee?.name || '', status }),
             });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('SAVE_FAILED');
             toast.success(t('form.approved'));
             onDone?.();
         } catch {

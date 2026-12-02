@@ -62,6 +62,7 @@
     "actions": {
         "new": "Thêm",
         "cancel": "Hủy",
-        "save": "Lưu"
+        "save": "Lưu",
+        "delete": "Xóa nhiệm vụ \"{{title}}\"?"
     }
 }

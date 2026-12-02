@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { getAllUser, getAdvances, getUser } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
 import LibrarySelect from '../../hrm/common/LibrarySelect.js';
@@ -73,14 +73,11 @@ function AdvanceForm({ itemId, mode, onDone } = {}) {
 
         setSaving(true);
         try {
-            const url = isEdit ? `${BASE_URL}advances?advaceId=${encodeURIComponent(recordId)}` : `${BASE_URL}advances`;
-            const response = await fetch(url, {
+            const url = isEdit ? apiUrl(`advances?advaceId=${encodeURIComponent(recordId)}`) : apiUrl('advances');
+            await apiFetch(url, {
                 method: isEdit ? 'PUT' : 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
                 body: JSON.stringify({ money: Number(form.money), note: form.note, employeeId: form.employeeId }),
             });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('SAVE_FAILED');
             toast.success(t(isEdit ? 'form.updated' : 'form.created'));
             onDone?.();
         } catch {

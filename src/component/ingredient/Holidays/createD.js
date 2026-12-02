@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { useAuth } from '../../../untils/AuthContext';
 import { PageHeader } from '../../hrm/common/ui';
 
@@ -37,15 +37,10 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
             setLoading(true);
             setLoadError('');
             try {
-                const response = await fetch(`${BASE_URL}day_off_categories/day?dayOffId=${encodeURIComponent(recordId)}`, {
-                    method: 'GET',
-                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-                });
-                const data = await response.json();
-                if (data.code !== 303) throw new Error('LOAD_FAILED');
+                const record = await apiFetch(apiUrl(`day_off_categories/day?dayOffId=${encodeURIComponent(recordId)}`), { method: 'GET' });
                 setForm({
-                    nameDay: data.result?.nameDay || '',
-                    timeDay: data.result?.timeDay ?? '',
+                    nameDay: record?.nameDay || '',
+                    timeDay: record?.timeDay ?? '',
                 });
             } catch {
                 setLoadError(t('form.loadError'));
@@ -64,14 +59,11 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
 
         setSaving(true);
         try {
-            const url = isEdit ? `${BASE_URL}day_off_categories?dayOffId=${encodeURIComponent(recordId)}` : `${BASE_URL}day_off_categories`;
-            const response = await fetch(url, {
+            const url = isEdit ? apiUrl(`day_off_categories?dayOffId=${encodeURIComponent(recordId)}`) : apiUrl('day_off_categories');
+            await apiFetch(url, {
                 method: isEdit ? 'PUT' : 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
                 body: JSON.stringify({ nameDay: form.nameDay, timeDay: Number(form.timeDay) }),
             });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('SAVE_FAILED');
             toast.success(t(isEdit ? 'form.updatedCategory' : 'form.createdCategory'));
             if (!inModal) setForm({ nameDay: '', timeDay: '' });
             onDone?.();

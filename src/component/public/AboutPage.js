@@ -94,7 +94,7 @@ export default function AboutPage() {
                         {MILESTONES.map((item) => (
                             <article className={cx('timelineItem')} key={item.year}>
                                 <span className={cx('timelineYear')}>{item.year}</span>
-                                <span className={cx('timelineDot')} aria-hidden="true" />
+                                {/* <span className={cx('timelineDot')} aria-hidden="true" /> */}
                                 <div className={cx('timelineCard')}>
                                     <h3>{t(`${item.key}.title`)}</h3>
                                     <p>{t(`${item.key}.text`)}</p>

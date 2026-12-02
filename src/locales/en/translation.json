@@ -282,6 +282,7 @@
         "errorAuth": "Sign-in failed. Please check your credentials.",
         "errorNetwork": "Unable to reach the server. Please try again in a moment.",
         "Administrator": "Administrator",
+        "Manager": "Manager",
         "Employee": "Employee"
     }
 }

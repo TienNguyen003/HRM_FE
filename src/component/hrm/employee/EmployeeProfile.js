@@ -352,7 +352,7 @@ function Documents({ employee, onRemove, onAdd }) {
                             </div>
                             <div className={cx('tableActions')}>
                                 <button type="button" className={cx('btnGhost')} aria-label={t('documents.preview', { name: document.name })}><i className="fas fa-eye" aria-hidden="true" />{t('documents.preview')}</button>
-                                <button type="button" className={cx('tableAction', 'dangerAction')} title="Remove document" aria-label={`Remove ${document.name}`} onClick={() => onRemove?.(document)}><i className="fas fa-trash" aria-hidden="true" /></button>
+                                <button type="button" className={cx('tableAction', 'dangerAction')} title={t('documents.remove')} aria-label={t('documents.removeNamed', { name: document.name })} onClick={() => onRemove?.(document)}><i className="fas fa-trash" aria-hidden="true" /></button>
                             </div>
                         </div>
                     ))}

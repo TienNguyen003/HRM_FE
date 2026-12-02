@@ -44,6 +44,8 @@
     "actions": {
         "upload": "Upload file",
         "cancel": "Cancel",
-        "submit": "Upload"
+        "submit": "Upload",
+        "remove": "Remove document {{name}}",
+        "removeNamed": "Remove {{name}}'s document"
     }
 }

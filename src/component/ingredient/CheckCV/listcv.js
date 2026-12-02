@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import routes from '../../../config/routes';
 import { useAuth } from '../../../untils/AuthContext';
 import { EmptyState, ErrorState, LoadingState, MetricCard, PageHeader, StatusBadge } from '../../hrm/common/ui';
@@ -28,13 +28,8 @@ export default function Listcv() {
         setLoading(true);
         setError('');
         try {
-            const response = await fetch(`${BASE_URL}disqualified`, {
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-            });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('LOAD_FAILED');
-            setCandidates(data.result || []);
+            const data = await apiFetch(apiUrl('disqualified'), { method: 'GET' });
+            setCandidates(data || []);
         } catch {
             setError(t('list.loadError'));
         } finally {

@@ -62,6 +62,7 @@
     "actions": {
         "new": "Add new",
         "cancel": "Cancel",
-        "save": "Save"
+        "save": "Save",
+        "delete": "Delete task \"{{title}}\"?"
     }
 }

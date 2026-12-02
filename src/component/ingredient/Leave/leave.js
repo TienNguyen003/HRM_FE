@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import styles from '../list.module.scss';
 import routes from '../../../config/routes';
 import Status from '../../globalstyle/Status/status';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { getDayOffCate } from '../ingredient';
 import { Page } from '../../layout/pagination/pagination';
 import { useAuth } from '../../../untils/AuthContext';
@@ -34,22 +34,13 @@ function Leave() {
         setFilters({ name, status, dayOff: dayOffValue });
 
         try {
-            const response = await fetch(
-                `${BASE_URL}day_off_letter?pageNumber=${searchParam}&name=${name}&dayOff=${dayOffValue}&status=${status}&employeeId=${employeeId}`,
-                {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${state.user}`,
-                    },
-                },
+            const { body: data } = await apiFetch(
+                apiUrl(`day_off_letter?pageNumber=${searchParam}&name=${name}&dayOff=${dayOffValue}&status=${status}&employeeId=${employeeId}`),
+                { method: 'GET' },
+                { raw: true },
             );
-
-            const data = await response.json();
-            if (data.code === 303) {
-                setLeave(data.result || []);
-                setPage(data.page || {});
-            }
+            setLeave(data?.result || []);
+            setPage(data?.page || {});
         } catch (error) {
             console.log(error);
         }

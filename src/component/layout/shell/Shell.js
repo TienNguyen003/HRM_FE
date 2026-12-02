@@ -14,6 +14,7 @@ import { normalizeLanguage } from '../../../config/config_translation';
 import styles from './shell.module.scss';
 import sidebarStyles from './sidebar.module.scss';
 import LibrarySelect from '../../hrm/common/LibrarySelect.js';
+import NotificationBell from './NotificationBell.js';
 
 const cx = classNames.bind(styles);
 const sx = classNames.bind(sidebarStyles);
@@ -399,7 +400,6 @@ function Sidebar({ collapsed, isMobile, open, expanded, currentPath, permissions
 function Topbar({ currentPath, isMobile, drawerOpen, onToggleDrawer, onToggleCollapse, onOpenSearch }) {
     const { state, logout } = useAuth();
     const { t, i18n } = useTranslation();
-    const navigate = useNavigate();
     const [menuOpen, setMenuOpen] = useState(false);
     const [unread, setUnread] = useState(0);
     // Normalize so values like "en-US" (navigator/detector) always match one
@@ -498,21 +498,7 @@ function Topbar({ currentPath, isMobile, drawerOpen, onToggleDrawer, onToggleCol
                     <kbd>Ctrl K</kbd>
                 </button>
 
-                <button
-                    type="button"
-                    className={cx('iconButton', 'bell')}
-                    aria-label={
-                        unread > 0
-                            ? t('shell.notificationsUnread', { count: unread, defaultValue: `Notifications, ${unread} unread` })
-                            : t('shell.notifications', 'Notifications')
-                    }
-                    onClick={() => navigate(routesConfig.notifications)}
-                >
-                    <>
-                        <i className="far fa-bell" aria-hidden="true" />
-                        {unread > 0 && <span className={cx('bellBadge')}>{unread > 9 ? '9+' : unread}</span>}
-                    </>
-                </button>
+                <NotificationBell unread={unread} setUnread={setUnread} />
 
                 <LibrarySelect
                     value={language}

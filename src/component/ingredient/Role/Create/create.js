@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 import styles from './create.module.scss';
 import routes from '../../../../config/routes';
-import { BASE_URL } from '../../../../config/config';
+import { apiFetch, apiUrl } from '../../../../services/apiClient';
 import { useAuth } from '../../../../untils/AuthContext';
 
 const cx = classNames.bind(styles);
@@ -50,33 +50,37 @@ function Role({ itemId } = {}) {
         const alertCt = document.querySelector(`.${cx('alert-content')}`);
 
         if (nameRole.value !== '') {
-            const response = await fetch(`${BASE_URL}roles`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-                body: JSON.stringify({
-                    name: nameRole.value.toUpperCase(),
-                    des: nameRole.value,
-                    permissions: selectedValues,
-                }),
-            });
-            const data = await response.json();
-            if (data.code === 303) {
-                alert.classList.add(`${cx('alert-success')}`);
-                alert.classList.remove(`${cx('alert-danger')}`);
-                alert.classList.remove(`${cx('hidden')}`);
-                alertCt.textContent = t('roleCreate.created', { ns: 'legacy' });
-                setTimeout(() => {
-                    document.querySelector('#formReset').reset();
-                    clickClose();
-                }, 3000);
-            } else if (data.code === 502) {
+            try {
+                const data = await apiFetch(apiUrl('roles'), {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        name: nameRole.value.toUpperCase(),
+                        des: nameRole.value,
+                        permissions: selectedValues,
+                    }),
+                });
+                // Theo contract mới:ưu tiên HTTP status code. Tuy nhiên BE vẫn gửi code 303/502,
+                // nên chúng ta vẫn check data.code nhưng nếu apiFetch throw (4xx/5xx) rồi mới catch.
+                if (data.code === 303) {
+                    alert.classList.add(`${cx('alert-success')}`);
+                    alert.classList.remove(`${cx('alert-danger')}`);
+                    alert.classList.remove(`${cx('hidden')}`);
+                    alertCt.textContent = t('roleCreate.created', { ns: 'legacy' });
+                    setTimeout(() => {
+                        document.querySelector('#formReset').reset();
+                        clickClose();
+                    }, 3000);
+                } else if (data.code === 502) {
+                    alert.classList.add(`${cx('alert-danger')}`);
+                    alert.classList.remove(`${cx('alert-success')}`);
+                    alert.classList.remove(`${cx('hidden')}`);
+                    alertCt.textContent = t('roleCreate.duplicateName', { ns: 'legacy' });
+                }
+            } catch (error) {
+                // ApiError đã được report qua toast trong apiClient; hoặc xử lý tùy cần.
+                console.error('Lỗi save role:', error.message);
                 alert.classList.add(`${cx('alert-danger')}`);
-                alert.classList.remove(`${cx('alert-success')}`);
-                alert.classList.remove(`${cx('hidden')}`);
-                alertCt.textContent = t('roleCreate.duplicateName', { ns: 'legacy' });
+                alertCt.textContent = t('roleCreate.saveError', { ns: 'legacy' });
             }
         } else {
             alert.classList.add(`${cx('alert-danger')}`);
@@ -90,29 +94,26 @@ function Role({ itemId } = {}) {
 
         nameRole.setAttribute('readonly', true);
 
-        const response = await fetch(`${BASE_URL}roles/role?name=${path}`, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${state.user}`,
-            },
-        });
-        const data = await response.json();
-        if (data.result) {
-            const dataFill = data.result;
-            nameRole.value = dataFill.name;
+        try {
+            const data = await apiFetch(apiUrl(`roles/role?name=${path}`));
+            if (data.result) {
+                const dataFill = data.result;
+                nameRole.value = dataFill.name;
 
-            const checkboxes = document.querySelectorAll('input[name="authorizations[]"]');
-            const permissionList = Array.isArray(dataFill.permissions) ? dataFill.permissions : [];
-            if (permissionList[0] && permissionList[0].name === 'ALL') handleClickRole(true);
-            else {
-                const permissionNames = permissionList.map((item) => item.name);
-                checkboxes.forEach((checkbox) => {
-                    if (permissionNames.includes(checkbox.value.toUpperCase())) {
-                        checkbox.checked = true;
-                    }
-                });
+                const checkboxes = document.querySelectorAll('input[name="authorizations[]"]');
+                const permissionList = Array.isArray(dataFill.permissions) ? dataFill.permissions : [];
+                if (permissionList[0] && permissionList[0].name === 'ALL') handleClickRole(true);
+                else {
+                    const permissionNames = permissionList.map((item) => item.name);
+                    checkboxes.forEach((checkbox) => {
+                        if (permissionNames.includes(checkbox.value.toUpperCase())) {
+                            checkbox.checked = true;
+                        }
+                    });
+                }
             }
+        } catch (error) {
+            console.error('Lỗi fetch role:', error.message);
         }
     };
 

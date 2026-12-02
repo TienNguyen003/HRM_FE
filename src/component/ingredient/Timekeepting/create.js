@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { getAllUser, getUser } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
 import { PageHeader } from '../../hrm/common/ui';
@@ -51,13 +51,7 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
                 setUsers(list);
 
                 if (isEdit) {
-                    const response = await fetch(`${BASE_URL}checks/time?id=${encodeURIComponent(recordId)}`, {
-                        method: 'GET',
-                        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-                    });
-                    const data = await response.json();
-                    if (data.code !== 303) throw new Error('LOAD_FAILED');
-                    const record = data.result || {};
+                    const record = (await apiFetch(apiUrl(`checks/time?id=${encodeURIComponent(recordId)}`), { method: 'GET' })) || {};
                     setForm({
                         employeeId: record.employee?.id ?? '',
                         date: record.date || nowDate(),
@@ -98,10 +92,9 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
 
         setSaving(true);
         try {
-            const url = isEdit ? `${BASE_URL}checks?id=${encodeURIComponent(recordId)}` : `${BASE_URL}checks`;
-            const response = await fetch(url, {
+            const url = isEdit ? apiUrl(`checks?id=${encodeURIComponent(recordId)}`) : apiUrl('checks');
+            await apiFetch(url, {
                 method: isEdit ? 'PUT' : 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
                 body: JSON.stringify({
                     time: form.time,
                     date: form.date,
@@ -109,8 +102,6 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
                     employeeId: form.employeeId,
                 }),
             });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('SAVE_FAILED');
             toast.success(t(isEdit ? 'form.updated' : 'form.created'));
             if (!inModal) {
                 setForm({ employeeId: '', date: nowDate(), time: nowTime(), reason: '' });

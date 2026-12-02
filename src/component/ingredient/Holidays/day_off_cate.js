@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { useAuth } from '../../../untils/AuthContext';
 import { EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar, StatusBadge } from '../../hrm/common/ui';
 import LibrarySelect from '../../hrm/common/LibrarySelect.js';
@@ -34,13 +34,9 @@ function LeaveCategories() {
         setError('');
         try {
             const query = new URLSearchParams({ pageNumber: String(page), nameDay: applied.name, status: applied.status });
-            const response = await fetch(`${BASE_URL}day_off_categories/search?${query.toString()}`, {
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-            });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('LOAD_FAILED');
-            setCategories(data.result || []);
+            const { body: data } = await apiFetch(apiUrl(`day_off_categories/search?${query.toString()}`), { method: 'GET' }, { raw: true });
+            if (!Array.isArray(data?.result)) throw new Error('LOAD_FAILED');
+            setCategories(data.result);
             setPageInfo(data.page || { currentPage: page, totalItems: 0, totalItemsPerPage: 30 });
         } catch {
             setError(t('categories.loadError'));
@@ -77,12 +73,7 @@ function LeaveCategories() {
     const toggleStatus = async (item) => {
         const status = item.status ? 0 : 1;
         try {
-            const response = await fetch(`${BASE_URL}day_off_categories/stt?id=${encodeURIComponent(item.id)}&status=${status}`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-            });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('STATUS_FAILED');
+            await apiFetch(apiUrl(`day_off_categories/stt?id=${encodeURIComponent(item.id)}&status=${status}`), { method: 'PUT' });
             toast.success(t('categories.statusChanged'));
             await load();
         } catch {

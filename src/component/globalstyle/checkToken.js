@@ -1,5 +1,4 @@
-import { BASE_URL } from '../../config/config';
-import { apiFetch, apiUrl, getToken } from '../../services/apiClient';
+import { apiFetch, apiUrl, getToken, refreshToken } from '../../services/apiClient';
 
 const redirectLogin = () => {
     return (window.location.href = '/login');
@@ -52,19 +51,8 @@ export const reloadAfterDelay = (delay) => {
 };
 
 /**
- * Refresh via the central API client so 401 handling/refresh single-flight and
- * success detection (HTTP status, not legacy body code) stay consistent.
+ * Refresh via the single central entry point. Kept as a named export for the
+ * legacy callers; `token` is accepted for signature compatibility but ignored
+ * because the central layer owns the (possibly rotated) refresh token.
  */
-export const refreshToken = async (token) => {
-    try {
-        const result = await apiFetch(apiUrl('auth/refresh'), {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${token}` },
-            body: JSON.stringify({ token }),
-        }, { retryOn401: false });
-        return result?.token || null;
-    } catch (error) {
-        console.error('Error refreshing token:', error?.message);
-        return null;
-    }
-};
+export { refreshToken };

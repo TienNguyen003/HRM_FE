@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { getAllUser, getUser } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
 import { ErrorState, LoadingState, PageHeader } from '../../hrm/common/ui';
@@ -45,13 +45,14 @@ const eachDate = (start, end, callback) => {
     }
 };
 
-const fetchJson = async (url, token) => {
-    const response = await fetch(url, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) throw new Error('REQUEST_FAILED');
-    return response.json();
+/**
+ * Fetch a legacy endpoint and return the full envelope (`{ code, result, page }`)
+ * so callers can still read the pagination metadata. apiFetch handles auth and
+ * throws ApiError on non-2xx responses; success is based on the HTTP status.
+ */
+const fetchJson = async (path) => {
+    const { body } = await apiFetch(apiUrl(path), { method: 'GET' }, { raw: true });
+    return body;
 };
 
 function Calendar() {
@@ -71,13 +72,11 @@ function Calendar() {
         setLoading(true);
         setError('');
         try {
-            const headers = state.user;
             const [holidayData, leaveData, checkData] = await Promise.all([
-                fetchJson(`${BASE_URL}holidays?pageNumber=1`, headers),
-                fetchJson(`${BASE_URL}day_off_letter/get?employeeId=${encodeURIComponent(id || '')}`, headers),
-                fetchJson(`${BASE_URL}checks?pageNumber=1&id=${encodeURIComponent(id || '')}`, headers),
+                fetchJson('holidays?pageNumber=1'),
+                fetchJson(`day_off_letter/get?employeeId=${encodeURIComponent(id || '')}`),
+                fetchJson(`checks?pageNumber=1&id=${encodeURIComponent(id || '')}`),
             ]);
-            if ([holidayData, leaveData, checkData].some((result) => result?.code !== 303)) throw new Error('LOAD_FAILED');
 
             const counts = new Map();
             const bump = (key, field) => {
@@ -97,8 +96,8 @@ function Calendar() {
             const perPage = Number(pageInfo.totalItemsPerPage) || 30;
             const totalPages = Math.min(Math.ceil((Number(pageInfo.totalItems) || checks.length) / perPage), 50);
             for (let page = 2; page <= totalPages; page += 1) {
-                const next = await fetchJson(`${BASE_URL}checks?pageNumber=${page}&id=${encodeURIComponent(id || '')}`, headers);
-                if (next?.code === 303) checks.push(...(next.result || []));
+                const next = await fetchJson(`checks?pageNumber=${page}&id=${encodeURIComponent(id || '')}`);
+                checks.push(...(next?.result || []));
             }
             checks.forEach((item) => {
                 if (Number(item.type) === 1) return;

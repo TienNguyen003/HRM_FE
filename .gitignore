@@ -10,7 +10,8 @@
 
 # production
 /build
-/docs
+
+# project docs are versioned (backend API prompts/specs live here)
 
 # misc
 .DS_Store
@@ -22,6 +23,9 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# stale build/debug artifacts
+build_out.txt
 
 # screenshot audit artifacts
 /screenshots

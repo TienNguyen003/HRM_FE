@@ -777,3 +777,137 @@
     font-weight: var(--hrm-fw-bold);
     line-height: 1;
 }
+
+/* --------------------------- notification bell popup -------------------- */
+.notifBell {
+    position: relative;
+}
+
+.notifPopover {
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    padding: var(--hrm-sp-2);
+}
+
+.notifList {
+    display: grid;
+    gap: 2px;
+    max-height: 360px;
+    overflow-y: auto;
+}
+
+.notifItem {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--hrm-sp-3);
+    width: 100%;
+    padding: var(--hrm-sp-2) var(--hrm-sp-3);
+    border-radius: var(--hrm-r-md);
+    color: var(--hrm-text-2);
+    text-align: left;
+    transition: background var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.notifItem:hover {
+    background: var(--hrm-hover);
+}
+
+.notifItem.unread {
+    background: var(--hrm-hover);
+}
+
+.notifBody {
+    display: grid;
+    min-width: 0;
+    flex: 1;
+    gap: 2px;
+    line-height: 1.35;
+}
+
+.notifBody strong {
+    color: var(--hrm-text);
+    font-size: var(--hrm-fs-md);
+}
+
+.notifBody span {
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-sm);
+}
+
+.notifBody time {
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-xs);
+}
+
+.notifEmpty {
+    padding: var(--hrm-sp-3);
+    color: var(--hrm-muted);
+    font-size: var(--hrm-fs-sm);
+    text-align: center;
+}
+
+.notifFooter {
+    padding-top: var(--hrm-sp-2);
+    margin-top: var(--hrm-sp-1);
+    border-top: 1px solid var(--hrm-border-soft);
+    text-align: center;
+}
+
+.notifLink {
+    color: var(--hrm-primary);
+    font-size: var(--hrm-fs-sm);
+    font-weight: var(--hrm-fw-medium);
+}
+
+.notifLink:hover {
+    text-decoration: underline;
+}
+
+.notifLink:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.notificationIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border-radius: var(--hrm-r-pill);
+    background: var(--hrm-hover);
+    color: var(--hrm-muted);
+}
+
+.unreadDot {
+    width: 8px;
+    height: 8px;
+    flex: none;
+    align-self: center;
+    border-radius: 50%;
+    background: var(--hrm-primary);
+}
+
+/* double-tick "mark all read" pinned to the right of the popup header */
+.notifMarkAll {
+    margin-left: auto;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--hrm-r-md);
+    color: var(--hrm-primary);
+    transition: background var(--hrm-dur-fast) var(--hrm-ease);
+}
+
+.notifMarkAll:hover {
+    background: var(--hrm-hover);
+}
+
+.notifMarkAll:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}

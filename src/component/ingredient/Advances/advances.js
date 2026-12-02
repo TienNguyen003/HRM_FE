@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { formatter } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
 import { EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar, StatusBadge, Tabs } from '../../hrm/common/ui';
@@ -21,7 +21,7 @@ const statusOptions = [
 ];
 const statusTone = { 0: 'Pending', 1: 'Approved', 2: 'Rejected', 3: 'Cancelled' };
 
-const formatDateTime = (value) => (value ? `${String(value).slice(0, 10)} ${String(value).slice(11, 16)}` : '—');
+const formatDateTime = (value) => (value ? `${String(value).slice(0, 10)} ${String(value).slice(11, 16)}` : 'ï¿½');
 
 function Advances() {
     const { state, redirectLogin, checkRole, isSelfScoped } = useAuth();
@@ -59,13 +59,9 @@ function Advances() {
                 status: isApprovals ? '0' : applied.status,
                 id: ownEmployeeId,
             });
-            const response = await fetch(`${BASE_URL}advances?${query.toString()}`, {
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-            });
-            const data = await response.json();
-            if (data.code !== 303 && !Array.isArray(data.result)) throw new Error('LOAD_FAILED');
-            setRecords(data.result || []);
+            const { body: data } = await apiFetch(apiUrl(`advances?${query.toString()}`), { method: 'GET' }, { raw: true });
+            if (!Array.isArray(data?.result)) throw new Error('LOAD_FAILED');
+            setRecords(data.result);
             setPageInfo(data.page || { currentPage: page, totalItems: 0, totalItemsPerPage: 30 });
         } catch {
             setError(t('loadError'));
@@ -200,10 +196,10 @@ function Advances() {
                                     {records.map((item, index) => (
                                         <tr key={item.id || index}>
                                             <td>{(Number(pageInfo.currentPage || page) - 1) * perPage + index + 1}</td>
-                                            <td><strong>{item.employee?.name || '—'}</strong></td>
+                                            <td><strong>{item.employee?.name || 'ï¿½'}</strong></td>
                                             <td>{formatDateTime(item.requestTime)}</td>
                                             <td>{formatter.format(item.money || 0)}</td>
-                                            <td>{item.approvedBy || '—'}</td>
+                                            <td>{item.approvedBy || 'ï¿½'}</td>
                                             <td>{formatDateTime(item.approvalTime)}</td>
                                             <td><StatusBadge status={statusTone[item.status] || 'Pending'}>{t(`statuses.${item.status ?? 0}`)}</StatusBadge></td>
                                             <td>
@@ -224,14 +220,14 @@ function Advances() {
                                 <article className={cx('entityCard')} key={item.id || index}>
                                     <div className={cx('entityCardTop')}>
                                         <div className={cx('entityCardText')}>
-                                            <strong>{item.employee?.name || '—'}</strong>
+                                            <strong>{item.employee?.name || 'ï¿½'}</strong>
                                             <span>{formatDateTime(item.requestTime)}</span>
                                         </div>
                                         <StatusBadge status={statusTone[item.status] || 'Pending'}>{t(`statuses.${item.status ?? 0}`)}</StatusBadge>
                                     </div>
                                     <dl className={cx('entityCardMeta')}>
                                         <div><dt>{t('columns.money')}</dt><dd>{formatter.format(item.money || 0)}</dd></div>
-                                        <div><dt>{t('columns.approvedBy')}</dt><dd>{item.approvedBy || '—'}</dd></div>
+                                        <div><dt>{t('columns.approvedBy')}</dt><dd>{item.approvedBy || 'ï¿½'}</dd></div>
                                     </dl>
                                     <div className={cx('entityCardActions')}>
                                         <button type="button" className={cx('btnSecondary', 'btnSm')} onClick={() => openItem(item)}><i className={isApprovals ? 'fas fa-eye' : 'fas fa-pen'} aria-hidden="true" />{t('form.edit')}</button>

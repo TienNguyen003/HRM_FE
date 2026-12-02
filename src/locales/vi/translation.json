@@ -282,6 +282,7 @@
         "errorAuth": "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.",
         "errorNetwork": "Không thể kết nối máy chủ. Vui lòng thử lại sau.",
         "Administrator": "Quản trị viên",
+        "Manager": "Trưởng phòng",
         "Employee": "Nhân viên"
     }
 }

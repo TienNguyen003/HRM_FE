@@ -5,7 +5,7 @@ import { useLocation } from 'react-router-dom';
 
 import styles from '../list.module.scss';
 import routes from '../../../config/routes';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { getRoles, getStructures } from '../ingredient';
 import { Page } from '../../layout/pagination/pagination';
 import { Status } from '../../layout/status/status';
@@ -52,26 +52,13 @@ function User() {
         setFilters({ name, username, role, department });
 
         try {
-            const response = await fetch(
-                `${BASE_URL}users?pageNumber=${searchParam}&name=${name}&department=${departmentName}&username=${username}&role=${role.toUpperCase()}&office=${addressName}`,
-                {
-                    method: 'GET',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        Authorization: `Bearer ${state.user}`,
-                    },
-                },
+            const { body: data } = await apiFetch(
+                apiUrl(`users?pageNumber=${searchParam}&name=${name}&department=${departmentName}&username=${username}&role=${role.toUpperCase()}&office=${addressName}`),
+                { method: 'GET' },
+                { raw: true },
             );
-
-            if (!response.ok) {
-                throw new Error('Failed to fetch users');
-            }
-
-            const data = await response.json();
-            if (data.code === 303) {
-                setPages(data.page || {});
-                setUsers(data.result || []);
-            }
+            setPages(data?.page || {});
+            setUsers(data?.result || []);
         } catch (fetchError) {
             console.error('Error fetching users:', fetchError.message);
         }
@@ -80,7 +67,7 @@ function User() {
     useEffect(() => {
         !state.isAuthenticated && redirectLogin();
         (async function () {
-            await checkRole(state.account.role.permissions, 'USER_VIEW', true);
+            await checkRole(state.account?.role?.permissions, 'USER_VIEW', true);
             await getStructures(state.user).then((result) => setStructures(result));
             await getRoles(state.user).then((result) => setRoles(result));
             await new Promise((resolve) => setTimeout(resolve, 1));
@@ -93,20 +80,9 @@ function User() {
         if (!confirmTarget) return;
         setDeleting(true);
         try {
-            const response = await fetch(`${BASE_URL}users?userId=${confirmTarget}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-            });
-
-            const data = await response.json();
-
-            if (data.code === 303) {
-                setConfirmTarget(null);
-                await fetchData();
-            }
+            await apiFetch(apiUrl(`users?userId=${confirmTarget}`), { method: 'DELETE' });
+            setConfirmTarget(null);
+            await fetchData();
         } catch (deleteError) {
             console.error('Error deleting user:', deleteError.message);
         } finally {
@@ -121,13 +97,7 @@ function User() {
 
     const handleChangeStt = async (status, id) => {
         try {
-            const response = await fetch(`${BASE_URL}users/stt?id=${id}&status=${status}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-            });
+            await apiFetch(apiUrl(`users/stt?id=${id}&status=${status}`), { method: 'PUT' });
         } catch (error) {
             console.error('Error fetching roles:', error.message);
         }

@@ -17,6 +17,8 @@ import { BASE_URL } from '../config/config';
 
 const PUBLIC_BASE = `${BASE_URL}public`;
 const STORAGE_KEY = 'hrm_public_applications';
+/** Demo inbox retention: do not keep applicant PII in the browser forever. */
+const LOCAL_APPLICATION_TTL_MS = 24 * 60 * 60 * 1000;
 
 /** Demo records mirror the `/api/hrm/recruitment/positions` shape. */
 const demoJobs = [
@@ -214,12 +216,8 @@ const requestPublic = async (path, options = {}, config = {}) => {
         error.payload = body;
         throw error;
     }
-    if (body && body.code !== undefined && body.code !== 303 && body.code !== 200) {
-        const error = new Error(body.message || 'Public API failed');
-        error.status = response.status;
-        error.payload = body;
-        throw error;
-    }
+    // Success is defined by the HTTP status only; the legacy body `code` is not
+    // a reliable success signal (see apiClient.js contract).
     return unwrap(body) ?? (config.raw ? body : null);
 };
 
@@ -267,29 +265,31 @@ const isOpenForApplications = (job, today = new Date()) => {
 const readLocalApplications = () => {
     try {
         const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-        return Array.isArray(parsed) ? parsed : [];
+        if (!Array.isArray(parsed)) return [];
+        const now = Date.now();
+        const fresh = parsed.filter((item) => Number(item?.submittedAtMs) > now - LOCAL_APPLICATION_TTL_MS);
+        if (fresh.length !== parsed.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+        return fresh;
     } catch {
         return [];
     }
 };
 
+/**
+ * Demo inbox metadata only. CV content/PII is never persisted: storing a
+ * base64 CV plus email/phone in localStorage leaks applicant data to every
+ * script on the origin and quickly exceeds the 5MB quota.
+ */
 const writeLocalApplication = (application) => {
-    const applications = readLocalApplications();
-    applications.unshift(application);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(applications));
+    try {
+        const applications = readLocalApplications();
+        applications.unshift(application);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(applications));
+    } catch {
+        // Private mode / quota exceeded: the demo inbox is best-effort only.
+    }
     return application;
 };
-
-const saveCvLocally = (file) => new Promise((resolve, reject) => {
-    if (!file) {
-        resolve('');
-        return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result || ''));
-    reader.onerror = () => reject(new Error('Không thể đọc file CV.'));
-    reader.readAsDataURL(file);
-});
 
 export const publicApiService = {
     /** Public jobs that are published and still accepting applications. */
@@ -390,32 +390,24 @@ export const publicApiService = {
             throw error;
         }
 
-        // Duplicate check mirrors the internal logic: one application per
-        // candidate email + job.
-        let applications = [];
-        try {
-            applications = asArray(await requestPublic('/applications'));
-            if (applications.some((item) => String(item.email || '').toLowerCase() === String(payload.email || '').toLowerCase() && String(item.jobSlug || item.jobId) === String(job.slug))) {
-                const error = new Error('Bạn đã ứng tuyển vào vị trí này. Vui lòng không gửi lại hồ sơ trùng.');
-                error.status = 409;
-                error.code = 'DUPLICATE_APPLICATION';
-                throw error;
-            }
-        } catch (error) {
-            if (error.code === 'DUPLICATE_APPLICATION') throw error;
-            if (!shouldFallback(error)) throw error;
-            applications = readLocalApplications();
-            if (applications.some((item) => String(item.email || '').toLowerCase() === String(payload.email || '').toLowerCase() && item.jobSlug === job.slug)) {
-                const duplicate = new Error('Bạn đã ứng tuyển vào vị trí này. Vui lòng không gửi lại hồ sơ trùng.');
-                duplicate.status = 409;
-                duplicate.code = 'DUPLICATE_APPLICATION';
-                throw duplicate;
-            }
+        // Duplicate detection is the BE's responsibility: the public
+        // applications endpoint must not expose other candidates' emails to the
+        // browser. In demo mode we only check our own short-lived local inbox.
+        if (readLocalApplications().some((item) =>
+            String(item.email || '').toLowerCase() === String(payload.email || '').toLowerCase() && item.jobSlug === job.slug
+        )) {
+            const duplicate = new Error('Bạn đã ứng tuyển vào vị trí này. Vui lòng không gửi lại hồ sơ trùng.');
+            duplicate.status = 409;
+            duplicate.code = 'DUPLICATE_APPLICATION';
+            throw duplicate;
         }
 
         const formData = new FormData();
-        Object.entries({ ...payload, jobSlug: job.slug, jobId: job.id, jobTitle: job.title }).forEach(([key, value]) => {
-            if (value !== undefined && value !== null) formData.append(key, String(value));
+        const allowed = ['fullName', 'name', 'email', 'phone', 'coverLetter', 'portfolioUrl', 'experience', 'jobSlug', 'jobId', 'jobTitle'];
+        const merged = { ...payload, jobSlug: job.slug, jobId: job.id, jobTitle: job.title };
+        allowed.forEach((key) => {
+            const value = merged[key];
+            if (value !== undefined && value !== null && value !== '') formData.append(key, String(value));
         });
         if (cvFile) formData.append('cv', cvFile);
 
@@ -423,19 +415,19 @@ export const publicApiService = {
             return await requestPublic('/applications', { method: 'POST', body: formData });
         } catch (error) {
             if (!shouldFallback(error)) throw error;
-            // Demo mode: keep the application locally so the flow is fully
-            // testable until the backend endpoint is available.
-            const cvData = await saveCvLocally(cvFile);
+            // Demo mode: keep only metadata locally (no CV bytes, no long-term
+            // PII retention) so the flow is testable until the BE ships.
             return writeLocalApplication({
-                ...payload,
                 id: `APP-${Date.now()}`,
+                email: payload.email,
+                fullName: payload.fullName || payload.name,
                 jobSlug: job.slug,
                 jobId: job.id,
                 jobTitle: job.title,
                 cvName: cvFile?.name || '',
-                cvData,
                 stage: 'Applied',
                 submittedAt: new Date().toISOString(),
+                submittedAtMs: Date.now(),
                 demo: true,
             });
         }

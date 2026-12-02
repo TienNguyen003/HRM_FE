@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import styles from '../list.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { Page } from '../../layout/pagination/pagination';
 import { Status } from '../../layout/status/status';
 import { useAuth } from '../../../untils/AuthContext';
@@ -41,21 +41,13 @@ function Structures() {
         document.querySelector('#status').querySelector('option[value="' + status + '"]').selected = true;
 
         try {
-            const response = await fetch(`${BASE_URL}structures?pageNumber=${page}&name=${name}&status=${status}&shortName=${shortName}`, {
-                method: 'GET',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-            });
-
-            const data = await response.json();
+            const data = await apiFetch(apiUrl(`structures?pageNumber=${page}&name=${name}&status=${status}&shortName=${shortName}`));
             if (data.code === 303) {
                 setStructures(data.result);
                 setPage(data.page);
             }
         } catch (error) {
-            console.log(error);
+            console.error('Lỗi fetch structures:', error.message);
         }
     };
 
@@ -72,21 +64,13 @@ function Structures() {
         if (!confirmTarget) return;
         setDeleting(true);
         try {
-            const response = await fetch(`${BASE_URL}structures?departmentId=${confirmTarget}`, {
-                method: 'DELETE',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-            });
-
-            const data = await response.json();
+            const data = await apiFetch(apiUrl(`structures?departmentId=${confirmTarget}`), { method: 'DELETE' });
             if (data.code === 303) {
                 setConfirmTarget(null);
                 setTableData((prevData) => prevData.filter((item) => item.id !== confirmTarget));
             }
         } catch (error) {
-            console.log(error);
+            console.error('Lỗi delete structure:', error.message);
         } finally {
             setDeleting(false);
         }
@@ -99,15 +83,9 @@ function Structures() {
 
     const handleChangeStt = async (status, id) => {
         try {
-            const response = await fetch(`${BASE_URL}structures/stt?id=${id}&status=${status}`, {
-                method: 'PUT',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Authorization: `Bearer ${state.user}`,
-                },
-            });
+            await apiFetch(apiUrl(`structures/stt?id=${id}&status=${status}`), { method: 'PUT' });
         } catch (error) {
-            console.error('Error fetching roles:', error.message);
+            console.error('Error updating status:', error.message);
         }
     };
 
@@ -186,7 +164,6 @@ function Structures() {
                                             </thead>
                                             <tbody>
                                                 {structures.map((item, index) => (
-                                                    console.log('item', item) || (
                                                     <tr key={index}>
                                                         <td className={cx('text-center')}>{(+page.currentPage - 1) * 30 + index + 1}</td>
                                                         <td className={cx('text-center')}>{item?.name}</td>
@@ -201,7 +178,7 @@ function Structures() {
                                                                 <RowAction icon="fas fa-trash" label={t('common.delete')} tone="danger" onClick={() => setConfirmTarget(item?.id)} />
                                                             </RowActions>
                                                         </td>
-                                                    </tr>)
+                                                    </tr>
                                                 ))}
                                             </tbody>
                                         </table>

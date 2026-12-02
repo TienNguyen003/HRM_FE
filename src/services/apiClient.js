@@ -18,11 +18,27 @@ import { BASE_URL } from '../config/config';
  */
 
 const TOKEN_KEY = 'authorizationData';
+const REFRESH_TOKEN_KEY = 'refreshTokenData';
 const REFRESH_PATH = 'auth/refresh';
 
 export const getToken = () => (typeof localStorage !== 'undefined' ? localStorage.getItem(TOKEN_KEY) || '' : '');
 export const setToken = (token) => localStorage.setItem(TOKEN_KEY, token);
-export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
+/**
+ * Refresh token support. When the BE issues a dedicated refresh token we store
+ * and send it instead of the access token. When it does not, we fall back to
+ * the access token (legacy behaviour) so nothing breaks.
+ */
+export const getRefreshToken = () => (typeof localStorage !== 'undefined' ? localStorage.getItem(REFRESH_TOKEN_KEY) || '' : '');
+export const setRefreshToken = (token) => {
+    if (typeof localStorage === 'undefined') return;
+    if (token) localStorage.setItem(REFRESH_TOKEN_KEY, token);
+    else localStorage.removeItem(REFRESH_TOKEN_KEY);
+};
+export const clearToken = () => {
+    if (typeof localStorage === 'undefined') return;
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+};
 
 /** One refresh in flight at a time; a failed refresh logs the user out once. */
 let refreshPromise = null;
@@ -93,21 +109,38 @@ export const reportApiError = (error, { toast = true } = {}) => {
     return error;
 };
 
-const refreshAccessToken = async () => {
+/**
+ * THE single refresh entry point for the whole FE.
+ *
+ * Uses a dedicated refresh token when available, otherwise falls back to the
+ * access token for backwards compatibility. Accepts both response envelopes:
+ *   - `{ result: { token, refreshToken } }` (canonical)
+ *   - `{ token, refreshToken }` (flat)
+ * Single-flight: concurrent 401s share one request.
+ */
+export const refreshToken = async () => {
     if (!refreshPromise) {
         refreshPromise = (async () => {
-            const token = getToken();
-            if (!token) throw new Error('NO_TOKEN');
+            const accessToken = getToken();
+            const refresh = getRefreshToken() || accessToken;
+            if (!refresh) throw new Error('NO_TOKEN');
             const res = await fetch(`${BASE_URL}${REFRESH_PATH}`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-                body: JSON.stringify({ token }),
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${refresh}` },
+                body: JSON.stringify({ token: refresh, refreshToken: refresh }),
             });
             const body = await readBody(res);
             // Success is defined by the HTTP status, not the legacy body code.
-            const newToken = res.ok ? body?.result?.token : null;
+            if (!res.ok) throw new Error('REFRESH_FAILED');
+            const payload = body?.result ?? body ?? {};
+            const newToken = payload.token ?? payload.accessToken ?? null;
             if (!newToken) throw new Error('REFRESH_FAILED');
             setToken(newToken);
+            // Rotate the refresh token when the BE issues a new one; otherwise
+            // keep the existing one (or fall back to the new access token).
+            const nextRefresh = payload.refreshToken ?? payload.refresh_token ?? null;
+            if (nextRefresh) setRefreshToken(nextRefresh);
+            else if (!getRefreshToken() && accessToken) setRefreshToken(accessToken);
             return newToken;
         })().finally(() => {
             refreshPromise = null;
@@ -146,7 +179,7 @@ export const apiFetch = async (url, options = {}, config = {}) => {
 
     if (res.status === 401 && retryOn401 && !String(url).includes(REFRESH_PATH)) {
         try {
-            await refreshAccessToken();
+            await refreshToken();
             return apiFetch(url, options, { ...config, retryOn401: false });
         } catch {
             redirectLogin(DEFAULT_MESSAGES[401]);

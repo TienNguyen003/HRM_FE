@@ -13,25 +13,10 @@ const cx = classNames.bind(styles);
 
 const DEMO_ACCOUNTS = [
     { label: 'Administrator', username: 'admin', password: '123321' },
+    { label: 'Manager', username: 'truongphong', password: 'TruongPhong@123' },
     { label: 'Employee', username: 'demo.nhanvien', password: '123321' },
 ];
 
-/**
- * Sign-in page.
- *
- * FIXES
- *  - The form was commented out, so there was no native Enter-to-submit and
- *    no `autocomplete` attributes. It is a real `<form>` again.
- *  - Values were read through `document.querySelector('.username').value`,
- *    which is fragile; the inputs are now controlled React state.
- *  - The language flag images pointed at an unrelated third-party domain
- *    (`globalconsent.vn`) that will 404 or be blocked. They are replaced by
- *    a plain text `<LibrarySelect>`.
- *  - The error message is now announced to assistive tech via `role="alert"`.
- *  - `console.log(data)` leaked the whole auth response to the console.
- *  - The submit button is disabled while the request is in flight, which
- *    prevents double submissions.
- */
 function Login() {
     const { login } = useAuth();
     const { t } = useTranslation();
@@ -269,23 +254,26 @@ function Login() {
                             </button>
                         </form>
 
-                        <div className={cx('demo')}>
-                            <div className={cx('demoHead')}>
-                                <span>{t('login.demoAccounts', 'Demo accounts')}</span>
-                                <small>{t('login.demoHint', 'Click a row to fill the form')}</small>
+                        {/* Demo credentials are dev-only: never ship them in a production bundle. */}
+                        {process.env.NODE_ENV === 'development' && (
+                            <div className={cx('demo')}>
+                                <div className={cx('demoHead')}>
+                                    <span>{t('login.demoAccounts', 'Demo accounts')}</span>
+                                    <small>{t('login.demoHint', 'Click a row to fill the form')}</small>
+                                </div>
+                                <div className={cx('demoGrid')}>
+                                    {DEMO_ACCOUNTS.map((account) => (
+                                        <button key={account.username} type="button" className={cx('demoRow')} onClick={() => fillDemoAccount(account)}>
+                                            <span className={cx('demoRole')}>{t(`login.${account.label}`, account.label)}</span>
+                                            <span className={cx('demoCreds')}>
+                                                <code>{account.username}</code>
+                                                <code>{account.password}</code>
+                                            </span>
+                                        </button>
+                                    ))}
+                                </div>
                             </div>
-                            <div className={cx('demoGrid')}>
-                                {DEMO_ACCOUNTS.map((account) => (
-                                    <button key={account.username} type="button" className={cx('demoRow')} onClick={() => fillDemoAccount(account)}>
-                                        <span className={cx('demoRole')}>{t(`login.${account.label}`, account.label)}</span>
-                                        <span className={cx('demoCreds')}>
-                                            <code>{account.username}</code>
-                                            <code>{account.password}</code>
-                                        </span>
-                                    </button>
-                                ))}
-                            </div>
-                        </div>
+                        )}
                     </div>
 
                     <p className={cx('panelFooter')}>{t('login.footer', 'Need help signing in? Contact your HR administrator.')}</p>

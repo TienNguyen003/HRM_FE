@@ -14,7 +14,7 @@ export function Status({ id, isStatus, handleChange, label }) {
                 id={id}
                 defaultChecked={isStatus}
                 onChange={handleChange}
-                aria-label={label || 'Toggle status'}
+                aria-label={label || 'Bật/tắt trạng thái'}
             />
             <label className={cx('onoffswitch-label')} htmlFor={id} aria-hidden="true">
                 <span className={cx('onoffswitch-inner')} />

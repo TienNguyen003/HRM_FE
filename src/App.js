@@ -1,7 +1,6 @@
 import classNames from 'classnames/bind';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { registerLicense } from '@syncfusion/ej2-base';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 
@@ -9,6 +8,7 @@ import '../src/config/config_translation.js';
 import styles from './App.module.scss';
 import NotFound from './component/layout/404/404.js';
 import ErrorBoundary from './component/layout/ErrorBoundary';
+import RequireAuth from './component/layout/RequireAuth';
 import AppShell from './component/layout/shell/Shell';
 import { publicRoutes } from '../src/routes/routes';
 import PublicShell from './component/public/PublicShell';
@@ -18,27 +18,19 @@ import CareersPage from './component/public/CareersPage';
 import JobDetailPage from './component/public/JobDetailPage';
 import ApplyPage from './component/public/ApplyPage';
 import ContactPage from './component/public/ContactPage';
-import { apiFetch, apiUrl, getToken, setToken } from './services/apiClient.js';
+import { getToken, refreshToken } from './services/apiClient.js';
 import { AuthProvider } from './untils/AuthContext.js';
-
-import '../node_modules/@syncfusion/ej2-base/styles/material.css';
-import '../node_modules/@syncfusion/ej2-buttons/styles/material.css';
-import '../node_modules/@syncfusion/ej2-calendars/styles/material.css';
-import '../node_modules/@syncfusion/ej2-dropdowns/styles/material.css';
-import '../node_modules/@syncfusion/ej2-inputs/styles/material.css';
-import '../node_modules/@syncfusion/ej2-navigations/styles/material.css';
-import '../node_modules/@syncfusion/ej2-popups/styles/material.css';
-import '../node_modules/@syncfusion/ej2-react-schedule/styles/material.css';
 
 const cx = classNames.bind(styles);
 
-registerLicense('Ngo9BigBOggjHTQxAR8/V1NDaF5cWGtCf1FpRmJGdld5fUVHYVZUTXxaS00DNHVRdkdnWH5edHZVQmVZUEZ0V0U=');
-
-/** Routes rendered without the application shell (login and public website). */
+/** Routes rendered without the application shell (login only). */
 const SHELL_EXCLUDED_PATHS = ['/login'];
 
-/** Public website routes rendered inside their own marketing shell. */
-const WEBSITE_ROUTES = [
+/**
+ * Public website routes. Kept as the single shared definition so App.js and
+ * AuthContext no longer need to maintain a second, drift-prone copy.
+ */
+export const WEBSITE_ROUTES = [
     { path: '/', component: HomePage },
     { path: '/about', component: AboutPage },
     { path: '/careers', component: CareersPage },
@@ -56,7 +48,7 @@ const matchesRoute = (pathname, route) => {
 };
 
 /** True when the path belongs to the public marketing website. */
-function isWebsiteRoute(pathname) {
+export function isWebsiteRoute(pathname) {
     return WEBSITE_ROUTES.some((route) => matchesRoute(pathname, route));
 }
 
@@ -66,7 +58,6 @@ function isShellRoute(pathname) {
     if (isWebsiteRoute(pathname)) return false;
     return publicRoutes.some((route) => matchesRoute(pathname, route));
 }
-
 
 function App() {
     // `pathname` is tracked from history rather than read once, so the shell
@@ -117,12 +108,16 @@ function AppContent({ showShell, showWebsite }) {
                     </Routes>
                 </PublicShell>
             ) : showShell ? (
-                <AppShell>
-                    <Routes>
-                        {pageRoutes}
-                        {notFound}
-                    </Routes>
-                </AppShell>
+                // Guard before mounting any internal page so no protected API
+                // call is fired for anonymous visitors.
+                <RequireAuth>
+                    <AppShell>
+                        <Routes>
+                            {pageRoutes}
+                            {notFound}
+                        </Routes>
+                    </AppShell>
+                </RequireAuth>
             ) : (
                 <Routes>
                     {pageRoutes}
@@ -147,34 +142,30 @@ function AppContent({ showShell, showWebsite }) {
 /**
  * Silent token refresh driven by real user activity.
  *
+ * Uses the single central refresh entry point (`refreshToken` from apiClient),
+ * so 401 refresh, manual refresh and this idle refresh all share one
+ * single-flight implementation and one token-rotation path.
+ *
  * BUG FIXED: the previous implementation called
  *   `setTimeout(fn, jwt.exp - 300)`
- * where `exp` is an absolute epoch in SECONDS. That overflows `setTimeout`'s
- * 32-bit delay, so it fired almost immediately, re-registered listeners on
- * every interaction, and ended with `setUserActive(false)` inside
- * `refreshToken` — producing an unbounded refresh loop.
- *
- * Behaviour preserved: the token is still refreshed after a period of
- * inactivity, but at most once per threshold and never on the login screen.
+ * where `exp` is an absolute epoch in SECONDS. That overflowed `setTimeout`'s
+ * 32-bit delay, so it fired almost immediately and produced a refresh loop.
+ * Now at most one refresh per inactivity threshold, never on the login screen.
  */
 function useTokenRefresh(enabled) {
     const lastActivityRef = useRef(Date.now());
     const refreshingRef = useRef(false);
 
     const refresh = useCallback(async () => {
-        const token = getToken();
-        if (!token || refreshingRef.current) return;
+        if (refreshingRef.current || !getToken()) return;
         refreshingRef.current = true;
         try {
-            const result = await apiFetch(apiUrl('auth/refresh'), {
-                method: 'POST',
-                body: JSON.stringify({ token }),
-            }, { retryOn401: false, toast: false });
-            if (result?.token) setToken(result.token);
+            await refreshToken();
         } catch (error) {
             // A failed refresh must never break the UI; the next API call will
             // be rejected and the central layer will send the user to login.
-            console.error('Token refresh failed:', error.message);
+            // eslint-disable-next-line no-console
+            console.error('Token refresh failed:', error?.message);
         } finally {
             refreshingRef.current = false;
         }

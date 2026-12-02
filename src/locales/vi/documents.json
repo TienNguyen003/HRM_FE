@@ -44,6 +44,8 @@
     "actions": {
         "upload": "Tải file lên",
         "cancel": "Hủy",
-        "submit": "Tải lên"
+        "submit": "Tải lên",
+        "remove": "Xóa tài liệu {{name}}",
+        "removeNamed": "Xóa tài liệu {{name}}"
     }
 }

@@ -181,7 +181,7 @@ export default function Tasks() {
                                                     {canManage && allowedTransitions('task', task.status).map((status) => (
                                                         <button type="button" className={cx('btnSecondary')} key={status} onClick={() => updateStatus(task, status)}>{statusLabel(status)}</button>
                                                     ))}
-                                                    {canManage && <button type="button" className={cx('btnDanger')} onClick={() => remove(task)}><i className="fas fa-trash" /></button>}
+                                                    {canManage && <button type="button" className={cx('btnDanger')} aria-label={t('tasks.delete', { name: task.title })} onClick={() => remove(task)}><i className="fas fa-trash" aria-hidden="true" /></button>}
                                                 </div>
                                             </td>
                                         </tr>

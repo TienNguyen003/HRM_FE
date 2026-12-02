@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { getStructures } from '../ingredient';
 import { useAuth } from '../../../untils/AuthContext';
 import { ConfirmDialog, EmptyState, ErrorState, LoadingState, MetricCard, Modal, PageHeader, PaginationBar, StatusBadge } from '../../hrm/common/ui';
@@ -56,13 +56,9 @@ function Checks() {
                 day: applied.date,
                 id: ownEmployeeId,
             });
-            const response = await fetch(`${BASE_URL}checks?${query.toString()}`, {
-                method: 'GET',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-            });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('LOAD_FAILED');
-            setRecords(data.result || []);
+            const { body: data } = await apiFetch(apiUrl(`checks?${query.toString()}`), { method: 'GET' }, { raw: true });
+            if (!Array.isArray(data?.result)) throw new Error('LOAD_FAILED');
+            setRecords(data.result);
             setPageInfo(data.page || { currentPage: page, totalItems: 0, totalItemsPerPage: 30 });
         } catch {
             setError(t('records.loadError'));
@@ -103,12 +99,7 @@ function Checks() {
         if (!confirmTarget) return;
         setDeleting(true);
         try {
-            const response = await fetch(`${BASE_URL}checks?id=${encodeURIComponent(confirmTarget)}`, {
-                method: 'DELETE',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-            });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('DELETE_FAILED');
+            await apiFetch(apiUrl(`checks?id=${encodeURIComponent(confirmTarget)}`), { method: 'DELETE' });
             setConfirmTarget(null);
             toast.success(t('records.deleted'));
             await load();
@@ -220,8 +211,8 @@ function Checks() {
                                     {records.map((item, index) => (
                                         <tr key={item.id || index}>
                                             <td>{(Number(pageInfo.currentPage || page) - 1) * perPage + index + 1}</td>
-                                            <td><strong>{item.employee?.name || '—'}</strong></td>
-                                            <td>{item.employee?.department?.name ? `${item.employee.department.name} - ${item.employee.department.officeI?.name || ''}` : '—'}</td>
+                                            <td><strong>{item.employee?.name || 'ï¿½'}</strong></td>
+                                            <td>{item.employee?.department?.name ? `${item.employee.department.name} - ${item.employee.department.officeI?.name || ''}` : 'ï¿½'}</td>
                                             <td>{item.date}</td>
                                             <td>{item.time}</td>
                                             <td>
@@ -229,7 +220,7 @@ function Checks() {
                                                     {Number(item.type) === 1 ? t('types.checkOut') : t('types.checkIn')}
                                                 </StatusBadge>
                                             </td>
-                                            <td>{item.reason || '—'}</td>
+                                            <td>{item.reason || 'ï¿½'}</td>
                                             {(canEdit || canDelete) && (
                                                 <td>
                                                     <div className={cx('tableActions')}>
@@ -257,16 +248,16 @@ function Checks() {
                                 <article className={cx('entityCard')} key={item.id || index}>
                                     <div className={cx('entityCardTop')}>
                                         <div className={cx('entityCardText')}>
-                                            <strong>{item.employee?.name || '—'}</strong>
-                                            <span>{item.date} · {item.time}</span>
+                                            <strong>{item.employee?.name || 'ï¿½'}</strong>
+                                            <span>{item.date} ï¿½ {item.time}</span>
                                         </div>
                                         <StatusBadge status={Number(item.type) === 1 ? 'On Leave' : 'Present'}>
                                             {Number(item.type) === 1 ? t('types.checkOut') : t('types.checkIn')}
                                         </StatusBadge>
                                     </div>
                                     <dl className={cx('entityCardMeta')}>
-                                        <div><dt>{t('columns.department')}</dt><dd>{item.employee?.department?.name || '—'}</dd></div>
-                                        <div><dt>{t('columns.note')}</dt><dd>{item.reason || '—'}</dd></div>
+                                        <div><dt>{t('columns.department')}</dt><dd>{item.employee?.department?.name || 'ï¿½'}</dd></div>
+                                        <div><dt>{t('columns.note')}</dt><dd>{item.reason || 'ï¿½'}</dd></div>
                                     </dl>
                                     {(canEdit || canDelete) && (
                                         <div className={cx('entityCardActions')}>

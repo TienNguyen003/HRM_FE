@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'react-toastify';
 
 import styles from '../../hrm/hrm-pages.module.scss';
-import { BASE_URL } from '../../../config/config';
+import { apiFetch, apiUrl } from '../../../services/apiClient';
 import { useAuth } from '../../../untils/AuthContext';
 import { PageHeader } from '../../hrm/common/ui';
 
@@ -39,16 +39,11 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
             setLoading(true);
             setLoadError('');
             try {
-                const response = await fetch(`${BASE_URL}holidays/day?holidayId=${encodeURIComponent(recordId)}`, {
-                    method: 'GET',
-                    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
-                });
-                const data = await response.json();
-                if (data.code !== 303) throw new Error('LOAD_FAILED');
+                const record = await apiFetch(apiUrl(`holidays/day?holidayId=${encodeURIComponent(recordId)}`), { method: 'GET' });
                 setForm({
-                    name: data.result?.name || '',
-                    startTime: data.result?.startTime || today(),
-                    endTime: data.result?.endTime || today(),
+                    name: record?.name || '',
+                    startTime: record?.startTime || today(),
+                    endTime: record?.endTime || today(),
                 });
             } catch {
                 setLoadError(t('form.loadError'));
@@ -70,14 +65,11 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
         const totalTime = (new Date(form.endTime) - new Date(form.startTime)) / (1000 * 3600);
         setSaving(true);
         try {
-            const url = isEdit ? `${BASE_URL}holidays?holidayId=${encodeURIComponent(recordId)}` : `${BASE_URL}holidays`;
-            const response = await fetch(url, {
+            const url = isEdit ? apiUrl(`holidays?holidayId=${encodeURIComponent(recordId)}`) : apiUrl('holidays');
+            await apiFetch(url, {
                 method: isEdit ? 'PUT' : 'POST',
-                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${state.user}` },
                 body: JSON.stringify({ name: form.name, startTime: form.startTime, endTime: form.endTime, totalTime }),
             });
-            const data = await response.json();
-            if (data.code !== 303) throw new Error('SAVE_FAILED');
             toast.success(t(isEdit ? 'form.updatedHoliday' : 'form.createdHoliday'));
             if (!inModal) setForm({ name: '', startTime: today(), endTime: today() });
             onDone?.();
