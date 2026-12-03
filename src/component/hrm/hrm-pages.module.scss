@@ -70,6 +70,14 @@
     line-height: var(--hrm-lh-base);
 }
 
+/* Side-by-side filters in a section header (e.g. stage + search on candidates). */
+.headerFilters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: var(--hrm-sp-3);
+}
+
 /* ============================================================================
  * DETAIL PAGE SYSTEM — hero identity, welcome panels, mini metrics, actions
  * ----------------------------------------------------------------------------

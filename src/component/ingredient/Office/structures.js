@@ -42,10 +42,7 @@ function Structures() {
 
         try {
             const data = await apiFetch(apiUrl(`structures?pageNumber=${page}&name=${name}&status=${status}&shortName=${shortName}`));
-            if (data.code === 303) {
-                setStructures(data.result);
-                setPage(data.page);
-            }
+            setStructures(Array.isArray(data) ? data : data?.result || []);
         } catch (error) {
             console.error('Lỗi fetch structures:', error.message);
         }

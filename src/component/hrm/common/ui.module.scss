@@ -452,7 +452,7 @@
     width: min(560px, 100%);
     max-height: calc(100vh - 48px);
     max-height: calc(100dvh - 48px);
-    // overflow: hidden;
+    overflow: hidden;
     border: 1px solid var(--hrm-border);
     border-radius: var(--hrm-r-lg);
     background: var(--hrm-surface);
@@ -474,7 +474,7 @@
     flex: 1 1 auto;
     min-height: 0;
     padding: var(--hrm-sp-5);
-    // overflow-y: auto;
+    overflow-y: auto;
     user-select: text;
     font-family: inherit;
 }

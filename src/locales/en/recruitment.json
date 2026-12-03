@@ -26,12 +26,31 @@
         "upcomingInterviews": {
             "title": "Upcoming interviews",
             "description": "The next conversations on your interview calendar."
+        },
+        "positions": {
+            "title": "Job positions",
+            "description": "Manage every job position, its status and full details."
+        },
+        "candidates": {
+            "title": "Candidates",
+            "description": "Manage candidate profiles and hiring progress."
+        },
+        "interviews": {
+            "title": "Interviews",
+            "description": "Schedule, edit and cancel interviews."
         }
+    },
+    "nav": {
+        "overview": "Overview",
+        "positions": "Job positions",
+        "candidates": "Candidates",
+        "interviews": "Interviews"
     },
     "positionsCount": "{{count}} positions",
     "scheduledCount": "{{count}} scheduled",
     "searchPlaceholder": "Search candidates...",
     "stages": {
+        "all": "All stages",
         "applied": "Applied",
         "screening": "Screening",
         "interview": "Interview",
@@ -60,6 +79,30 @@
             "title": "Create job position",
             "description": "Add a new position to the recruitment workspace."
         },
+        "editPosition": {
+            "title": "Edit job position",
+            "description": "Update details for {{title}}."
+        },
+        "closePosition": {
+            "title": "Close job position",
+            "description": "Close {{title}}? Current candidates will be retained."
+        },
+        "deletePosition": {
+            "title": "Delete job position",
+            "description": "Are you sure you want to delete {{title}}? This cannot be undone."
+        },
+        "createCandidate": {
+            "title": "Add candidate",
+            "description": "Create a new candidate profile."
+        },
+        "editCandidate": {
+            "title": "Edit candidate",
+            "description": "Update the profile of {{name}}."
+        },
+        "deleteCandidate": {
+            "title": "Delete candidate",
+            "description": "Are you sure you want to delete {{name}}? This cannot be undone."
+        },
         "candidateDetails": {
             "title": "Candidate details",
             "description": "{{role}} · applied {{date}}",
@@ -68,6 +111,14 @@
         "scheduleInterview": {
             "title": "Schedule interview",
             "description": "Pick a time and interviewer for the candidate."
+        },
+        "editInterview": {
+            "title": "Edit interview",
+            "description": "Update the time and interviewer."
+        },
+        "cancelInterview": {
+            "title": "Cancel interview",
+            "description": "Cancel the interview on {{date}} at {{time}}?"
         }
     },
     "candidate": {
@@ -92,14 +143,67 @@
         "type": "Type",
         "candidates": "Candidates",
         "status": "Status",
-        "created": "Created"
+        "created": "Created",
+        "slug": "Slug",
+        "openings": "Openings",
+        "deadline": "Deadline",
+        "salary": "Salary",
+        "experience": "Experience",
+        "published": "Published",
+        "featured": "Featured",
+        "name": "Name",
+        "initials": "Initials",
+        "role": "Role",
+        "stage": "Stage",
+        "applied": "Applied",
+        "rating": "Rating",
+        "email": "Email",
+        "phone": "Phone",
+        "source": "Source",
+        "actions": "Actions",
+        "candidate": "Candidate",
+        "date": "Date",
+        "time": "Time",
+        "duration": "Duration",
+        "mode": "Mode",
+        "interviewer": "Interviewer"
     },
+    "booleans": { "yes": "Yes", "no": "No" },
+    "statuses": { "open": "Open", "closed": "Closed", "scheduled": "Scheduled", "cancelled": "Cancelled" },
     "form": {
         "positionTitle": "Position title *",
         "positionTitlePlaceholder": "e.g. Product Manager",
+        "slug": "Slug",
+        "slugPlaceholder": "e.g. product-manager",
+        "slugHint": "Leave blank to generate automatically from the title.",
         "department": "Department",
         "location": "Location",
         "employmentType": "Employment type",
+        "status": "Status",
+        "statusHint": "New positions are always Open. Use the Close action in the list to close a position.",
+        "openings": "Openings",
+        "deadline": "Application deadline",
+        "salary": "Salary",
+        "salaryPlaceholder": "e.g. 25,000,000 - 35,000,000 VND",
+        "experience": "Experience",
+        "experiencePlaceholder": "e.g. 2+ years",
+        "published": "Published",
+        "featured": "Featured",
+        "description": "Job description *",
+        "descriptionPlaceholder": "A short summary of the position and the work...",
+        "descriptionHint": "This field is required by the recruitment policy.",
+        "responsibilities": "Responsibilities",
+        "requirements": "Requirements",
+        "benefits": "Benefits",
+        "linesPlaceholder": "One item per line",
+        "linesHint": "Enter one item per line. Each line is stored as one array entry.",
+        "candidateName": "Candidate name *",
+        "initials": "Initials",
+        "initialsPlaceholder": "e.g. NVA",
+        "role": "Applied role",
+        "rolePlaceholder": "e.g. Frontend Developer",
+        "stage": "Stage",
+        "applied": "Applied date",
         "date": "Date *",
         "time": "Time",
         "duration": "Duration (min)",
@@ -117,11 +221,27 @@
         "noInterviewsYet": "No interviews yet",
         "noInterviewsYetDescription": "Schedule an interview to keep the process moving.",
         "noInterviewsScheduled": "No interviews scheduled",
-        "noInterviewsScheduledDescription": "Schedule an interview from a candidate card to see it here."
+        "noInterviewsScheduledDescription": "Schedule an interview from a candidate card to see it here.",
+        "noPositions": "No job positions",
+        "noPositionsDescription": "Create a position to start hiring.",
+        "noCandidatesList": "No candidates yet",
+        "noCandidatesListDescription": "Add a candidate or wait for applications to arrive.",
+        "noInterviewsList": "No interviews yet",
+        "noInterviewsListDescription": "Schedule an interview for a candidate to see it here.",
+        "loadError": "Unable to load data. Please try again."
     },
     "errors": {
         "load": "Unable to load recruitment workspace. Please try again.",
-        "scheduleInterview": "Unable to schedule this interview."
+        "scheduleInterview": "Unable to schedule this interview.",
+        "createPosition": "Unable to create this position.",
+        "updatePosition": "Unable to update this position.",
+        "deletePosition": "Unable to delete this position.",
+        "closePosition": "Unable to close this position.",
+        "createCandidate": "Unable to create this candidate.",
+        "updateCandidate": "Unable to update this candidate.",
+        "deleteCandidate": "Unable to delete this candidate.",
+        "updateInterview": "Unable to update this interview.",
+        "cancelInterview": "Unable to cancel this interview."
     },
     "toasts": {
         "refreshFailed": "Unable to refresh pipeline metrics.",
@@ -129,19 +249,43 @@
         "moveFailed": "Unable to move the candidate.",
         "candidateLoadFailed": "Unable to load candidate details.",
         "interviewScheduled": "Interview scheduled.",
-        "positionCreated": "Job position created."
+        "positionCreated": "Job position created.",
+        "positionUpdated": "Job position updated.",
+        "positionDeleted": "Job position deleted.",
+        "positionClosed": "Job position closed.",
+        "candidateCreated": "Candidate created.",
+        "candidateUpdated": "Candidate updated.",
+        "candidateDeleted": "Candidate deleted.",
+        "interviewUpdated": "Interview updated.",
+        "interviewCancelled": "Interview cancelled."
     },
     "validation": {
-        "interviewDateRequired": "Interview date is required."
+        "interviewDateRequired": "Interview date is required.",
+        "positionTitleRequired": "Position title is required.",
+        "descriptionRequired": "Job description is required.",
+        "nameRequired": "Candidate name is required.",
+        "candidateRequired": "Please select a candidate.",
+        "dateRequired": "Interview date is required."
     },
     "aria": {
         "viewDetails": "View {{name}} details",
-        "move": "Move {{name}}"
+        "move": "Move {{name}}",
+        "edit": "Edit {{name}}",
+        "delete": "Delete {{name}}",
+        "close": "Close {{name}}",
+        "cancel": "Cancel {{name}}"
     },
     "actions": {
         "createPosition": "Create position",
-        "cancel": "Cancel",
+        "createCandidate": "Add candidate",
         "scheduleInterview": "Schedule interview",
-        "schedule": "Schedule"
+        "edit": "Edit",
+        "delete": "Delete",
+        "close": "Close",
+        "cancelInterview": "Cancel",
+        "save": "Save",
+        "cancel": "Cancel",
+        "schedule": "Schedule",
+        "view": "View"
     }
 }

@@ -69,6 +69,9 @@ const routes = {
 
     organization: '/organization',
     recruitment: '/recruitment',
+    recruitmentPositions: '/recruitment/positions',
+    recruitmentCandidates: '/recruitment/candidates',
+    recruitmentInterviews: '/recruitment/interviews',
     performance: '/performance',
     notifications: '/notifications',
 

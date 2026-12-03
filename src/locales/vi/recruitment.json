@@ -26,12 +26,31 @@
         "upcomingInterviews": {
             "title": "Phỏng vấn sắp tới",
             "description": "Các buổi phỏng vấn tiếp theo trong lịch của bạn."
+        },
+        "positions": {
+            "title": "Vị trí tuyển dụng",
+            "description": "Quản lý toàn bộ vị trí tuyển dụng, trạng thái và thông tin chi tiết."
+        },
+        "candidates": {
+            "title": "Ứng viên",
+            "description": "Quản lý hồ sơ ứng viên và tiến trình tuyển dụng."
+        },
+        "interviews": {
+            "title": "Lịch phỏng vấn",
+            "description": "Lên lịch, chỉnh sửa và hủy các buổi phỏng vấn."
         }
+    },
+    "nav": {
+        "overview": "Tổng quan",
+        "positions": "Vị trí tuyển dụng",
+        "candidates": "Ứng viên",
+        "interviews": "Lịch phỏng vấn"
     },
     "positionsCount": "{{count}} vị trí",
     "scheduledCount": "Đã lên lịch {{count}}",
     "searchPlaceholder": "Tìm kiếm ứng viên...",
     "stages": {
+        "all": "Tất cả giai đoạn",
         "applied": "Ứng tuyển",
         "screening": "Sàng lọc",
         "interview": "Phỏng vấn",
@@ -60,6 +79,30 @@
             "title": "Thêm vị trí tuyển dụng",
             "description": "Thêm vị trí mới vào không gian làm việc tuyển dụng."
         },
+        "editPosition": {
+            "title": "Sửa vị trí tuyển dụng",
+            "description": "Cập nhật thông tin cho vị trí {{title}}."
+        },
+        "closePosition": {
+            "title": "Đóng vị trí tuyển dụng",
+            "description": "Đóng vị trí {{title}}? Ứng viên hiện tại vẫn được giữ lại."
+        },
+        "deletePosition": {
+            "title": "Xóa vị trí tuyển dụng",
+            "description": "Bạn có chắc muốn xóa vị trí {{title}}? Hành động này không thể hoàn tác."
+        },
+        "createCandidate": {
+            "title": "Thêm ứng viên",
+            "description": "Tạo hồ sơ ứng viên mới."
+        },
+        "editCandidate": {
+            "title": "Sửa thông tin ứng viên",
+            "description": "Cập nhật hồ sơ của {{name}}."
+        },
+        "deleteCandidate": {
+            "title": "Xóa ứng viên",
+            "description": "Bạn có chắc muốn xóa ứng viên {{name}}? Hành động này không thể hoàn tác."
+        },
         "candidateDetails": {
             "title": "Thông tin ứng viên",
             "description": "{{role}} · ứng tuyển {{date}}",
@@ -68,6 +111,14 @@
         "scheduleInterview": {
             "title": "Lên lịch phỏng vấn",
             "description": "Chọn thời gian và người phỏng vấn cho ứng viên."
+        },
+        "editInterview": {
+            "title": "Sửa lịch phỏng vấn",
+            "description": "Cập nhật thời gian và người phỏng vấn."
+        },
+        "cancelInterview": {
+            "title": "Hủy phỏng vấn",
+            "description": "Hủy buổi phỏng vấn vào {{date}} lúc {{time}}?"
         }
     },
     "candidate": {
@@ -92,14 +143,67 @@
         "type": "Loại",
         "candidates": "Ứng viên",
         "status": "Trạng thái",
-        "created": "Ngày tạo"
+        "created": "Ngày tạo",
+        "slug": "Slug",
+        "openings": "Số lượng",
+        "deadline": "Hạn nộp",
+        "salary": "Lương",
+        "experience": "Kinh nghiệm",
+        "published": "Đăng tải",
+        "featured": "Nổi bật",
+        "name": "Họ tên",
+        "initials": "Viết tắt",
+        "role": "Vai trò",
+        "stage": "Giai đoạn",
+        "applied": "Ngày ứng tuyển",
+        "rating": "Đánh giá",
+        "email": "Email",
+        "phone": "Điện thoại",
+        "source": "Nguồn",
+        "actions": "Thao tác",
+        "candidate": "Ứng viên",
+        "date": "Ngày",
+        "time": "Giờ",
+        "duration": "Thời lượng",
+        "mode": "Hình thức",
+        "interviewer": "Người phỏng vấn"
     },
+    "booleans": { "yes": "Có", "no": "Không" },
+    "statuses": { "open": "Đang mở", "closed": "Đã đóng", "scheduled": "Đã lên lịch", "cancelled": "Đã hủy" },
     "form": {
         "positionTitle": "Tên vị trí *",
         "positionTitlePlaceholder": "VD: Quản lý sản phẩm",
+        "slug": "Slug",
+        "slugPlaceholder": "VD: quan-ly-san-pham",
+        "slugHint": "Để trống để hệ thống tự tạo từ tên vị trí.",
         "department": "Phòng ban",
         "location": "Địa điểm",
         "employmentType": "Loại hình làm việc",
+        "status": "Trạng thái",
+        "statusHint": "Vị trí mới luôn có trạng thái Đang mở. Đóng vị trí dùng nút Đóng trên danh sách.",
+        "openings": "Số lượng tuyển",
+        "deadline": "Hạn nộp hồ sơ",
+        "salary": "Mức lương",
+        "salaryPlaceholder": "VD: 25.000.000 - 35.000.000 VNĐ",
+        "experience": "Kinh nghiệm",
+        "experiencePlaceholder": "VD: 2+ năm",
+        "published": "Đăng tải",
+        "featured": "Nổi bật",
+        "description": "Mô tả công việc *",
+        "descriptionPlaceholder": "Mô tả ngắn gọn về vị trí và công việc...",
+        "descriptionHint": "Trường này là bắt buộc theo quy định tuyển dụng.",
+        "responsibilities": "Trách nhiệm",
+        "requirements": "Yêu cầu",
+        "benefits": "Quyền lợi",
+        "linesPlaceholder": "Mỗi dòng là một nội dung",
+        "linesHint": "Nhập mỗi nội dung trên một dòng. Mỗi dòng sẽ được lưu thành một phần tử của danh sách.",
+        "candidateName": "Họ tên ứng viên *",
+        "initials": "Viết tắt",
+        "initialsPlaceholder": "VD: NVA",
+        "role": "Vai trò ứng tuyển",
+        "rolePlaceholder": "VD: Frontend Developer",
+        "stage": "Giai đoạn",
+        "applied": "Ngày ứng tuyển",
         "date": "Ngày *",
         "time": "Giờ",
         "duration": "Thời lượng (phút)",
@@ -117,11 +221,27 @@
         "noInterviewsYet": "Chưa có phỏng vấn",
         "noInterviewsYetDescription": "Lên lịch phỏng vấn để tiếp tục quy trình.",
         "noInterviewsScheduled": "Chưa có phỏng vấn nào được lên lịch",
-        "noInterviewsScheduledDescription": "Lên lịch phỏng vấn từ thẻ ứng viên để xem tại đây."
+        "noInterviewsScheduledDescription": "Lên lịch phỏng vấn từ thẻ ứng viên để xem tại đây.",
+        "noPositions": "Chưa có vị trí tuyển dụng",
+        "noPositionsDescription": "Thêm vị trí mới để bắt đầu tuyển dụng.",
+        "noCandidatesList": "Chưa có ứng viên",
+        "noCandidatesListDescription": "Thêm ứng viên hoặc chờ hồ sơ ứng tuyển gửi về.",
+        "noInterviewsList": "Chưa có lịch phỏng vấn",
+        "noInterviewsListDescription": "Lên lịch phỏng vấn cho ứng viên để hiển thị tại đây.",
+        "loadError": "Không thể tải dữ liệu. Vui lòng thử lại."
     },
     "errors": {
         "load": "Không thể tải không gian làm việc tuyển dụng. Vui lòng thử lại.",
-        "scheduleInterview": "Không thể lên lịch phỏng vấn này."
+        "scheduleInterview": "Không thể lên lịch phỏng vấn này.",
+        "createPosition": "Không thể tạo vị trí này.",
+        "updatePosition": "Không thể cập nhật vị trí này.",
+        "deletePosition": "Không thể xóa vị trí này.",
+        "closePosition": "Không thể đóng vị trí này.",
+        "createCandidate": "Không thể tạo ứng viên này.",
+        "updateCandidate": "Không thể cập nhật ứng viên này.",
+        "deleteCandidate": "Không thể xóa ứng viên này.",
+        "updateInterview": "Không thể cập nhật lịch phỏng vấn này.",
+        "cancelInterview": "Không thể hủy lịch phỏng vấn này."
     },
     "toasts": {
         "refreshFailed": "Không thể làm mới số liệu quy trình tuyển dụng.",
@@ -129,19 +249,43 @@
         "moveFailed": "Không thể chuyển ứng viên.",
         "candidateLoadFailed": "Không thể tải thông tin ứng viên.",
         "interviewScheduled": "Đã lên lịch phỏng vấn.",
-        "positionCreated": "Đã tạo vị trí tuyển dụng."
+        "positionCreated": "Đã tạo vị trí tuyển dụng.",
+        "positionUpdated": "Đã cập nhật vị trí tuyển dụng.",
+        "positionDeleted": "Đã xóa vị trí tuyển dụng.",
+        "positionClosed": "Đã đóng vị trí tuyển dụng.",
+        "candidateCreated": "Đã tạo ứng viên.",
+        "candidateUpdated": "Đã cập nhật ứng viên.",
+        "candidateDeleted": "Đã xóa ứng viên.",
+        "interviewUpdated": "Đã cập nhật lịch phỏng vấn.",
+        "interviewCancelled": "Đã hủy lịch phỏng vấn."
     },
     "validation": {
-        "interviewDateRequired": "Vui lòng chọn ngày phỏng vấn."
+        "interviewDateRequired": "Vui lòng chọn ngày phỏng vấn.",
+        "positionTitleRequired": "Vui lòng nhập tên vị trí.",
+        "descriptionRequired": "Vui lòng nhập mô tả công việc.",
+        "nameRequired": "Vui lòng nhập họ tên ứng viên.",
+        "candidateRequired": "Vui lòng chọn ứng viên.",
+        "dateRequired": "Vui lòng chọn ngày phỏng vấn."
     },
     "aria": {
         "viewDetails": "Xem thông tin của {{name}}",
-        "move": "Chuyển {{name}}"
+        "move": "Chuyển {{name}}",
+        "edit": "Sửa {{name}}",
+        "delete": "Xóa {{name}}",
+        "close": "Đóng {{name}}",
+        "cancel": "Hủy {{name}}"
     },
     "actions": {
         "createPosition": "Thêm vị trí",
-        "cancel": "Hủy",
+        "createCandidate": "Thêm ứng viên",
         "scheduleInterview": "Lên lịch phỏng vấn",
-        "schedule": "Lên lịch"
+        "edit": "Sửa",
+        "delete": "Xóa",
+        "close": "Đóng",
+        "cancelInterview": "Hủy",
+        "save": "Lưu",
+        "cancel": "Hủy",
+        "schedule": "Lên lịch",
+        "view": "Xem"
     }
 }

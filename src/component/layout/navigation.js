@@ -46,7 +46,7 @@ const PERMISSIONS = {
     workingHours: ['ORG_MANAGE', 'SETTINGS_MANAGE'],
     leave: ['LEAVE_VIEW', 'LEAVE_CREATE', 'LEAVE_APPROVE'],
     holidays: ['LEAVE_POLICY_VIEW'],
-    recruitment: ['REC_VIEW', 'REC_ADD', 'REC_EDIT'],
+    recruitment: ['REC_VIEW', 'REC_ADD', 'REC_EDIT', 'REC_DELETE'],
     performance: ['PERF_VIEW', 'PERF_EDIT'],
     payroll: ['PAYROLL_VIEW', 'PAYSLIP_VIEW'],
     advances: ['ADV_VIEW', 'ADV_MANAGE'],
@@ -77,6 +77,9 @@ export const BREADCRUMBS = {
     [routesConfig.leaveManagement]: [b('Time', routesConfig.leaveManagement), { label: 'Leave management' }],
     [routesConfig.organization]: [b('Organization', routesConfig.organization), { label: 'Overview' }],
     [routesConfig.recruitment]: [{ label: 'Recruitment' }],
+    [routesConfig.recruitmentPositions]: [b('Recruitment', routesConfig.recruitment), { label: 'Vị trí tuyển dụng' }],
+    [routesConfig.recruitmentCandidates]: [b('Recruitment', routesConfig.recruitment), { label: 'Ứng viên' }],
+    [routesConfig.recruitmentInterviews]: [b('Recruitment', routesConfig.recruitment), { label: 'Lịch phỏng vấn' }],
     [routesConfig.performance]: [{ label: 'Performance' }],
     [routesConfig.notifications]: [{ label: 'Notifications' }],
 
@@ -195,7 +198,18 @@ export const NAVIGATION_GROUPS = [
         id: 'recruitment',
         label: 'Recruitment',
         items: [
-            { href: routesConfig.recruitment, label: 'Recruitment', icon: 'fas fa-briefcase', permission: PERMISSIONS.recruitment },
+            {
+                href: routesConfig.recruitment,
+                label: 'Recruitment',
+                icon: 'fas fa-briefcase',
+                permission: PERMISSIONS.recruitment,
+                children: [
+                    { href: routesConfig.recruitment, label: 'Overview' },
+                    { href: routesConfig.recruitmentPositions, label: 'Vị trí tuyển dụng' },
+                    { href: routesConfig.recruitmentCandidates, label: 'Ứng viên' },
+                    { href: routesConfig.recruitmentInterviews, label: 'Lịch phỏng vấn' },
+                ],
+            },
             { href: routesConfig.performance, label: 'Performance', icon: 'fas fa-chart-line', permission: PERMISSIONS.performance },
             {
                 href: routesConfig.checkcv,

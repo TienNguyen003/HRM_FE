@@ -13,6 +13,9 @@ import { CheckCV, ListCV } from '../component/ingredient/CheckCV/index';
 import EmployeeDirectory from '../component/hrm/employee/EmployeeDirectory';
 import EmployeeProfile from '../component/hrm/employee/EmployeeProfile';
 import Recruitment from '../component/hrm/recruitment/Recruitment';
+import Positions from '../component/hrm/recruitment/Positions';
+import Candidates from '../component/hrm/recruitment/Candidates';
+import Interviews from '../component/hrm/recruitment/Interviews';
 import Performance from '../component/hrm/performance/Performance';
 import NotificationCenter from '../component/hrm/notifications/NotificationCenter';
 import Organization from '../component/hrm/organization/Organization';
@@ -95,6 +98,9 @@ const publicRoutes = [
     { path: routesConfig.candidateScoring, component: CandidateScoring },
     { path: routesConfig.organization, component: Organization },
     { path: routesConfig.recruitment, component: Recruitment },
+    { path: routesConfig.recruitmentPositions, component: Positions },
+    { path: routesConfig.recruitmentCandidates, component: Candidates },
+    { path: routesConfig.recruitmentInterviews, component: Interviews },
     { path: routesConfig.performance, component: Performance },
     { path: routesConfig.notifications, component: NotificationCenter },
 

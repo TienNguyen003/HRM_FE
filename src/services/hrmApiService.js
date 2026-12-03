@@ -1,5 +1,68 @@
 import { apiFetch, apiUrl } from './apiClient';
 
+/**
+ * Standard HRM API response envelope. Success = HTTP 2xx + `code: 303` +
+ * `result: <payload>`; callers must NOT hard-code `code === 0`.
+ *
+ * @typedef {Object} ApiResponse
+ * @property {number} code
+ * @property {string|null} message
+ * @property {*} result
+ */
+
+/**
+ * Flat create-position request body for `POST /api/hrm/recruitment/positions`.
+ *
+ * The backend expects a FLAT JSON object (no `position`/`data`/`payload` wrap,
+ * no FormData, no query-string fields):
+ * - `title` is required and must be non-blank (blank -> HTTP 400 `code=4000011`).
+ * - optional fields are read when creating and fall back to server defaults.
+ * - fields owned by the server (`id`, `status`, `candidates`, `created`,
+ *   `postedDate`, `slug`, ...) are ignored / must not be sent.
+ *
+ * @typedef {Object} CreatePositionRequest
+ * @property {string} title - required, non-blank (backend trims, blank -> 400/4000011)
+ * @property {string} [department] - optional, default ""
+ * @property {string} [location] - optional, default "Ho Chi Minh City"
+ * @property {string} [type] - optional, default "Full-time"
+ * @property {number} [openings] - optional positive integer, default 1
+ * @property {string} [description] - optional, backend column max length 1000
+ * @property {string} [deadline] - optional ISO date `YYYY-MM-DD`, default today + 30 days
+ * @property {string} [salary] - optional free string, e.g. "25.000.000 - 35.000.000 VND"
+ * @property {string} [experience] - optional free string, e.g. "2+ years"
+ * @property {boolean} [published] - optional boolean, default true
+ * @property {boolean} [featured] - optional boolean, default false
+ * @property {string[]} [responsibilities] - optional string array, default []
+ * @property {string[]} [requirements] - optional string array, default []
+ * @property {string[]} [benefits] - optional string array, default []
+ */
+
+/**
+ * Position returned right after creation (server-managed fields excluded).
+ *
+ * @typedef {Object} PositionResponse
+ * @property {string} id - server generated, e.g. "POS-01"
+ * @property {string} title
+ * @property {string} department
+ * @property {string} location
+ * @property {string} type
+ * @property {string} status - always "Open" on create
+ * @property {number} candidates - always 0 on create
+ * @property {string} created - ISO `yyyy-MM-dd`
+ * @property {string} postedDate - ISO `yyyy-MM-dd`
+ * @property {number} openings
+ * @property {string} description
+ * @property {string} slug - server generated from title
+ * @property {boolean} published
+ * @property {boolean} featured
+ * @property {string} deadline
+ * @property {string} salary
+ * @property {string} experience
+ * @property {string[]} responsibilities
+ * @property {string[]} requirements
+ * @property {string[]} benefits
+ */
+
 const BASE = 'http://localhost:2003/api/hrm';
 // Salary endpoints exist on the legacy /api base with snake_case paths (not /api/hrm/kebab-case).
 const SALARY_BASE = apiUrl('').replace(/\/$/, '');
@@ -181,6 +244,133 @@ const normalizeHrmPage = (data, mapper) => {
     };
 };
 
+/* -------------------------------------------------------------------------- */
+/* Recruitment position create — flat JSON body contract                       */
+/* -------------------------------------------------------------------------- */
+
+const POSITION_TEXT_FIELDS = ['department', 'location', 'type', 'description', 'salary', 'experience'];
+const POSITION_ARRAY_FIELDS = ['responsibilities', 'requirements', 'benefits'];
+const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Coerce a boolean-ish value into a real boolean (defaults applied when absent). */
+const toBooleanValue = (value, defaultValue) => {
+    if (typeof value === 'boolean') return value;
+    const normalized = String(value ?? '').trim().toLowerCase();
+    if (['true', '1', 'yes', 'y', 'on'].includes(normalized)) return true;
+    if (['false', '0', 'no', 'n', 'off'].includes(normalized)) return false;
+    return defaultValue;
+};
+
+/** Coerce `openings` into a positive integer; invalid/blank/decimals fall back to 1. */
+const toOpenings = (value) => {
+    const parsed = Number(String(value ?? '').trim());
+    return Number.isInteger(parsed) && parsed > 0 ? parsed : 1;
+};
+
+/** Trim an optional free-text field; blank values are dropped so server defaults apply. */
+const toOptionalText = (value) => {
+    const trimmed = String(value ?? '').trim();
+    return trimmed || undefined;
+};
+
+/** Coerce newline-separated strings or arrays into a clean array of strings. */
+const toStringArray = (value) => {
+    const source = Array.isArray(value) ? value : typeof value === 'string' && value.trim() ? value.split(/\r?\n/) : [value];
+    const items = source.map((item) => String(item ?? '').trim()).filter(Boolean);
+    return items;
+};
+
+/** Normalise a deadline to ISO `YYYY-MM-DD`; blank/invalid values are dropped. */
+const toIsoDate = (value) => {
+    const raw = value instanceof Date ? value.toISOString() : String(value ?? '');
+    const trimmed = raw.trim();
+    return ISO_DATE_PATTERN.test(trimmed) ? trimmed : undefined;
+};
+
+/**
+ * Build the flat JSON create-position body expected by the backend
+ * (`POST /api/hrm/recruitment/positions`). Only schema fields are forwarded;
+ * server-managed / unknown fields are stripped.
+ */
+export const normalizeCreatePositionPayload = (payload = {}) => {
+    const body = {};
+    const title = String(payload?.title ?? '').trim();
+    if (title) body.title = title;
+    POSITION_TEXT_FIELDS.forEach((field) => {
+        const value = toOptionalText(payload?.[field]);
+        if (value !== undefined) body[field] = value;
+    });
+    body.openings = toOpenings(payload?.openings);
+    body.published = toBooleanValue(payload?.published, true);
+    body.featured = toBooleanValue(payload?.featured, false);
+    const deadline = toIsoDate(payload?.deadline);
+    if (deadline) body.deadline = deadline;
+    POSITION_ARRAY_FIELDS.forEach((field) => {
+        body[field] = toStringArray(payload?.[field]);
+    });
+    return body;
+};
+
+/**
+ * `PUT /api/hrm/recruitment/positions/{id}` accepts the same flat body as
+ * create. `status` is intentionally excluded: closing a position has a
+ * dedicated endpoint (`PUT .../positions/{id}/close`), so an edit form can
+ * never accidentally change the lifecycle state.
+ */
+export const normalizeUpdatePositionPayload = (payload = {}) => {
+    const body = normalizeCreatePositionPayload(payload);
+    const slug = toOptionalText(payload?.slug);
+    if (slug) body.slug = slug;
+    return body;
+};
+
+/**
+ * `POST/PUT /api/hrm/recruitment/candidates` and `.../candidates/{id}`.
+ * `stageHistory` is read-only (owned by the backend); `attributes` is an
+ * arbitrary object of extra fields and is passed through as-is.
+ */
+export const normalizeCandidatePayload = (payload = {}) => {
+    const body = {};
+    const name = String(payload?.name ?? '').trim();
+    if (name) body.name = name;
+    ['initials', 'role', 'stage', 'location', 'email', 'phone', 'experience', 'source'].forEach((field) => {
+        const value = toOptionalText(payload?.[field]);
+        if (value !== undefined) body[field] = value;
+    });
+    const applied = toIsoDate(payload?.applied);
+    if (applied) body.applied = applied;
+    if (payload?.rating !== undefined && payload?.rating !== null && payload?.rating !== '') {
+        const rating = Number(payload.rating);
+        if (Number.isFinite(rating)) body.rating = rating;
+    }
+    if (payload?.attributes && typeof payload.attributes === 'object' && !Array.isArray(payload.attributes)) {
+        body.attributes = payload.attributes;
+    }
+    return body;
+};
+
+/**
+ * `POST/PUT /api/hrm/recruitment/interviews`. The candidate id and ISO date
+ * are required by the backend; other fields use the documented defaults
+ * (duration 60, mode "Google Meet").
+ */
+export const normalizeInterviewPayload = (payload = {}) => {
+    const body = {};
+    const candidateId = String(payload?.candidateId ?? '').trim();
+    if (candidateId) body.candidateId = candidateId;
+    const date = toIsoDate(payload?.date);
+    if (date) body.date = date;
+    const time = toOptionalText(payload?.time);
+    if (time) body.time = time;
+    const duration = Number(String(payload?.duration ?? '').trim());
+    body.duration = Number.isFinite(duration) && duration > 0 ? Math.round(duration) : 60;
+    body.mode = toOptionalText(payload?.mode) || 'Google Meet';
+    const interviewer = toOptionalText(payload?.interviewer);
+    if (interviewer) body.interviewer = interviewer;
+    if (payload?.status === 'Cancelled') body.status = 'Cancelled';
+    return body;
+};
+
 export const hrmApiService = {
     // permission catalogue — render role/permission forms from the BE, never hardcode roles
     async getPermissions() {
@@ -287,24 +477,88 @@ export const hrmApiService = {
         return request(`/leave/requests/${encode(id)}/status`, { method: 'PUT', body: JSON.stringify({ status, approver }) });
     },
 
-    // recruitment
+    // recruitment — all endpoints live under the /api/hrm/recruitment/* module.
+    // `apiFetch(apiUrl(...))` is used instead of the hardcoded BASE so the
+    // configurable REACT_APP_API_BASE_URL is honoured consistently.
     async getRecruitmentOverview() {
-        return request('/recruitment/overview');
-    },
-    async getCandidateById(id) {
-        return request(`/recruitment/candidates/${encode(id)}`);
-    },
-    async updateCandidateStage(id, stage) {
-        return request(`/recruitment/candidates/${encode(id)}/stage`, { method: 'PUT', body: JSON.stringify({ stage }) });
-    },
-    async scheduleInterview(payload) {
-        return request('/recruitment/interviews', { method: 'POST', body: JSON.stringify(payload || {}) });
-    },
-    async createPosition(payload) {
-        return request('/recruitment/positions', { method: 'POST', body: JSON.stringify(payload || {}) });
+        return apiFetch(apiUrl('hrm/recruitment/overview'));
     },
     async getRecruitmentSummary() {
-        return request('/recruitment/summary');
+        return apiFetch(apiUrl('hrm/recruitment/summary'));
+    },
+
+    /** GET /api/hrm/recruitment/positions — array of positions (string ids). */
+    async getPositions() {
+        return apiFetch(apiUrl('hrm/recruitment/positions'));
+    },
+    /**
+     * Create a recruitment position (recruiter / `REC_ADD`).
+     *
+     * Contract: `POST /api/hrm/recruitment/positions` with a FLAT JSON body —
+     * `title` required non-blank, optional typed fields with server defaults,
+     * no server-managed fields (`id`/`status`/`candidates`/`created`/`postedDate`/
+     * `slug` are ignored by the create endpoint). Success is HTTP 2xx with
+     * `{ code, message, result }` (`code` is 303 here, not 0) and must be judged
+     * by HTTP status + `result`, never by a hard-coded body code.
+     */
+    async createPosition(payload) {
+        const body = normalizeCreatePositionPayload(payload);
+        return apiFetch(apiUrl('hrm/recruitment/positions'), { method: 'POST', body: JSON.stringify(body) });
+    },
+    /** PUT /api/hrm/recruitment/positions/{id} — flat editable fields only. */
+    async updatePosition(id, payload) {
+        const body = normalizeUpdatePositionPayload(payload);
+        return apiFetch(apiUrl(`hrm/recruitment/positions/${encode(id)}`), { method: 'PUT', body: JSON.stringify(body) });
+    },
+    /** DELETE /api/hrm/recruitment/positions/{id} (REC_DELETE). */
+    async deletePosition(id) {
+        return apiFetch(apiUrl(`hrm/recruitment/positions/${encode(id)}`), { method: 'DELETE' });
+    },
+    /** PUT /api/hrm/recruitment/positions/{id}/close — status becomes Closed. */
+    async closePosition(id) {
+        return apiFetch(apiUrl(`hrm/recruitment/positions/${encode(id)}/close`), { method: 'PUT' });
+    },
+
+    /** GET /api/hrm/recruitment/candidates — array of candidates. */
+    async getCandidates() {
+        return apiFetch(apiUrl('hrm/recruitment/candidates'));
+    },
+    /** GET /api/hrm/recruitment/candidates/{id} — candidate + interviews[]. */
+    async getCandidateById(id) {
+        return apiFetch(apiUrl(`hrm/recruitment/candidates/${encode(id)}`));
+    },
+    /** POST /api/hrm/recruitment/candidates — `name` required. */
+    async createCandidate(payload) {
+        const body = normalizeCandidatePayload(payload);
+        return apiFetch(apiUrl('hrm/recruitment/candidates'), { method: 'POST', body: JSON.stringify(body) });
+    },
+    /** PUT /api/hrm/recruitment/candidates/{id} — stageHistory is read-only. */
+    async updateCandidate(id, payload) {
+        const body = normalizeCandidatePayload(payload);
+        return apiFetch(apiUrl(`hrm/recruitment/candidates/${encode(id)}`), { method: 'PUT', body: JSON.stringify(body) });
+    },
+    /** DELETE /api/hrm/recruitment/candidates/{id} (REC_DELETE). */
+    async deleteCandidate(id) {
+        return apiFetch(apiUrl(`hrm/recruitment/candidates/${encode(id)}`), { method: 'DELETE' });
+    },
+    /** PUT /api/hrm/recruitment/candidates/{id}/stage — pipeline move. */
+    async updateCandidateStage(id, stage) {
+        return apiFetch(apiUrl(`hrm/recruitment/candidates/${encode(id)}/stage`), { method: 'PUT', body: JSON.stringify({ stage }) });
+    },
+
+    /** POST /api/hrm/recruitment/interviews — candidateId + ISO date required. */
+    async scheduleInterview(payload) {
+        const body = normalizeInterviewPayload(payload);
+        return apiFetch(apiUrl('hrm/recruitment/interviews'), { method: 'POST', body: JSON.stringify(body) });
+    },
+    /** PUT /api/hrm/recruitment/interviews/{id} — edit a scheduled interview. */
+    async updateInterview(id, payload) {
+        const body = normalizeInterviewPayload(payload);
+        return apiFetch(apiUrl(`hrm/recruitment/interviews/${encode(id)}`), { method: 'PUT', body: JSON.stringify(body) });
+    },
+    /** PUT /api/hrm/recruitment/interviews/{id}/cancel — status becomes Cancelled. */
+    async cancelInterview(id) {
+        return apiFetch(apiUrl(`hrm/recruitment/interviews/${encode(id)}/cancel`), { method: 'PUT' });
     },
 
     // performance
