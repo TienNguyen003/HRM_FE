@@ -65,6 +65,7 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
                 body: JSON.stringify({ nameDay: form.nameDay, timeDay: Number(form.timeDay) }),
             });
             toast.success(t(isEdit ? 'form.updatedCategory' : 'form.createdCategory'));
+            window.dispatchEvent(new CustomEvent('hrm:leave-types-changed'));
             if (!inModal) setForm({ nameDay: '', timeDay: '' });
             onDone?.();
         } catch {

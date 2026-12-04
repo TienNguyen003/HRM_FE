@@ -6,7 +6,19 @@ import { toast } from 'react-toastify';
 
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService, SALARY_PAGE_SIZE } from '../../../services/hrmService';
-import { ColumnToggle, ConfirmDialog, EmptyState, ErrorState, LoadingState, Modal, PageHeader, PaginationBar, SearchField, StatusBadge, Tabs } from '../common/ui';
+import {
+    ColumnToggle,
+    ConfirmDialog,
+    EmptyState,
+    ErrorState,
+    LoadingState,
+    Modal,
+    PageHeader,
+    PaginationBar,
+    SearchField,
+    StatusBadge,
+    Tabs,
+} from '../common/ui';
 import styles from '../hrm-pages.module.scss';
 import { formatVND } from '../common/ui';
 import LibrarySelect from '../common/LibrarySelect.js';
@@ -19,14 +31,22 @@ const salaryTypeLabel = (t, value) => t(value === 'Fixed Salary' ? 'salaryTypes.
 const emptyMonthly = { employeeId: '', month: '', categoryId: '', amount: 0 };
 const emptyFixed = { employeeId: '', categoryId: '', amount: 0 };
 
-const FORMULA_VARIABLES = ['basic', 'allowances', 'overtime', 'advance', 'unpaidLeave', 'deductions', 'overtimeHours', 'leaveDays', 'standardHours', 'overtimeRate', 'workingDays'];
+const FORMULA_VARIABLES = [
+    'basic',
+    'allowances',
+    'overtime',
+    'advance',
+    'unpaidLeave',
+    'deductions',
+    'overtimeHours',
+    'leaveDays',
+    'standardHours',
+    'overtimeRate',
+    'workingDays',
+];
 const FORMULA_FUNCTIONS = ['min', 'max', 'abs', 'round'];
 const FORMULA_TOKEN_PATTERN = /[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?|[+\-*/(),]/g;
 
-/**
- * Lightweight syntax hint check; the backend is still the source of truth.
- * Rejects arbitrary identifiers (e.g. code-style calls) and malformed input.
- */
 const validateFormulaExpression = (value) => {
     const expression = String(value || '').trim();
     if (!expression) return { key: 'empty' };
@@ -120,13 +140,41 @@ export default function Payroll() {
             ]);
             setEmployees(directory.items || []);
             setMonthlyItems(monthlyRes.items || []);
-            setMonthlyPagination({ page: monthlyRes.page, totalPages: monthlyRes.totalPages, total: monthlyRes.total, from: monthlyRes.from, to: monthlyRes.to, pageSize: monthlyRes.pageSize });
+            setMonthlyPagination({
+                page: monthlyRes.page,
+                totalPages: monthlyRes.totalPages,
+                total: monthlyRes.total,
+                from: monthlyRes.from,
+                to: monthlyRes.to,
+                pageSize: monthlyRes.pageSize,
+            });
             setFixedItems(fixedRes.items || []);
-            setFixedPagination({ page: fixedRes.page, totalPages: fixedRes.totalPages, total: fixedRes.total, from: fixedRes.from, to: fixedRes.to, pageSize: fixedRes.pageSize });
+            setFixedPagination({
+                page: fixedRes.page,
+                totalPages: fixedRes.totalPages,
+                total: fixedRes.total,
+                from: fixedRes.from,
+                to: fixedRes.to,
+                pageSize: fixedRes.pageSize,
+            });
             setCategories(catRes.items || []);
-            setCategoryPagination({ page: catRes.page, totalPages: catRes.totalPages, total: catRes.total, from: catRes.from, to: catRes.to, pageSize: catRes.pageSize });
+            setCategoryPagination({
+                page: catRes.page,
+                totalPages: catRes.totalPages,
+                total: catRes.total,
+                from: catRes.from,
+                to: catRes.to,
+                pageSize: catRes.pageSize,
+            });
             setFormulas(formulaRes.items || []);
-            setFormulaPagination({ page: formulaRes.page, totalPages: formulaRes.totalPages, total: formulaRes.total, from: formulaRes.from, to: formulaRes.to, pageSize: formulaRes.pageSize });
+            setFormulaPagination({
+                page: formulaRes.page,
+                totalPages: formulaRes.totalPages,
+                total: formulaRes.total,
+                from: formulaRes.from,
+                to: formulaRes.to,
+                pageSize: formulaRes.pageSize,
+            });
         } catch (loadError) {
             setError(t('errors.load'));
         } finally {
@@ -294,9 +342,9 @@ export default function Payroll() {
         if (!confirmTarget) return;
         setDeleting(true);
         try {
-            if (modalType === 'monthly' || (confirmTarget.type === 'monthly')) {
+            if (modalType === 'monthly' || confirmTarget.type === 'monthly') {
                 await hrmService.deleteMonthlySalary(confirmTarget.id);
-            } else if (modalType === 'fixed' || (confirmTarget.type === 'fixed')) {
+            } else if (modalType === 'fixed' || confirmTarget.type === 'fixed') {
                 await hrmService.deleteFixedSalary(confirmTarget.id);
             } else if (confirmTarget.type === 'category') {
                 await hrmService.deleteSalaryCategory(confirmTarget.id);
@@ -336,46 +384,101 @@ export default function Payroll() {
         { id: 'description', label: t('columns.description') },
     ];
 
-    const [visibleMonthlyColumns, setVisibleMonthlyColumns] = useState(monthlyColumns.map(c => c.id));
-    const [visibleFixedColumns, setVisibleFixedColumns] = useState(fixedColumns.map(c => c.id));
-    const [visibleCategoryColumns, setVisibleCategoryColumns] = useState(categoryColumns.map(c => c.id));
-    const [visibleFormulaColumns, setVisibleFormulaColumns] = useState(formulaColumns.map(c => c.id));
+    const [visibleMonthlyColumns, setVisibleMonthlyColumns] = useState(monthlyColumns.map((c) => c.id));
+    const [visibleFixedColumns, setVisibleFixedColumns] = useState(fixedColumns.map((c) => c.id));
+    const [visibleCategoryColumns, setVisibleCategoryColumns] = useState(categoryColumns.map((c) => c.id));
+    const [visibleFormulaColumns, setVisibleFormulaColumns] = useState(formulaColumns.map((c) => c.id));
 
     const renderTabContent = () => {
         if (tab === 'monthly') {
             return (
                 <>
                     <div className={cx('toolbar')}>
-                        <SearchField value={monthlyFilters.name} onChange={(v) => setFilter('monthly', 'name', v)} placeholder={t('searchPlaceholder')} />
+                        <div style={{ alignSelf: 'end' }}>
+                            <SearchField value={monthlyFilters.name} onChange={(v) => setFilter('monthly', 'name', v)} placeholder={t('searchPlaceholder')} />
+                        </div>
                         <label className={cx('selectField')}>
                             <span>{t('filters.employee')}</span>
                             <LibrarySelect value={monthlyFilters.id} onChange={(e) => setFilter('monthly', 'id', e.target.value)}>
                                 <option value="">{t('filters.allEmployees')}</option>
-                                {employees.map((emp) => <option key={emp.id} value={emp.id}>{emp.name} ({emp.id})</option>)}
+                                {employees.map((emp) => (
+                                    <option key={emp.id} value={emp.id}>
+                                        {emp.name} ({emp.id})
+                                    </option>
+                                ))}
                             </LibrarySelect>
                         </label>
                         <label className={cx('selectField')}>
                             <span>{t('filters.category')}</span>
                             <LibrarySelect value={monthlyFilters.wageCategories} onChange={(e) => setFilter('monthly', 'wageCategories', e.target.value)}>
                                 <option value="">{t('filters.allCategories')}</option>
-                                {categories.filter(c => c.salaryType === 'Monthly Salary').map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
+                                {categories
+                                    .filter((c) => c.salaryType === 'Monthly Salary')
+                                    .map((cat) => (
+                                        <option key={cat.id} value={cat.id}>
+                                            {cat.name}
+                                        </option>
+                                    ))}
                             </LibrarySelect>
                         </label>
                         <label className={cx('selectField')}>
                             <span>{t('filters.month')}</span>
                             <input type="month" value={monthlyFilters.time} onChange={(e) => setFilter('monthly', 'time', e.target.value)} />
                         </label>
-                        {(activeMonthlyFilters > 0) && (
+                        {activeMonthlyFilters > 0 && (
                             <div className={cx('toolbarActions')}>
-                                <button type="button" className={cx('btnGhost')} onClick={() => resetFilters('monthly')}><i className="fas fa-xmark" aria-hidden="true" />{t('actions.clearFilters')}</button>
+                                <button type="button" className={cx('btnGhost')} onClick={() => resetFilters('monthly')}>
+                                    <i className="fas fa-xmark" aria-hidden="true" />
+                                    {t('actions.clearFilters')}
+                                </button>
                             </div>
                         )}
-                        {canManageMonthly && <ColumnToggle columns={monthlyColumns} visible={visibleMonthlyColumns} onToggle={setVisibleMonthlyColumns} onReset={() => setVisibleMonthlyColumns(monthlyColumns.map(c => c.id))} />}
+                        {canManageMonthly && (
+                            <ColumnToggle
+                                columns={monthlyColumns}
+                                visible={visibleMonthlyColumns}
+                                onToggle={setVisibleMonthlyColumns}
+                                onReset={() => setVisibleMonthlyColumns(monthlyColumns.map((c) => c.id))}
+                            />
+                        )}
                     </div>
-                    {loading ? <LoadingState rows={6} /> : error ? <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} /> : monthlyItems.length === 0 ? <EmptyState title={t('states.monthlyEmptyTitle')} description={t('states.monthlyEmptyDescription')} icon="fas fa-calendar-alt" action={canManageMonthly && <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('monthly')}><i className="fas fa-plus" />{t('actions.add')}</button>} /> : (
+                    {loading ? (
+                        <LoadingState rows={6} />
+                    ) : error ? (
+                        <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} />
+                    ) : monthlyItems.length === 0 ? (
+                        <EmptyState
+                            title={t('states.monthlyEmptyTitle')}
+                            description={t('states.monthlyEmptyDescription')}
+                            icon="fas fa-calendar-alt"
+                            action={
+                                canManageMonthly && (
+                                    <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('monthly')}>
+                                        <i className="fas fa-plus" />
+                                        {t('actions.add')}
+                                    </button>
+                                )
+                            }
+                        />
+                    ) : (
                         <>
-                            <MonthlySalaryTable items={monthlyItems} visibleColumns={visibleMonthlyColumns} onEdit={(item) => openEdit('monthly', item)} onDelete={(item) => setConfirmTarget({ ...item, type: 'monthly' })} canEdit={canManageMonthly} canDelete={canManageMonthly} />
-                            <PaginationBar page={monthlyPagination.page} totalPages={monthlyPagination.totalPages} total={monthlyPagination.total} from={monthlyPagination.from} to={monthlyPagination.to} pageSize={monthlyPagination.pageSize} onPageChange={setMonthlyPage} />
+                            <MonthlySalaryTable
+                                items={monthlyItems}
+                                visibleColumns={visibleMonthlyColumns}
+                                onEdit={(item) => openEdit('monthly', item)}
+                                onDelete={(item) => setConfirmTarget({ ...item, type: 'monthly' })}
+                                canEdit={canManageMonthly}
+                                canDelete={canManageMonthly}
+                            />
+                            <PaginationBar
+                                page={monthlyPagination.page}
+                                totalPages={monthlyPagination.totalPages}
+                                total={monthlyPagination.total}
+                                from={monthlyPagination.from}
+                                to={monthlyPagination.to}
+                                pageSize={monthlyPagination.pageSize}
+                                onPageChange={setMonthlyPage}
+                            />
                         </>
                     )}
                 </>
@@ -386,32 +489,87 @@ export default function Payroll() {
             return (
                 <>
                     <div className={cx('toolbar')}>
-                        <SearchField value={fixedFilters.name} onChange={(v) => setFilter('fixed', 'name', v)} placeholder={t('searchPlaceholder')} />
+                        <div style={{ alignSelf: 'end' }}>
+                            <SearchField value={fixedFilters.name} onChange={(v) => setFilter('fixed', 'name', v)} placeholder={t('searchPlaceholder')} />
+                        </div>
                         <label className={cx('selectField')}>
                             <span>{t('filters.employee')}</span>
                             <LibrarySelect value={fixedFilters.id} onChange={(e) => setFilter('fixed', 'id', e.target.value)}>
                                 <option value="">{t('filters.allEmployees')}</option>
-                                {employees.map((emp) => <option key={emp.id} value={emp.id}>{emp.name} ({emp.id})</option>)}
+                                {employees.map((emp) => (
+                                    <option key={emp.id} value={emp.id}>
+                                        {emp.name} ({emp.id})
+                                    </option>
+                                ))}
                             </LibrarySelect>
                         </label>
                         <label className={cx('selectField')}>
                             <span>{t('filters.category')}</span>
                             <LibrarySelect value={fixedFilters.wageCategories} onChange={(e) => setFilter('fixed', 'wageCategories', e.target.value)}>
                                 <option value="">{t('filters.allCategories')}</option>
-                                {categories.filter(c => c.salaryType === 'Fixed Salary').map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
+                                {categories
+                                    .filter((c) => c.salaryType === 'Fixed Salary')
+                                    .map((cat) => (
+                                        <option key={cat.id} value={cat.id}>
+                                            {cat.name}
+                                        </option>
+                                    ))}
                             </LibrarySelect>
                         </label>
-                        {(activeFixedFilters > 0) && (
+                        {activeFixedFilters > 0 && (
                             <div className={cx('toolbarActions')}>
-                                <button type="button" className={cx('btnGhost')} onClick={() => resetFilters('fixed')}><i className="fas fa-xmark" aria-hidden="true" />{t('actions.clearFilters')}</button>
+                                <button type="button" className={cx('btnGhost')} onClick={() => resetFilters('fixed')}>
+                                    <i className="fas fa-xmark" aria-hidden="true" />
+                                    {t('actions.clearFilters')}
+                                </button>
                             </div>
                         )}
-                        {canManageFixed && <ColumnToggle columns={fixedColumns} visible={visibleFixedColumns} onToggle={setVisibleFixedColumns} onReset={() => setVisibleFixedColumns(fixedColumns.map(c => c.id))} />}
+                        {canManageFixed && (
+                            <ColumnToggle
+                                columns={fixedColumns}
+                                visible={visibleFixedColumns}
+                                onToggle={setVisibleFixedColumns}
+                                onReset={() => setVisibleFixedColumns(fixedColumns.map((c) => c.id))}
+                            />
+                        )}
                     </div>
-                    {loading ? <LoadingState rows={6} /> : error ? <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} /> : fixedItems.length === 0 ? <EmptyState title={t('states.fixedEmptyTitle')} description={t('states.fixedEmptyDescription')} icon="fas fa-money-bill-wave" action={canManageFixed && <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('fixed')}><i className="fas fa-plus" />{t('actions.add')}</button>} /> : (
+                    {loading ? (
+                        <LoadingState rows={6} />
+                    ) : error ? (
+                        <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} />
+                    ) : fixedItems.length === 0 ? (
+                        <EmptyState
+                            title={t('states.fixedEmptyTitle')}
+                            description={t('states.fixedEmptyDescription')}
+                            icon="fas fa-money-bill-wave"
+                            action={
+                                canManageFixed && (
+                                    <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('fixed')}>
+                                        <i className="fas fa-plus" />
+                                        {t('actions.add')}
+                                    </button>
+                                )
+                            }
+                        />
+                    ) : (
                         <>
-                            <FixedSalaryTable items={fixedItems} visibleColumns={visibleFixedColumns} onEdit={(item) => openEdit('fixed', item)} onDelete={(item) => setConfirmTarget({ ...item, type: 'fixed' })} canEdit={canManageFixed} canDelete={canManageFixed} />
-                            <PaginationBar page={fixedPagination.page} totalPages={fixedPagination.totalPages} total={fixedPagination.total} from={fixedPagination.from} to={fixedPagination.to} pageSize={fixedPagination.pageSize} onPageChange={setFixedPage} />
+                            <FixedSalaryTable
+                                items={fixedItems}
+                                visibleColumns={visibleFixedColumns}
+                                onEdit={(item) => openEdit('fixed', item)}
+                                onDelete={(item) => setConfirmTarget({ ...item, type: 'fixed' })}
+                                canEdit={canManageFixed}
+                                canDelete={canManageFixed}
+                            />
+                            <PaginationBar
+                                page={fixedPagination.page}
+                                totalPages={fixedPagination.totalPages}
+                                total={fixedPagination.total}
+                                from={fixedPagination.from}
+                                to={fixedPagination.to}
+                                pageSize={fixedPagination.pageSize}
+                                onPageChange={setFixedPage}
+                            />
                         </>
                     )}
                 </>
@@ -422,7 +580,13 @@ export default function Payroll() {
             return (
                 <>
                     <div className={cx('toolbar')}>
-                        <SearchField value={categoryFilters.name} onChange={(v) => setFilter('categories', 'name', v)} placeholder={t('searchCategoriesPlaceholder')} />
+                        <div style={{ alignSelf: 'end' }}>
+                            <SearchField
+                                value={categoryFilters.name}
+                                onChange={(v) => setFilter('categories', 'name', v)}
+                                placeholder={t('searchCategoriesPlaceholder')}
+                            />
+                        </div>
                         <label className={cx('selectField')}>
                             <span>{t('filters.type')}</span>
                             <LibrarySelect value={categoryFilters.salaryType} onChange={(e) => setFilter('categories', 'salaryType', e.target.value)}>
@@ -431,17 +595,60 @@ export default function Payroll() {
                                 <option value="Monthly Salary">{t('salaryTypes.monthly')}</option>
                             </LibrarySelect>
                         </label>
-                        {(activeCategoryFilters > 0) && (
+                        {activeCategoryFilters > 0 && (
                             <div className={cx('toolbarActions')}>
-                                <button type="button" className={cx('btnGhost')} onClick={() => resetFilters('categories')}><i className="fas fa-xmark" aria-hidden="true" />{t('actions.clearFilters')}</button>
+                                <button type="button" className={cx('btnGhost')} onClick={() => resetFilters('categories')}>
+                                    <i className="fas fa-xmark" aria-hidden="true" />
+                                    {t('actions.clearFilters')}
+                                </button>
                             </div>
                         )}
-                        {canManageCategories && <ColumnToggle columns={categoryColumns} visible={visibleCategoryColumns} onToggle={setVisibleCategoryColumns} onReset={() => setVisibleCategoryColumns(categoryColumns.map(c => c.id))} />}
+                        {canManageCategories && (
+                            <ColumnToggle
+                                columns={categoryColumns}
+                                visible={visibleCategoryColumns}
+                                onToggle={setVisibleCategoryColumns}
+                                onReset={() => setVisibleCategoryColumns(categoryColumns.map((c) => c.id))}
+                            />
+                        )}
                     </div>
-                    {loading ? <LoadingState rows={6} /> : error ? <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} /> : categories.length === 0 ? <EmptyState title={t('states.categoriesEmptyTitle')} description={t('states.categoriesEmptyDescription')} icon="fas fa-tags" action={canManageCategories && <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('category')}><i className="fas fa-plus" />{t('actions.add')}</button>} /> : (
+                    {loading ? (
+                        <LoadingState rows={6} />
+                    ) : error ? (
+                        <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} />
+                    ) : categories.length === 0 ? (
+                        <EmptyState
+                            title={t('states.categoriesEmptyTitle')}
+                            description={t('states.categoriesEmptyDescription')}
+                            icon="fas fa-tags"
+                            action={
+                                canManageCategories && (
+                                    <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('category')}>
+                                        <i className="fas fa-plus" />
+                                        {t('actions.add')}
+                                    </button>
+                                )
+                            }
+                        />
+                    ) : (
                         <>
-                            <CategoryTable items={categories} visibleColumns={visibleCategoryColumns} onEdit={(item) => openEdit('category', item)} onDelete={(item) => setConfirmTarget({ ...item, type: 'category' })} canEdit={canManageCategories} canDelete={canManageCategories} />
-                            <PaginationBar page={categoryPagination.page} totalPages={categoryPagination.totalPages} total={categoryPagination.total} from={categoryPagination.from} to={categoryPagination.to} pageSize={categoryPagination.pageSize} onPageChange={setCategoryPage} />
+                            <CategoryTable
+                                items={categories}
+                                visibleColumns={visibleCategoryColumns}
+                                onEdit={(item) => openEdit('category', item)}
+                                onDelete={(item) => setConfirmTarget({ ...item, type: 'category' })}
+                                canEdit={canManageCategories}
+                                canDelete={canManageCategories}
+                            />
+                            <PaginationBar
+                                page={categoryPagination.page}
+                                totalPages={categoryPagination.totalPages}
+                                total={categoryPagination.total}
+                                from={categoryPagination.from}
+                                to={categoryPagination.to}
+                                pageSize={categoryPagination.pageSize}
+                                onPageChange={setCategoryPage}
+                            />
                         </>
                     )}
                 </>
@@ -459,12 +666,52 @@ export default function Payroll() {
             return (
                 <>
                     <div className={cx('toolbar')}>
-                        {canManageFormulas && <ColumnToggle columns={formulaColumns} visible={visibleFormulaColumns} onToggle={setVisibleFormulaColumns} onReset={() => setVisibleFormulaColumns(formulaColumns.map(c => c.id))} />}
+                        {canManageFormulas && (
+                            <ColumnToggle
+                                columns={formulaColumns}
+                                visible={visibleFormulaColumns}
+                                onToggle={setVisibleFormulaColumns}
+                                onReset={() => setVisibleFormulaColumns(formulaColumns.map((c) => c.id))}
+                            />
+                        )}
                     </div>
-                    {loading ? <LoadingState rows={6} /> : error ? <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} /> : formulas.length === 0 ? <EmptyState title={t('states.formulasEmptyTitle')} description={t('states.formulasEmptyDescription')} icon="fas fa-calculator" action={canManageFormulas && <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('formula')}><i className="fas fa-plus" />{t('actions.add')}</button>} /> : (
+                    {loading ? (
+                        <LoadingState rows={6} />
+                    ) : error ? (
+                        <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} />
+                    ) : formulas.length === 0 ? (
+                        <EmptyState
+                            title={t('states.formulasEmptyTitle')}
+                            description={t('states.formulasEmptyDescription')}
+                            icon="fas fa-calculator"
+                            action={
+                                canManageFormulas && (
+                                    <button type="button" className={cx('btnPrimary')} onClick={() => openCreate('formula')}>
+                                        <i className="fas fa-plus" />
+                                        {t('actions.add')}
+                                    </button>
+                                )
+                            }
+                        />
+                    ) : (
                         <>
-                            <FormulaTable items={formulas} visibleColumns={visibleFormulaColumns} onEdit={(item) => openEdit('formula', item)} onDelete={(item) => setConfirmTarget({ ...item, type: 'formula' })} canEdit={canManageFormulas} canDelete={canManageFormulas} />
-                            <PaginationBar page={formulaPagination.page} totalPages={formulaPagination.totalPages} total={formulaPagination.total} from={formulaPagination.from} to={formulaPagination.to} pageSize={formulaPagination.pageSize} onPageChange={setFormulaPage} />
+                            <FormulaTable
+                                items={formulas}
+                                visibleColumns={visibleFormulaColumns}
+                                onEdit={(item) => openEdit('formula', item)}
+                                onDelete={(item) => setConfirmTarget({ ...item, type: 'formula' })}
+                                canEdit={canManageFormulas}
+                                canDelete={canManageFormulas}
+                            />
+                            <PaginationBar
+                                page={formulaPagination.page}
+                                totalPages={formulaPagination.totalPages}
+                                total={formulaPagination.total}
+                                from={formulaPagination.from}
+                                to={formulaPagination.to}
+                                pageSize={formulaPagination.pageSize}
+                                onPageChange={setFormulaPage}
+                            />
                         </>
                     )}
                 </>
@@ -492,12 +739,7 @@ export default function Payroll() {
 
     return (
         <div className={cx('hrmPage')}>
-            <PageHeader
-                eyebrow={t('eyebrow')}
-                title={t('title')}
-                description={t('description')}
-                actions={null}
-            />
+            <PageHeader eyebrow={t('eyebrow')} title={t('title')} description={t('description')} actions={null} />
 
             <section className={cx('section')}>
                 <div className={cx('sectionHeader')}>
@@ -505,7 +747,18 @@ export default function Payroll() {
                         <h2>{t('workspace.title')}</h2>
                         <p>{t('workspace.description')}</p>
                     </div>
-                    <Tabs items={payrollTabs} activeTab={tab} onChange={(next) => { setTab(next); setMonthlyPage(1); setFixedPage(1); setCategoryPage(1); setFormulaPage(1); }} label={t('tabs.ariaLabel')} />
+                    <Tabs
+                        items={payrollTabs}
+                        activeTab={tab}
+                        onChange={(next) => {
+                            setTab(next);
+                            setMonthlyPage(1);
+                            setFixedPage(1);
+                            setCategoryPage(1);
+                            setFormulaPage(1);
+                        }}
+                        label={t('tabs.ariaLabel')}
+                    />
                 </div>
 
                 {renderTabContent()}
@@ -519,7 +772,9 @@ export default function Payroll() {
                 onClose={closeModal}
                 footer={
                     <>
-                        <button type="button" className={cx('btnSecondary')} onClick={closeModal} disabled={submitting}>{t('actions.cancel')}</button>
+                        <button type="button" className={cx('btnSecondary')} onClick={closeModal} disabled={submitting}>
+                            {t('actions.cancel')}
+                        </button>
                         <button type="submit" form="payroll-form" className={cx('btnPrimary')} disabled={submitting}>
                             {submitting && <i className="fas fa-spinner fa-spin" aria-hidden="true" />}
                             {editingItem ? t('actions.saveChanges') : t('actions.create')}
@@ -534,7 +789,11 @@ export default function Payroll() {
                                 <span>{t('form.employee')}</span>
                                 <LibrarySelect name="employeeId" value={form.employeeId} onChange={handleFormChange}>
                                     <option value="">{t('form.selectEmployee')}</option>
-                                    {employees.map((emp) => <option key={emp.id} value={emp.id}>{emp.name} ({emp.id})</option>)}
+                                    {employees.map((emp) => (
+                                        <option key={emp.id} value={emp.id}>
+                                            {emp.name} ({emp.id})
+                                        </option>
+                                    ))}
                                 </LibrarySelect>
                                 {formErrors.employeeId && <small className={cx('formError')}>{formErrors.employeeId}</small>}
                             </div>
@@ -547,7 +806,13 @@ export default function Payroll() {
                                 <span>{t('form.category')}</span>
                                 <LibrarySelect name="categoryId" value={form.categoryId} onChange={handleFormChange}>
                                     <option value="">{t('form.selectCategory')}</option>
-                                    {categories.filter(c => c.salaryType === 'Monthly Salary').map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
+                                    {categories
+                                        .filter((c) => c.salaryType === 'Monthly Salary')
+                                        .map((cat) => (
+                                            <option key={cat.id} value={cat.id}>
+                                                {cat.name}
+                                            </option>
+                                        ))}
                                 </LibrarySelect>
                                 {formErrors.categoryId && <small className={cx('formError')}>{formErrors.categoryId}</small>}
                             </div>
@@ -565,7 +830,11 @@ export default function Payroll() {
                                 <span>{t('form.employee')}</span>
                                 <LibrarySelect name="employeeId" value={form.employeeId} onChange={handleFormChange}>
                                     <option value="">{t('form.selectEmployee')}</option>
-                                    {employees.map((emp) => <option key={emp.id} value={emp.id}>{emp.name} ({emp.id})</option>)}
+                                    {employees.map((emp) => (
+                                        <option key={emp.id} value={emp.id}>
+                                            {emp.name} ({emp.id})
+                                        </option>
+                                    ))}
                                 </LibrarySelect>
                                 {formErrors.employeeId && <small className={cx('formError')}>{formErrors.employeeId}</small>}
                             </div>
@@ -573,7 +842,13 @@ export default function Payroll() {
                                 <span>{t('form.category')}</span>
                                 <LibrarySelect name="categoryId" value={form.categoryId} onChange={handleFormChange}>
                                     <option value="">{t('form.selectCategory')}</option>
-                                    {categories.filter(c => c.salaryType === 'Fixed Salary').map((cat) => <option key={cat.id} value={cat.id}>{cat.name}</option>)}
+                                    {categories
+                                        .filter((c) => c.salaryType === 'Fixed Salary')
+                                        .map((cat) => (
+                                            <option key={cat.id} value={cat.id}>
+                                                {cat.name}
+                                            </option>
+                                        ))}
                                 </LibrarySelect>
                                 {formErrors.categoryId && <small className={cx('formError')}>{formErrors.categoryId}</small>}
                             </div>
@@ -617,7 +892,13 @@ export default function Payroll() {
                             </div>
                             <div className={cx('formField', 'formFieldFull')}>
                                 <span>{t('form.expression')}</span>
-                                <textarea name="expression" rows={4} value={form.expression} onChange={handleFormChange} placeholder={t('form.expressionPlaceholder')} />
+                                <textarea
+                                    name="expression"
+                                    rows={4}
+                                    value={form.expression}
+                                    onChange={handleFormChange}
+                                    placeholder={t('form.expressionPlaceholder')}
+                                />
                                 {formErrors.expression && <small className={cx('formError')}>{formErrors.expression}</small>}
                                 <small className={cx('formHint')}>{t('form.expressionHint')}</small>
                                 <small className={cx('formHint')}>{t('form.formulaVariables')}</small>
@@ -625,7 +906,13 @@ export default function Payroll() {
                             </div>
                             <div className={cx('formField', 'formFieldFull')}>
                                 <span>{t('form.description')}</span>
-                                <textarea name="description" rows={3} value={form.description} onChange={handleFormChange} placeholder={t('form.descriptionPlaceholder')} />
+                                <textarea
+                                    name="description"
+                                    rows={3}
+                                    value={form.description}
+                                    onChange={handleFormChange}
+                                    placeholder={t('form.descriptionPlaceholder')}
+                                />
                             </div>
                         </>
                     )}
@@ -634,12 +921,14 @@ export default function Payroll() {
 
             <ConfirmDialog
                 open={Boolean(confirmTarget)}
-                title={confirmTarget?.type === 'category' ? t('confirm.deleteCategory') : confirmTarget?.type === 'formula' ? t('confirm.deleteFormula') : t('confirm.deleteRecord')}
-                message={
-                    confirmTarget
-                        ? t('confirm.message', { type: t(`confirm.types.${confirmTarget.type}`) })
-                        : ''
+                title={
+                    confirmTarget?.type === 'category'
+                        ? t('confirm.deleteCategory')
+                        : confirmTarget?.type === 'formula'
+                          ? t('confirm.deleteFormula')
+                          : t('confirm.deleteRecord')
                 }
+                message={confirmTarget ? t('confirm.message', { type: t(`confirm.types.${confirmTarget.type}`) }) : ''}
                 confirmLabel={t('actions.delete')}
                 tone="danger"
                 loading={deleting}
@@ -664,8 +953,16 @@ function MonthlySalaryTable({ items, visibleColumns, onEdit, onDelete, canEdit, 
                             {isVisible('employee') && <th scope="col">{t('columns.employee')}</th>}
                             {isVisible('month') && <th scope="col">{t('columns.month')}</th>}
                             {isVisible('category') && <th scope="col">{t('columns.category')}</th>}
-                            {isVisible('amount') && <th scope="col" className={cx('actionsHead')}>{t('columns.amount')}</th>}
-                            {(canEdit || canDelete) && <th scope="col" className={cx('actionsHead')}>{t('columns.actions')}</th>}
+                            {isVisible('amount') && (
+                                <th scope="col" className={cx('actionsHead')}>
+                                    {t('columns.amount')}
+                                </th>
+                            )}
+                            {(canEdit || canDelete) && (
+                                <th scope="col" className={cx('actionsHead')}>
+                                    {t('columns.actions')}
+                                </th>
+                            )}
                         </tr>
                     </thead>
                     <tbody>
@@ -674,10 +971,17 @@ function MonthlySalaryTable({ items, visibleColumns, onEdit, onDelete, canEdit, 
                                 {isVisible('employee') && (
                                     <td>
                                         <div className={cx('personCell')}>
-                                            {item.image
-                                                ? <img className={cx('avatarImage')} src={item.image} alt={item.employeeName} />
-                                                : <span className={cx('avatar', 'avatar-sm', 'avatar-primary')} title={item.employeeName} aria-hidden="true">{item.employeeName?.split(' ').map(p => p[0]).join('').toUpperCase() || 'NA'}</span>
-                                            }
+                                            {item.image ? (
+                                                <img className={cx('avatarImage')} src={item.image} alt={item.employeeName} />
+                                            ) : (
+                                                <span className={cx('avatar', 'avatar-sm', 'avatar-primary')} title={item.employeeName} aria-hidden="true">
+                                                    {item.employeeName
+                                                        ?.split(' ')
+                                                        .map((p) => p[0])
+                                                        .join('')
+                                                        .toUpperCase() || 'NA'}
+                                                </span>
+                                            )}
                                             <div className={cx('personName')}>
                                                 <strong>{item.employeeName}</strong>
                                                 <span>{item.employeeId}</span>
@@ -687,12 +991,36 @@ function MonthlySalaryTable({ items, visibleColumns, onEdit, onDelete, canEdit, 
                                 )}
                                 {isVisible('month') && <td>{item.month}</td>}
                                 {isVisible('category') && <td>{item.categoryName}</td>}
-                                {isVisible('amount') && <td className={cx('text-right')}><strong>{formatVND(item.amount)}</strong></td>}
+                                {isVisible('amount') && (
+                                    <td className={cx('text-right')}>
+                                        <strong>{formatVND(item.amount)}</strong>
+                                    </td>
+                                )}
                                 {(canEdit || canDelete) && (
                                     <td>
                                         <div className={cx('tableActions')}>
-                                            {canEdit && <button type="button" className={cx('tableAction')} onClick={() => onEdit(item)} aria-label={t('aria.edit', { name: item.employeeName })} title={t('actions.edit')}><i className="fas fa-pen" aria-hidden="true" /></button>}
-                                            {canDelete && <button type="button" className={cx('tableAction', 'dangerAction')} onClick={() => onDelete(item)} aria-label={t('aria.delete', { name: item.employeeName })} title={t('actions.delete')}><i className="fas fa-trash" aria-hidden="true" /></button>}
+                                            {canEdit && (
+                                                <button
+                                                    type="button"
+                                                    className={cx('tableAction')}
+                                                    onClick={() => onEdit(item)}
+                                                    aria-label={t('aria.edit', { name: item.employeeName })}
+                                                    title={t('actions.edit')}
+                                                >
+                                                    <i className="fas fa-pen" aria-hidden="true" />
+                                                </button>
+                                            )}
+                                            {canDelete && (
+                                                <button
+                                                    type="button"
+                                                    className={cx('tableAction', 'dangerAction')}
+                                                    onClick={() => onDelete(item)}
+                                                    aria-label={t('aria.delete', { name: item.employeeName })}
+                                                    title={t('actions.delete')}
+                                                >
+                                                    <i className="fas fa-trash" aria-hidden="true" />
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 )}
@@ -707,19 +1035,43 @@ function MonthlySalaryTable({ items, visibleColumns, onEdit, onDelete, canEdit, 
                         <div className={cx('entityCardTop')}>
                             <div className={cx('entityCardText')}>
                                 <strong>{item.employeeName}</strong>
-                                <span>{item.month} · {item.categoryName}</span>
+                                <span>
+                                    {item.month} · {item.categoryName}
+                                </span>
                             </div>
                             <strong className={cx('text-success')}>{formatVND(item.amount)}</strong>
                         </div>
                         <dl className={cx('entityCardMeta')}>
-                            <div><dt>{t('labels.employeeId')}</dt><dd>{item.employeeId}</dd></div>
-                            <div><dt>{t('columns.month')}</dt><dd>{item.month}</dd></div>
-                            <div><dt>{t('columns.category')}</dt><dd>{item.categoryName}</dd></div>
-                            <div><dt>{t('columns.amount')}</dt><dd>{formatVND(item.amount)}</dd></div>
+                            <div>
+                                <dt>{t('labels.employeeId')}</dt>
+                                <dd>{item.employeeId}</dd>
+                            </div>
+                            <div>
+                                <dt>{t('columns.month')}</dt>
+                                <dd>{item.month}</dd>
+                            </div>
+                            <div>
+                                <dt>{t('columns.category')}</dt>
+                                <dd>{item.categoryName}</dd>
+                            </div>
+                            <div>
+                                <dt>{t('columns.amount')}</dt>
+                                <dd>{formatVND(item.amount)}</dd>
+                            </div>
                         </dl>
                         <div className={cx('entityCardActions')}>
-                            {canEdit && <button type="button" className={cx('btnSecondary')} onClick={() => onEdit(item)}><i className="fas fa-pen" />{t('actions.edit')}</button>}
-                            {canDelete && <button type="button" className={cx('btnDanger')} onClick={() => onDelete(item)}><i className="fas fa-trash" />{t('actions.delete')}</button>}
+                            {canEdit && (
+                                <button type="button" className={cx('btnSecondary')} onClick={() => onEdit(item)}>
+                                    <i className="fas fa-pen" />
+                                    {t('actions.edit')}
+                                </button>
+                            )}
+                            {canDelete && (
+                                <button type="button" className={cx('btnDanger')} onClick={() => onDelete(item)}>
+                                    <i className="fas fa-trash" />
+                                    {t('actions.delete')}
+                                </button>
+                            )}
                         </div>
                     </article>
                 ))}
@@ -741,8 +1093,16 @@ function FixedSalaryTable({ items, visibleColumns, onEdit, onDelete, canEdit, ca
                         <tr>
                             {isVisible('employee') && <th scope="col">{t('columns.employee')}</th>}
                             {isVisible('category') && <th scope="col">{t('columns.category')}</th>}
-                            {isVisible('amount') && <th scope="col" className={cx('actionsHead')}>{t('columns.amount')}</th>}
-                            {(canEdit || canDelete) && <th scope="col" className={cx('actionsHead')}>{t('columns.actions')}</th>}
+                            {isVisible('amount') && (
+                                <th scope="col" className={cx('actionsHead')}>
+                                    {t('columns.amount')}
+                                </th>
+                            )}
+                            {(canEdit || canDelete) && (
+                                <th scope="col" className={cx('actionsHead')}>
+                                    {t('columns.actions')}
+                                </th>
+                            )}
                         </tr>
                     </thead>
                     <tbody>
@@ -751,10 +1111,17 @@ function FixedSalaryTable({ items, visibleColumns, onEdit, onDelete, canEdit, ca
                                 {isVisible('employee') && (
                                     <td>
                                         <div className={cx('personCell')}>
-                                            {item.image
-                                                ? <img className={cx('avatarImage')} src={item.image} alt={item.employeeName} />
-                                                : <span className={cx('avatar', 'avatar-sm', 'avatar-primary')} title={item.employeeName} aria-hidden="true">{item.employeeName?.split(' ').map(p => p[0]).join('').toUpperCase() || 'NA'}</span>
-                                            }
+                                            {item.image ? (
+                                                <img className={cx('avatarImage')} src={item.image} alt={item.employeeName} />
+                                            ) : (
+                                                <span className={cx('avatar', 'avatar-sm', 'avatar-primary')} title={item.employeeName} aria-hidden="true">
+                                                    {item.employeeName
+                                                        ?.split(' ')
+                                                        .map((p) => p[0])
+                                                        .join('')
+                                                        .toUpperCase() || 'NA'}
+                                                </span>
+                                            )}
                                             <div className={cx('personName')}>
                                                 <strong>{item.employeeName}</strong>
                                                 <span>{item.employeeId}</span>
@@ -763,12 +1130,36 @@ function FixedSalaryTable({ items, visibleColumns, onEdit, onDelete, canEdit, ca
                                     </td>
                                 )}
                                 {isVisible('category') && <td>{item.categoryName}</td>}
-                                {isVisible('amount') && <td className={cx('text-right')}><strong>{formatVND(item.amount)}</strong></td>}
+                                {isVisible('amount') && (
+                                    <td className={cx('text-right')}>
+                                        <strong>{formatVND(item.amount)}</strong>
+                                    </td>
+                                )}
                                 {(canEdit || canDelete) && (
                                     <td>
                                         <div className={cx('tableActions')}>
-                                            {canEdit && <button type="button" className={cx('tableAction')} onClick={() => onEdit(item)} aria-label={t('aria.edit', { name: item.employeeName })} title={t('actions.edit')}><i className="fas fa-pen" aria-hidden="true" /></button>}
-                                            {canDelete && <button type="button" className={cx('tableAction', 'dangerAction')} onClick={() => onDelete(item)} aria-label={t('aria.delete', { name: item.employeeName })} title={t('actions.delete')}><i className="fas fa-trash" aria-hidden="true" /></button>}
+                                            {canEdit && (
+                                                <button
+                                                    type="button"
+                                                    className={cx('tableAction')}
+                                                    onClick={() => onEdit(item)}
+                                                    aria-label={t('aria.edit', { name: item.employeeName })}
+                                                    title={t('actions.edit')}
+                                                >
+                                                    <i className="fas fa-pen" aria-hidden="true" />
+                                                </button>
+                                            )}
+                                            {canDelete && (
+                                                <button
+                                                    type="button"
+                                                    className={cx('tableAction', 'dangerAction')}
+                                                    onClick={() => onDelete(item)}
+                                                    aria-label={t('aria.delete', { name: item.employeeName })}
+                                                    title={t('actions.delete')}
+                                                >
+                                                    <i className="fas fa-trash" aria-hidden="true" />
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 )}
@@ -788,13 +1179,32 @@ function FixedSalaryTable({ items, visibleColumns, onEdit, onDelete, canEdit, ca
                             <strong className={cx('text-success')}>{formatVND(item.amount)}</strong>
                         </div>
                         <dl className={cx('entityCardMeta')}>
-                            <div><dt>{t('labels.employeeId')}</dt><dd>{item.employeeId}</dd></div>
-                            <div><dt>{t('columns.category')}</dt><dd>{item.categoryName}</dd></div>
-                            <div><dt>{t('columns.amount')}</dt><dd>{formatVND(item.amount)}</dd></div>
+                            <div>
+                                <dt>{t('labels.employeeId')}</dt>
+                                <dd>{item.employeeId}</dd>
+                            </div>
+                            <div>
+                                <dt>{t('columns.category')}</dt>
+                                <dd>{item.categoryName}</dd>
+                            </div>
+                            <div>
+                                <dt>{t('columns.amount')}</dt>
+                                <dd>{formatVND(item.amount)}</dd>
+                            </div>
                         </dl>
                         <div className={cx('entityCardActions')}>
-                            {canEdit && <button type="button" className={cx('btnSecondary')} onClick={() => onEdit(item)}><i className="fas fa-pen" />{t('actions.edit')}</button>}
-                            {canDelete && <button type="button" className={cx('btnDanger')} onClick={() => onDelete(item)}><i className="fas fa-trash" />{t('actions.delete')}</button>}
+                            {canEdit && (
+                                <button type="button" className={cx('btnSecondary')} onClick={() => onEdit(item)}>
+                                    <i className="fas fa-pen" />
+                                    {t('actions.edit')}
+                                </button>
+                            )}
+                            {canDelete && (
+                                <button type="button" className={cx('btnDanger')} onClick={() => onDelete(item)}>
+                                    <i className="fas fa-trash" />
+                                    {t('actions.delete')}
+                                </button>
+                            )}
                         </div>
                     </article>
                 ))}
@@ -817,20 +1227,56 @@ function CategoryTable({ items, visibleColumns, onEdit, onDelete, canEdit, canDe
                             {isVisible('name') && <th scope="col">{t('columns.name')}</th>}
                             {isVisible('symbol') && <th scope="col">{t('columns.symbol')}</th>}
                             {isVisible('type') && <th scope="col">{t('columns.type')}</th>}
-                            {(canEdit || canDelete) && <th scope="col" className={cx('actionsHead')}>{t('columns.actions')}</th>}
+                            {(canEdit || canDelete) && (
+                                <th scope="col" className={cx('actionsHead')}>
+                                    {t('columns.actions')}
+                                </th>
+                            )}
                         </tr>
                     </thead>
                     <tbody>
                         {items.map((item) => (
                             <tr key={item.id}>
-                                {isVisible('name') && <td><strong>{item.name}</strong></td>}
-                                {isVisible('symbol') && <td><code>{item.symbol}</code></td>}
-                                {isVisible('type') && <td><StatusBadge status={item.salaryType}>{salaryTypeLabel(t, item.salaryType)}</StatusBadge> </td>}
+                                {isVisible('name') && (
+                                    <td>
+                                        <strong>{item.name}</strong>
+                                    </td>
+                                )}
+                                {isVisible('symbol') && (
+                                    <td>
+                                        <code>{item.symbol}</code>
+                                    </td>
+                                )}
+                                {isVisible('type') && (
+                                    <td>
+                                        <StatusBadge status={item.salaryType}>{salaryTypeLabel(t, item.salaryType)}</StatusBadge>{' '}
+                                    </td>
+                                )}
                                 {(canEdit || canDelete) && (
                                     <td>
                                         <div className={cx('tableActions')}>
-                                            {canEdit && <button type="button" className={cx('tableAction')} onClick={() => onEdit(item)} aria-label={t('aria.edit', { name: item.name })} title={t('actions.edit')}><i className="fas fa-pen" aria-hidden="true" /></button>}
-                                            {canDelete && <button type="button" className={cx('tableAction', 'dangerAction')} onClick={() => onDelete(item)} aria-label={t('aria.delete', { name: item.name })} title={t('actions.delete')}><i className="fas fa-trash" aria-hidden="true" /></button>}
+                                            {canEdit && (
+                                                <button
+                                                    type="button"
+                                                    className={cx('tableAction')}
+                                                    onClick={() => onEdit(item)}
+                                                    aria-label={t('aria.edit', { name: item.name })}
+                                                    title={t('actions.edit')}
+                                                >
+                                                    <i className="fas fa-pen" aria-hidden="true" />
+                                                </button>
+                                            )}
+                                            {canDelete && (
+                                                <button
+                                                    type="button"
+                                                    className={cx('tableAction', 'dangerAction')}
+                                                    onClick={() => onDelete(item)}
+                                                    aria-label={t('aria.delete', { name: item.name })}
+                                                    title={t('actions.delete')}
+                                                >
+                                                    <i className="fas fa-trash" aria-hidden="true" />
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 )}
@@ -845,18 +1291,41 @@ function CategoryTable({ items, visibleColumns, onEdit, onDelete, canEdit, canDe
                         <div className={cx('entityCardTop')}>
                             <div className={cx('entityCardText')}>
                                 <strong>{item.name}</strong>
-                                <span>{item.symbol} · {salaryTypeLabel(t, item.salaryType)}</span>
+                                <span>
+                                    {item.symbol} · {salaryTypeLabel(t, item.salaryType)}
+                                </span>
                             </div>
                             <StatusBadge status={item.salaryType}>{salaryTypeLabel(t, item.salaryType)}</StatusBadge>
                         </div>
                         <dl className={cx('entityCardMeta')}>
-                            <div><dt>{t('columns.name')}</dt><dd>{item.name}</dd></div>
-                            <div><dt>{t('columns.symbol')}</dt><dd><code>{item.symbol}</code></dd></div>
-                            <div><dt>{t('columns.type')}</dt><dd>{salaryTypeLabel(t, item.salaryType)}</dd></div>
+                            <div>
+                                <dt>{t('columns.name')}</dt>
+                                <dd>{item.name}</dd>
+                            </div>
+                            <div>
+                                <dt>{t('columns.symbol')}</dt>
+                                <dd>
+                                    <code>{item.symbol}</code>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{t('columns.type')}</dt>
+                                <dd>{salaryTypeLabel(t, item.salaryType)}</dd>
+                            </div>
                         </dl>
                         <div className={cx('entityCardActions')}>
-                            {canEdit && <button type="button" className={cx('btnSecondary')} onClick={() => onEdit(item)}><i className="fas fa-pen" />{t('actions.edit')}</button>}
-                            {canDelete && <button type="button" className={cx('btnDanger')} onClick={() => onDelete(item)}><i className="fas fa-trash" />{t('actions.delete')}</button>}
+                            {canEdit && (
+                                <button type="button" className={cx('btnSecondary')} onClick={() => onEdit(item)}>
+                                    <i className="fas fa-pen" />
+                                    {t('actions.edit')}
+                                </button>
+                            )}
+                            {canDelete && (
+                                <button type="button" className={cx('btnDanger')} onClick={() => onDelete(item)}>
+                                    <i className="fas fa-trash" />
+                                    {t('actions.delete')}
+                                </button>
+                            )}
                         </div>
                     </article>
                 ))}
@@ -879,20 +1348,52 @@ function FormulaTable({ items, visibleColumns, onEdit, onDelete, canEdit, canDel
                             {isVisible('name') && <th scope="col">{t('columns.name')}</th>}
                             {isVisible('expression') && <th scope="col">{t('columns.expression')}</th>}
                             {isVisible('description') && <th scope="col">{t('columns.description')}</th>}
-                            {(canEdit || canDelete) && <th scope="col" className={cx('actionsHead')}>{t('columns.actions')}</th>}
+                            {(canEdit || canDelete) && (
+                                <th scope="col" className={cx('actionsHead')}>
+                                    {t('columns.actions')}
+                                </th>
+                            )}
                         </tr>
                     </thead>
                     <tbody>
                         {items.map((item) => (
                             <tr key={item.id}>
-                                {isVisible('name') && <td><strong>{item.name}</strong></td>}
-                                {isVisible('expression') && <td><code>{item.expression}</code></td>}
+                                {isVisible('name') && (
+                                    <td>
+                                        <strong>{item.name}</strong>
+                                    </td>
+                                )}
+                                {isVisible('expression') && (
+                                    <td>
+                                        <code>{item.expression}</code>
+                                    </td>
+                                )}
                                 {isVisible('description') && <td>{item.description || '—'}</td>}
                                 {(canEdit || canDelete) && (
                                     <td>
                                         <div className={cx('tableActions')}>
-                                            {canEdit && <button type="button" className={cx('tableAction')} onClick={() => onEdit(item)} aria-label={t('aria.edit', { name: item.name })} title={t('actions.edit')}><i className="fas fa-pen" aria-hidden="true" /></button>}
-                                            {canDelete && <button type="button" className={cx('tableAction', 'dangerAction')} onClick={() => onDelete(item)} aria-label={t('aria.delete', { name: item.name })} title={t('actions.delete')}><i className="fas fa-trash" aria-hidden="true" /></button>}
+                                            {canEdit && (
+                                                <button
+                                                    type="button"
+                                                    className={cx('tableAction')}
+                                                    onClick={() => onEdit(item)}
+                                                    aria-label={t('aria.edit', { name: item.name })}
+                                                    title={t('actions.edit')}
+                                                >
+                                                    <i className="fas fa-pen" aria-hidden="true" />
+                                                </button>
+                                            )}
+                                            {canDelete && (
+                                                <button
+                                                    type="button"
+                                                    className={cx('tableAction', 'dangerAction')}
+                                                    onClick={() => onDelete(item)}
+                                                    aria-label={t('aria.delete', { name: item.name })}
+                                                    title={t('actions.delete')}
+                                                >
+                                                    <i className="fas fa-trash" aria-hidden="true" />
+                                                </button>
+                                            )}
                                         </div>
                                     </td>
                                 )}
@@ -911,12 +1412,30 @@ function FormulaTable({ items, visibleColumns, onEdit, onDelete, canEdit, canDel
                             </div>
                         </div>
                         <dl className={cx('entityCardMeta')}>
-                            <div><dt>{t('columns.expression')}</dt><dd><code>{item.expression}</code></dd></div>
-                            <div><dt>{t('columns.description')}</dt><dd>{item.description || '—'}</dd></div>
+                            <div>
+                                <dt>{t('columns.expression')}</dt>
+                                <dd>
+                                    <code>{item.expression}</code>
+                                </dd>
+                            </div>
+                            <div>
+                                <dt>{t('columns.description')}</dt>
+                                <dd>{item.description || '—'}</dd>
+                            </div>
                         </dl>
                         <div className={cx('entityCardActions')}>
-                            {canEdit && <button type="button" className={cx('btnSecondary')} onClick={() => onEdit(item)}><i className="fas fa-pen" />{t('actions.edit')}</button>}
-                            {canDelete && <button type="button" className={cx('btnDanger')} onClick={() => onDelete(item)}><i className="fas fa-trash" />{t('actions.delete')}</button>}
+                            {canEdit && (
+                                <button type="button" className={cx('btnSecondary')} onClick={() => onEdit(item)}>
+                                    <i className="fas fa-pen" />
+                                    {t('actions.edit')}
+                                </button>
+                            )}
+                            {canDelete && (
+                                <button type="button" className={cx('btnDanger')} onClick={() => onDelete(item)}>
+                                    <i className="fas fa-trash" />
+                                    {t('actions.delete')}
+                                </button>
+                            )}
                         </div>
                     </article>
                 ))}
@@ -924,4 +1443,3 @@ function FormulaTable({ items, visibleColumns, onEdit, onDelete, canEdit, canDel
         </>
     );
 }
-

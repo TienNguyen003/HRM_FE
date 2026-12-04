@@ -124,7 +124,10 @@
     "candidate": {
         "heroMeta": "{{location}} · {{experience}} kinh nghiệm",
         "stageHistory": "Lịch sử giai đoạn",
-        "interviews": "Phỏng vấn"
+        "interviews": "Phỏng vấn",
+        "screening": "Hồ sơ sàng lọc CV",
+        "screeningRecord": "Hồ sơ sàng lọc #{{id}}",
+        "noScreening": "Chưa có hồ sơ sàng lọc liên kết."
     },
     "interview": {
         "datetime": "{{date}} lúc {{time}}",

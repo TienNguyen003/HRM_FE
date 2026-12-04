@@ -347,7 +347,7 @@ export function ColumnToggle({ columns, visible, onToggle, onReset }) {
     };
 
     return (
-        <div className={cx('columnToggle')} ref={containerRef}>
+        <div style={{ alignSelf: 'end' }} className={cx('columnToggle')} ref={containerRef}>
             <button
                 type="button"
                 ref={triggerRef}

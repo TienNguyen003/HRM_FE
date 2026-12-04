@@ -75,6 +75,7 @@ function LeaveCategories() {
         try {
             await apiFetch(apiUrl(`day_off_categories/stt?id=${encodeURIComponent(item.id)}&status=${status}`), { method: 'PUT' });
             toast.success(t('categories.statusChanged'));
+            window.dispatchEvent(new CustomEvent('hrm:leave-types-changed'));
             await load();
         } catch {
             toast.error(t('categories.statusError'));

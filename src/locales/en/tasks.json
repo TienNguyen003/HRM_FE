@@ -42,6 +42,7 @@
     },
     "toasts": {
         "titleRequired": "Title is required.",
+        "employeeRequired": "Please select an assignee.",
         "created": "Task created.",
         "deleted": "Task deleted.",
         "updated": "Task: {{status}}"
@@ -55,7 +56,8 @@
     "form": {
         "title": "Title",
         "description": "Description",
-        "assignee": "Assignee",
+        "employee": "Assignee",
+        "selectEmployee": "Select employee",
         "dueDate": "Due date",
         "priority": "Priority"
     },

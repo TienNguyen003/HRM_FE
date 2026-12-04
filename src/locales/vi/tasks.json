@@ -42,6 +42,7 @@
     },
     "toasts": {
         "titleRequired": "Tiêu đề không được để trống.",
+        "employeeRequired": "Vui lòng chọn người thực hiện.",
         "created": "Đã tạo nhiệm vụ.",
         "deleted": "Đã xóa nhiệm vụ.",
         "updated": "Nhiệm vụ: {{status}}"
@@ -55,7 +56,8 @@
     "form": {
         "title": "Tiêu đề",
         "description": "Mô tả",
-        "assignee": "Người thực hiện",
+        "employee": "Người thực hiện",
+        "selectEmployee": "Chọn nhân viên",
         "dueDate": "Hạn",
         "priority": "Ưu tiên"
     },

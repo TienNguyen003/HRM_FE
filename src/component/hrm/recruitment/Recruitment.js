@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import classNames from 'classnames/bind';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
+
+import routes from '../../../config/routes';
 
 import { useAuth } from '../../../untils/AuthContext';
 import { hrmService } from '../../../services/hrmService';
@@ -302,6 +305,27 @@ function CandidateDetailModal({ candidate, loading, onClose, onSchedule, onClose
                                 ))}
                             </ul>
                         ) : <EmptyState title={t('states.noInterviewsYet')} description={t('states.noInterviewsYetDescription')} icon="fas fa-comments" />}
+                        <h3 className={cx('infoSectionTitle')}>{t('candidate.screening')}</h3>
+                        {(candidate.screening?.items || []).length ? (
+                            <ul className={cx('activityList')}>
+                                {candidate.screening.items.map((item) => {
+                                    const disqualifiedId = item.disqualifiedId ?? item.id;
+                                    return (
+                                        <li className={cx('activityItem')} key={disqualifiedId || item.linkFile}>
+                                            <span className={cx('activityIcon', 'tone-success')}><i className="fas fa-file-circle-check" aria-hidden="true" /></span>
+                                            <div className={cx('activityContent')}>
+                                                <strong>{t('candidate.screeningRecord', { id: disqualifiedId })}</strong>
+                                                <p>{[item.positionId, item.assessmentId ? `Assessment #${item.assessmentId}` : null].filter(Boolean).join(' · ') || '—'}</p>
+                                            </div>
+                                            <div className={cx('tableActions')}>
+                                                {item.linkFile && <a className={cx('tableAction')} href={item.linkFile} target="_blank" rel="noreferrer" aria-label={t('list.viewFile', { ns: 'cvAssessment' })} title={t('list.viewFile', { ns: 'cvAssessment' })}><i className="fas fa-file-arrow-down" aria-hidden="true" /></a>}
+                                                {disqualifiedId && <Link className={cx('tableAction')} to={routes.candidateScoring.replace(':candidateId', disqualifiedId)} aria-label={t('list.score', { ns: 'cvAssessment' })} title={t('list.score', { ns: 'cvAssessment' })}><i className="fas fa-star" aria-hidden="true" /></Link>}
+                                            </div>
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        ) : <p className={cx('formHint')}>{t('candidate.noScreening')}</p>}
                     </>
                 )}
                 {candidate && !loading && (

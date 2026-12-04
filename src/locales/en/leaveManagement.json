@@ -72,13 +72,16 @@
   },
   "validation": {
     "selectEmployee": "Select an employee.",
+    "typeRequired": "Select a leave type.",
     "startDateRequired": "Start date is required.",
     "endDateRequired": "End date is required.",
     "endDateAfterStart": "End date must be after the start date.",
-    "daysMinimum": "Days must be at least 1."
+    "daysMinimum": "Days must be at least 1.",
+    "allHolidayRange": "The selected range contains only holidays, so there are no chargeable leave days."
   },
   "toasts": {
     "submitted": "Leave request submitted successfully.",
+    "submittedWithDays": "Leave request submitted successfully. Chargeable days: {{days}}.",
     "submitError": "Unable to submit leave request.",
     "detailError": "Unable to load the leave request.",
     "approved": "Leave request approved.",
@@ -91,7 +94,12 @@
     "employee": "Employee *",
     "selectEmployee": "Select an employee",
     "leaveType": "Leave type",
+    "selectLeaveType": "Select a leave type",
     "days": "Days *",
+    "daysHint": "Chargeable days will be confirmed by the backend after submission.",
+    "estimatedDaysHint": "Estimated: {{days}} chargeable day(s), excluding {{holidays}} holiday day(s). The backend confirms the official number.",
+    "holidayWarningTitle": "Selected range includes holidays",
+    "holidayWarningBody": "Holidays will not be counted as leave days.",
     "startDate": "Start date *",
     "endDate": "End date *",
     "reason": "Reason",

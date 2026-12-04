@@ -403,6 +403,12 @@ export const hrmApiService = {
         return request('/filter-options');
     },
 
+    // holidays — public /api/holidays endpoint (not /api/hrm)
+    async getHolidays(filters = {}) {
+        const { pageNumber = 1, name = '' } = filters || {};
+        return apiFetch(apiUrl(`holidays${qs({ pageNumber, name })}`));
+    },
+
     // employee
     async getEmployeeDirectory(filters = {}) {
         const { search = '', department = '', status = '', position = '', employmentType = '', location = '', sort = '', sortDirection = '', page, pageSize } = filters || {};

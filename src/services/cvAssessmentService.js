@@ -41,6 +41,9 @@ const apiRequest = async (path, options = {}) => {
         error.code = data.code;
         throw error;
     }
+    if (data && data.result !== undefined && data.page !== undefined) {
+        return { items: asArray(data.result), page: data.page };
+    }
     return (data && data.result !== undefined ? data.result : data) ?? null;
 };
 
@@ -71,14 +74,15 @@ export const cvAssessmentService = {
      * and as a form field. Client-built criteria (`data`) are deliberately not
      * sent anymore: the backend reads requirements from the DB.
      */
-    async filterCv({ assessmentId, files = [] }) {
+    async filterCv({ assessmentId, positionId, files = [] }) {
         const formData = new FormData();
         asArray(files).forEach((file) => formData.append('file', file));
         formData.append('assessmentId', String(assessmentId));
-        return apiRequest(`cv/filter${buildQuery({ assessmentId })}`, { method: 'POST', body: formData });
+        if (positionId) formData.append('positionId', String(positionId));
+        return apiRequest(`cv/filter${buildQuery({ assessmentId, positionId })}`, { method: 'POST', body: formData });
     },
 
-    // candidate scoring
+    // candidate scoring (candidateId here is disqualifiedId / screening record id)
     async getCandidateScores(candidateId) {
         return apiRequest(`cv/assess/${encodeURIComponent(String(candidateId))}`);
     },
@@ -87,6 +91,23 @@ export const cvAssessmentService = {
             method: 'POST',
             body: JSON.stringify({ assessmentId, scores }),
         });
+    },
+
+    // Screening candidates (Phase 1 - HrmCandidate master, Disqualified as screening artifact)
+    async getScreeningCandidates(params = {}) {
+        return apiRequest(`cv/screening-candidates${buildQuery(params)}`);
+    },
+    async getScreeningCandidate(id) {
+        return apiRequest(`cv/screening-candidates/${encodeURIComponent(String(id))}`);
+    },
+    async promoteScreeningCandidate(disqualifiedId, payload = {}) {
+        return apiRequest(`cv/screening-candidates/${encodeURIComponent(String(disqualifiedId))}/promote`, {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    },
+    async backfillScreeningLinks() {
+        return apiRequest('cv/screening-candidates/backfill-links', { method: 'POST' });
     },
 };
 

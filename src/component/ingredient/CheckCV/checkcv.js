@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import classNames from 'classnames/bind';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
+import routes from '../../../config/routes';
 import { cvAssessmentService } from '../../../services/cvAssessmentService';
-import { LoadingState, MetricCard, Modal, PageHeader } from '../../hrm/common/ui';
+import { hrmService } from '../../../services/hrmService';
+import { EmptyState, LoadingState, MetricCard, Modal, PageHeader, StatusBadge } from '../../hrm/common/ui';
 import styles from '../../hrm/hrm-pages.module.scss';
 import LibrarySelect from '../../hrm/common/LibrarySelect.js';
 
@@ -23,6 +26,7 @@ export default function CheckCV() {
     const [assessments, setAssessments] = useState([]);
     const [requirements, setRequirements] = useState([]);
     const [jobPostings, setJobPostings] = useState([]);
+    const [positions, setPositions] = useState([]);
     const [assessmentId, setAssessmentId] = useState('');
     const [loading, setLoading] = useState(true);
     const [filtering, setFiltering] = useState(false);
@@ -30,18 +34,20 @@ export default function CheckCV() {
     const [selectedFiles, setSelectedFiles] = useState([]);
 
     const [criteriaModalOpen, setCriteriaModalOpen] = useState(false);
-    const [assessmentForm, setAssessmentForm] = useState({ title: '', jobId: '' });
+    const [assessmentForm, setAssessmentForm] = useState({ title: '', jobId: '', positionId: '' });
     const [requirementForm, setRequirementForm] = useState({ title: '', keyword: '', weight: 1, mandatory: false });
 
     const loadMetadata = useCallback(async () => {
         setLoading(true);
         try {
-            const [assessmentList, jobs] = await Promise.all([
+            const [assessmentList, jobs, positionList] = await Promise.all([
                 cvAssessmentService.getAssessments(),
                 cvAssessmentService.getJobPostings(),
+                hrmService.getPositions().catch(() => []),
             ]);
             setAssessments(assessmentList);
             setJobPostings(jobs);
+            setPositions(Array.isArray(positionList) ? positionList : positionList?.items || positionList?.positions || []);
             setAssessmentId((current) => (current || String(assessmentList[0]?.id ?? '')));
         } catch (loadError) {
             toast.error(t('screening.error'));
@@ -83,7 +89,8 @@ export default function CheckCV() {
         try {
             // The backend reads the criteria from the selected assessment; the
             // old client-built `data` payload is intentionally not sent.
-            const data = await cvAssessmentService.filterCv({ assessmentId, files });
+            const selectedAssessment = assessments.find((item) => String(item.id) === String(assessmentId));
+            const data = await cvAssessmentService.filterCv({ assessmentId, positionId: selectedAssessment?.positionId, files });
             setResult(data);
             toast.success(t('screening.success'));
         } catch (filterError) {
@@ -99,8 +106,9 @@ export default function CheckCV() {
             const created = await cvAssessmentService.createAssessment({
                 title: assessmentForm.title.trim(),
                 jobId: assessmentForm.jobId ? Number(assessmentForm.jobId) : undefined,
+                positionId: assessmentForm.positionId || undefined,
             });
-            setAssessmentForm({ title: '', jobId: '' });
+            setAssessmentForm({ title: '', jobId: '', positionId: '' });
             await loadMetadata();
             const newId = created?.id ?? created?.assessmentId;
             if (newId) setAssessmentId(String(newId));
@@ -225,26 +233,65 @@ export default function CheckCV() {
             </section>
 
             <section className={cx('section')}>
-                <div className={cx('sectionHeader')}><div><h2>{t('screening.resultTitle')}</h2><p>{t('screening.resultEmpty')}</p></div></div>
+                <div className={cx('sectionHeader')}>
+                    <div><h2>{t('screening.resultTitle')}</h2><p>{t('screening.resultDescription')}</p></div>
+                    {resultRows.length > 0 && <Link className={cx('btnSecondary', 'btnSm')} to={routes.listcv}>{t('screening.viewScreeningRecords')}</Link>}
+                </div>
                 {!result ? (
-                    <p className={cx('formHint')}>{t('screening.resultEmpty')}</p>
+                    <EmptyState title={t('screening.resultEmpty')} description={t('screening.resultEmptyHint')} icon="fas fa-file-circle-question" />
                 ) : resultRows.length > 0 ? (
                     <div className={cx('dataTableWrap')}>
                         <table className={cx('dataTable')}>
-                            <thead><tr><th>{t('screening.resultFile')}</th><th>{t('screening.resultStatus')}</th><th>{t('screening.resultScore')}</th></tr></thead>
+                            <thead><tr>
+                                <th>{t('screening.resultFile')}</th>
+                                <th>{t('screening.resultStatus')}</th>
+                                <th>{t('screening.resultScore')}</th>
+                                <th>{t('list.columns.recruitment', { ns: 'cvAssessment' })}</th>
+                                <th className={cx('actionsHead')}>{t('list.columns.actions', { ns: 'cvAssessment' })}</th>
+                            </tr></thead>
                             <tbody>
-                                {resultRows.map((row, index) => (
-                                    <tr key={row.id || row.email || index}>
-                                        <td>{row.name || row.fileName || row.email || row.candidateName || `#${index + 1}`}</td>
-                                        <td>{row.status ?? '—'}</td>
-                                        <td>{row.score ?? row.total ?? '—'}</td>
-                                    </tr>
-                                ))}
+                                {resultRows.map((row, index) => {
+                                    const disqualifiedId = row.disqualifiedId ?? row.candidateId ?? row.id;
+                                    const passed = row.passed;
+                                    const scoreText = row.totalScore !== undefined && row.maxScore !== undefined
+                                        ? `${row.totalScore}/${row.maxScore}${row.percentage !== undefined ? ` (${row.percentage}%)` : ''}`
+                                        : (row.score ?? row.total ?? '—');
+                                    return (
+                                        <tr key={disqualifiedId || row.email || row.fileName || index}>
+                                            <td>
+                                                <strong>{row.fileName || row.name || row.email || row.candidateName || `#${index + 1}`}</strong>
+                                                {row.email && row.fileName ? <div className={cx('formHint')}>{row.email}</div> : null}
+                                            </td>
+                                            <td>
+                                                {passed === true ? <StatusBadge status="Approved">{t('screening.passed')}</StatusBadge>
+                                                    : passed === false ? <StatusBadge status="Rejected">{t('screening.failed')}</StatusBadge>
+                                                    : row.status !== undefined && row.status !== null
+                                                        ? <StatusBadge status={{ 0: 'Pending', 1: 'Approved', 2: 'Rejected', 3: 'Cancelled' }[row.status] || 'Pending'}>{t(`list.statuses.${row.status}`, { defaultValue: String(row.status) })}</StatusBadge>
+                                                        : '—'}
+                                            </td>
+                                            <td>{scoreText}</td>
+                                            <td>
+                                                {row.recruitmentCandidateId
+                                                    ? <span className="statusBadge status-success">{row.recruitmentCandidateId}</span>
+                                                    : <span className={cx('formHint')}>{t('list.notLinked', { ns: 'cvAssessment' })}</span>}
+                                            </td>
+                                            <td>
+                                                <div className={cx('tableActions')}>
+                                                    {disqualifiedId ? (
+                                                        <Link className={cx('tableAction')} to={routes.candidateScoring.replace(':candidateId', disqualifiedId)} aria-label={t('list.score', { ns: 'cvAssessment' })} title={t('list.score', { ns: 'cvAssessment' })}>
+                                                            <i className="fas fa-star" aria-hidden="true" />
+                                                        </Link>
+                                                    ) : null}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    );
+                                })}
                             </tbody>
                         </table>
                     </div>
                 ) : (
-                    <pre className={cx('formHint')}>{JSON.stringify(result, null, 2)}</pre>
+                    <EmptyState title={t('screening.resultEmpty')} description={t('screening.resultEmptyHint')} icon="fas fa-file-circle-question" />
                 )}
             </section>
 
@@ -260,6 +307,13 @@ export default function CheckCV() {
                         <LibrarySelect value={assessmentForm.jobId} onChange={(event) => setAssessmentForm((current) => ({ ...current, jobId: event.target.value }))}>
                             <option value="">—</option>
                             {jobPostings.map((job) => <option key={job.id} value={job.id}>{job.title || job.name || job.id}</option>)}
+                        </LibrarySelect>
+                    </label>
+                    <label className={cx('formField')}>
+                        <span>{t('screening.position')}</span>
+                        <LibrarySelect value={assessmentForm.positionId} onChange={(event) => setAssessmentForm((current) => ({ ...current, positionId: event.target.value }))}>
+                            <option value="">—</option>
+                            {positions.map((pos) => <option key={pos.id} value={pos.id}>{pos.title || pos.name || pos.id}</option>)}
                         </LibrarySelect>
                     </label>
                     <div className={cx('formActions')}>

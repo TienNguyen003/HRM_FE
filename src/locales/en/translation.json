@@ -138,6 +138,10 @@
             "confluent": "Re-enter"
         }
     },
+    "actions": {
+        "cancel": "Cancel",
+        "save": "Save"
+    },
     "nav": {
         "Overview": "Overview",
         "Dashboard": "Dashboard",
@@ -179,8 +183,12 @@
         "Holiday calendar": "Holiday calendar",
         "Leave categories": "Leave categories",
         "Recruitment": "Recruitment",
+        "Positions": "Positions",
+        "Candidates": "Candidates",
+        "Interviews": "Interviews",
         "Performance": "Performance",
         "CV screening": "CV screening",
+        "Screening records": "Screening records",
         "Candidate list": "Candidate list",
         "Candidate scoring": "Candidate scoring",
         "Filter CV": "Filter CV",

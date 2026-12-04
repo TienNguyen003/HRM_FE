@@ -124,7 +124,10 @@
     "candidate": {
         "heroMeta": "{{location}} · {{experience}} experience",
         "stageHistory": "Stage history",
-        "interviews": "Interviews"
+        "interviews": "Interviews",
+        "screening": "CV screening records",
+        "screeningRecord": "Screening record #{{id}}",
+        "noScreening": "No linked screening records."
     },
     "interview": {
         "datetime": "{{date}} at {{time}}",

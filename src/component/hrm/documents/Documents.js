@@ -17,12 +17,6 @@ const emptyForm = { name: '', type: 'Other', expires: '' };
 const TYPE_VALUES = ['Contract', 'Identity', 'Certificate', 'Other'];
 const typeKey = { Contract: 'contract', Identity: 'identity', Certificate: 'certificate', Other: 'other' };
 
-/**
- * Documents workspace backed by `/api/documents` and `/api/files/upload`.
- *
- * Managing documents (upload/delete) needs FILE_MANAGE. Reading is also allowed
- * with EMP_VIEW or SELF_VIEW. The BE enforces the same rules server-side.
- */
 export default function Documents() {
     const { t } = useTranslation(['documents', 'translation']);
     const typeLabel = (type) => t(`types.${typeKey[type] || 'other'}`, { defaultValue: type });
@@ -97,7 +91,11 @@ export default function Documents() {
     };
 
     if (!canRead) {
-        return <PermissionGate permissions={['FILE_MANAGE', 'EMP_VIEW', 'SELF_VIEW']}><div /></PermissionGate>;
+        return (
+            <PermissionGate permissions={['FILE_MANAGE', 'EMP_VIEW', 'SELF_VIEW']}>
+                <div />
+            </PermissionGate>
+        );
     }
 
     return (
@@ -106,22 +104,48 @@ export default function Documents() {
                 eyebrow={t('eyebrow')}
                 title={t('title')}
                 description={t('description')}
-                actions={canManage ? (
-                    <button type="button" className={cx('btnPrimary')} onClick={() => setModalOpen(true)}><i className="fas fa-upload" />{t('actions.upload')}</button>
-                ) : null}
+                actions={
+                    canManage ? (
+                        <button type="button" className={cx('btnPrimary')} onClick={() => setModalOpen(true)}>
+                            <i className="fas fa-upload" />
+                            {t('actions.upload')}
+                        </button>
+                    ) : null
+                }
             />
             <section className={cx('section')}>
                 <div className={cx('toolbar')}>
-                    <SearchField value={filters.search} onChange={(value) => { setFilters((c) => ({ ...c, search: value })); setPage(1); }} placeholder={t('toolbar.searchPlaceholder')} />
+                    <div style={{ alignSelf: 'end' }}>
+                        <SearchField
+                            value={filters.search}
+                            onChange={(value) => {
+                                setFilters((c) => ({ ...c, search: value }));
+                                setPage(1);
+                            }}
+                            placeholder={t('toolbar.searchPlaceholder')}
+                        />
+                    </div>
                     <label className={cx('selectField')}>
                         <span>{t('toolbar.type')}</span>
-                        <LibrarySelect value={filters.type} onChange={(e) => { setFilters((c) => ({ ...c, type: e.target.value })); setPage(1); }}>
+                        <LibrarySelect
+                            value={filters.type}
+                            onChange={(e) => {
+                                setFilters((c) => ({ ...c, type: e.target.value }));
+                                setPage(1);
+                            }}
+                        >
                             <option value="">{t('toolbar.allTypes')}</option>
-                            {TYPE_VALUES.map((type) => <option key={type} value={type}>{typeLabel(type)}</option>)}
+                            {TYPE_VALUES.map((type) => (
+                                <option key={type} value={type}>
+                                    {typeLabel(type)}
+                                </option>
+                            ))}
                         </LibrarySelect>
                     </label>
                 </div>
-                {loading ? <LoadingState rows={6} /> : error ? (
+                {loading ? (
+                    <LoadingState rows={6} />
+                ) : error ? (
                     <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} />
                 ) : items.length === 0 ? (
                     <EmptyState title={t('states.emptyTitle')} description={t('states.emptyDescription')} icon="fas fa-folder-open" />
@@ -129,12 +153,24 @@ export default function Documents() {
                     <>
                         <div className={cx('dataTableWrap', 'desktopOnly')}>
                             <table className={cx('dataTable')}>
-                                <thead><tr><th>{t('columns.name')}</th><th>{t('columns.type')}</th><th>{t('columns.size')}</th><th>{t('columns.expires')}</th><th>{t('columns.createdBy')}</th></tr></thead>
+                                <thead>
+                                    <tr>
+                                        <th>{t('columns.name')}</th>
+                                        <th>{t('columns.type')}</th>
+                                        <th>{t('columns.size')}</th>
+                                        <th>{t('columns.expires')}</th>
+                                        <th>{t('columns.createdBy')}</th>
+                                    </tr>
+                                </thead>
                                 <tbody>
                                     {items.map((doc) => (
                                         <tr key={doc.id}>
-                                            <td><strong>{doc.name}</strong></td>
-                                            <td><StatusBadge status={doc.type}>{typeLabel(doc.type)}</StatusBadge></td>
+                                            <td>
+                                                <strong>{doc.name}</strong>
+                                            </td>
+                                            <td>
+                                                <StatusBadge status={doc.type}>{typeLabel(doc.type)}</StatusBadge>
+                                            </td>
                                             <td>{doc.size || '—'}</td>
                                             <td>{doc.expires || '—'}</td>
                                             <td>{doc.createdBy || '—'}</td>
@@ -143,20 +179,52 @@ export default function Documents() {
                                 </tbody>
                             </table>
                         </div>
-                        <PaginationBar page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} from={pagination.from} to={pagination.to} pageSize={pagination.pageSize} onPageChange={setPage} onPageSizeChange={() => setPage(1)} />
+                        <PaginationBar
+                            page={pagination.page}
+                            totalPages={pagination.totalPages}
+                            total={pagination.total}
+                            from={pagination.from}
+                            to={pagination.to}
+                            pageSize={pagination.pageSize}
+                            onPageChange={setPage}
+                            onPageSizeChange={() => setPage(1)}
+                        />
                     </>
                 )}
             </section>
 
             <Modal open={modalOpen} title={t('modal.title')} onClose={() => setModalOpen(false)}>
                 <form onSubmit={upload} className={cx('formGrid')}>
-                    <label className={cx('formField', 'formFieldFull')}><span>{t('form.file')}</span><input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label>
-                    <label className={cx('formField')}><span>{t('form.name')}</span><input value={form.name} onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))} /></label>
-                    <label className={cx('formField')}><span>{t('form.type')}</span><LibrarySelect value={form.type} onChange={(e) => setForm((c) => ({ ...c, type: e.target.value }))}>{TYPE_VALUES.map((type) => <option key={type} value={type}>{typeLabel(type)}</option>)}</LibrarySelect></label>
-                    <label className={cx('formField')}><span>{t('form.expires')}</span><input type="date" value={form.expires} onChange={(e) => setForm((c) => ({ ...c, expires: e.target.value }))} /></label>
+                    <label className={cx('formField', 'formFieldFull')}>
+                        <span>{t('form.file')}</span>
+                        <input type="file" onChange={(e) => setFile(e.target.files?.[0] || null)} />
+                    </label>
+                    <label className={cx('formField')}>
+                        <span>{t('form.name')}</span>
+                        <input value={form.name} onChange={(e) => setForm((c) => ({ ...c, name: e.target.value }))} />
+                    </label>
+                    <label className={cx('formField')}>
+                        <span>{t('form.type')}</span>
+                        <LibrarySelect value={form.type} onChange={(e) => setForm((c) => ({ ...c, type: e.target.value }))}>
+                            {TYPE_VALUES.map((type) => (
+                                <option key={type} value={type}>
+                                    {typeLabel(type)}
+                                </option>
+                            ))}
+                        </LibrarySelect>
+                    </label>
+                    <label className={cx('formField')}>
+                        <span>{t('form.expires')}</span>
+                        <input type="date" value={form.expires} onChange={(e) => setForm((c) => ({ ...c, expires: e.target.value }))} />
+                    </label>
                     <div className={cx('formActions')}>
-                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>{t('actions.cancel')}</button>
-                        <button type="submit" className={cx('btnPrimary')} disabled={busy}>{busy && <i className="fas fa-spinner fa-spin" />}{t('actions.submit')}</button>
+                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>
+                            {t('actions.cancel')}
+                        </button>
+                        <button type="submit" className={cx('btnPrimary')} disabled={busy}>
+                            {busy && <i className="fas fa-spinner fa-spin" />}
+                            {t('actions.submit')}
+                        </button>
                     </div>
                 </form>
             </Modal>

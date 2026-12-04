@@ -72,13 +72,16 @@
   },
   "validation": {
     "selectEmployee": "Vui lòng chọn nhân viên.",
+    "typeRequired": "Vui lòng chọn loại nghỉ.",
     "startDateRequired": "Vui lòng nhập ngày bắt đầu.",
     "endDateRequired": "Vui lòng nhập ngày kết thúc.",
     "endDateAfterStart": "Ngày kết thúc phải sau ngày bắt đầu.",
-    "daysMinimum": "Số ngày phải ít nhất là 1."
+    "daysMinimum": "Số ngày phải ít nhất là 1.",
+    "allHolidayRange": "Khoảng ngày đã chọn chỉ gồm ngày lễ, không có ngày nghỉ phép tính phí."
   },
   "toasts": {
     "submitted": "Gửi đơn xin nghỉ phép thành công.",
+    "submittedWithDays": "Gửi đơn xin nghỉ phép thành công. Số ngày nghỉ tính phí: {{days}}.",
     "submitError": "Không thể gửi đơn xin nghỉ phép.",
     "detailError": "Không thể tải đơn xin nghỉ phép.",
     "approved": "Đã phê duyệt đơn xin nghỉ phép.",
@@ -91,7 +94,12 @@
     "employee": "Nhân viên *",
     "selectEmployee": "Chọn nhân viên",
     "leaveType": "Loại nghỉ",
+    "selectLeaveType": "Chọn loại nghỉ",
     "days": "Số ngày *",
+    "daysHint": "Số ngày tính phí sẽ được xác nhận sau khi gửi đơn.",
+    "estimatedDaysHint": "Tạm tính: {{days}} ngày tính phí (đã trừ {{holidays}} ngày lễ).",
+    "holidayWarningTitle": "Khoảng ngày chọn có ngày lễ",
+    "holidayWarningBody": "Ngày lễ sẽ không tính vào số ngày nghỉ phép.",
     "startDate": "Ngày bắt đầu *",
     "endDate": "Ngày kết thúc *",
     "reason": "Lý do",

@@ -46,7 +46,7 @@ const PERMISSIONS = {
     workingHours: ['ORG_MANAGE', 'SETTINGS_MANAGE'],
     leave: ['LEAVE_VIEW', 'LEAVE_CREATE', 'LEAVE_APPROVE'],
     holidays: ['LEAVE_POLICY_VIEW'],
-    recruitment: ['REC_VIEW', 'REC_ADD', 'REC_EDIT', 'REC_DELETE'],
+    recruitment: ['REC_VIEW', 'REC_ADD', 'REC_EDIT', 'REC_DELETE', 'CV_VIEW', 'CV_EDIT', 'CV_SCORE'],
     performance: ['PERF_VIEW', 'PERF_EDIT'],
     payroll: ['PAYROLL_VIEW', 'PAYSLIP_VIEW'],
     advances: ['ADV_VIEW', 'ADV_MANAGE'],
@@ -77,9 +77,9 @@ export const BREADCRUMBS = {
     [routesConfig.leaveManagement]: [b('Time', routesConfig.leaveManagement), { label: 'Leave management' }],
     [routesConfig.organization]: [b('Organization', routesConfig.organization), { label: 'Overview' }],
     [routesConfig.recruitment]: [{ label: 'Recruitment' }],
-    [routesConfig.recruitmentPositions]: [b('Recruitment', routesConfig.recruitment), { label: 'Vị trí tuyển dụng' }],
-    [routesConfig.recruitmentCandidates]: [b('Recruitment', routesConfig.recruitment), { label: 'Ứng viên' }],
-    [routesConfig.recruitmentInterviews]: [b('Recruitment', routesConfig.recruitment), { label: 'Lịch phỏng vấn' }],
+    [routesConfig.recruitmentPositions]: [b('Recruitment', routesConfig.recruitment), { label: 'Positions' }],
+    [routesConfig.recruitmentCandidates]: [b('Recruitment', routesConfig.recruitment), { label: 'Candidates' }],
+    [routesConfig.recruitmentInterviews]: [b('Recruitment', routesConfig.recruitment), { label: 'Interviews' }],
     [routesConfig.performance]: [{ label: 'Performance' }],
     [routesConfig.notifications]: [{ label: 'Notifications' }],
 
@@ -139,7 +139,7 @@ export const BREADCRUMBS = {
     [routesConfig.officeSetup]: [b('Time', routesConfig.officeSetup), { label: 'Working hours' }],
 
     [routesConfig.checkcv]: [b('Recruitment', routesConfig.recruitment), { label: 'CV screening' }],
-    [routesConfig.listcv]: [b('Recruitment', routesConfig.recruitment), { label: 'Candidate list' }],
+    [routesConfig.listcv]: [b('Recruitment', routesConfig.recruitment), { label: 'Screening records' }],
     [routesConfig.candidateScoring]: [b('Recruitment', routesConfig.recruitment), { label: 'Candidate scoring' }],
 };
 
@@ -205,9 +205,9 @@ export const NAVIGATION_GROUPS = [
                 permission: PERMISSIONS.recruitment,
                 children: [
                     { href: routesConfig.recruitment, label: 'Overview' },
-                    { href: routesConfig.recruitmentPositions, label: 'Vị trí tuyển dụng' },
-                    { href: routesConfig.recruitmentCandidates, label: 'Ứng viên' },
-                    { href: routesConfig.recruitmentInterviews, label: 'Lịch phỏng vấn' },
+                    { href: routesConfig.recruitmentPositions, label: 'Positions' },
+                    { href: routesConfig.recruitmentCandidates, label: 'Candidates' },
+                    { href: routesConfig.recruitmentInterviews, label: 'Interviews' },
                 ],
             },
             { href: routesConfig.performance, label: 'Performance', icon: 'fas fa-chart-line', permission: PERMISSIONS.performance },
@@ -217,7 +217,7 @@ export const NAVIGATION_GROUPS = [
                 icon: 'fas fa-file-circle-check',
                 permission: PERMISSIONS.recruitment,
                 children: [
-                    { href: routesConfig.listcv, label: 'Candidate list' },
+                    { href: routesConfig.listcv, label: 'Screening records' },
                     { href: routesConfig.checkcv, label: 'Filter CV' },
                 ],
             },

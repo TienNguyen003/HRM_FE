@@ -13,17 +13,17 @@ import styles from '../hrm-pages.module.scss';
 import LibrarySelect from '../common/LibrarySelect.js';
 
 const cx = classNames.bind(styles);
-const emptyForm = { title: '', description: '', assignee: '', dueDate: '', priority: 'Medium' };
+const emptyForm = { title: '', description: '', employeeId: '', priority: 1, dueDate: '' };
 
 const STATUS_VALUES = ['Pending', 'In Progress', 'Completed', 'Cancelled'];
-const PRIORITY_VALUES = ['Low', 'Medium', 'High'];
+const PRIORITY_VALUES = [1, 2, 3];
 const statusKey = {
     Pending: 'pending',
     'In Progress': 'inProgress',
     Completed: 'completed',
     Cancelled: 'cancelled',
 };
-const priorityKey = { Low: 'low', Medium: 'medium', High: 'high' };
+const priorityKey = { 1: 'high', 2: 'medium', 3: 'low', Low: 'low', Medium: 'medium', High: 'high' };
 
 /**
  * Tasks workspace.
@@ -51,6 +51,7 @@ export default function Tasks() {
     const [modalOpen, setModalOpen] = useState(false);
     const [form, setForm] = useState(emptyForm);
     const [busy, setBusy] = useState(false);
+    const [employees, setEmployees] = useState([]);
 
     const load = useCallback(async () => {
         setLoading(true);
@@ -59,7 +60,14 @@ export default function Tasks() {
             if (mine) {
                 const result = await hrmService.getMyTasks();
                 setItems(Array.isArray(result) ? result : result?.items || []);
-                setPagination({ page: 1, totalPages: 1, total: (Array.isArray(result) ? result : result?.items || []).length, from: 1, to: (Array.isArray(result) ? result : result?.items || []).length, pageSize: 30 });
+                setPagination({
+                    page: 1,
+                    totalPages: 1,
+                    total: (Array.isArray(result) ? result : result?.items || []).length,
+                    from: 1,
+                    to: (Array.isArray(result) ? result : result?.items || []).length,
+                    pageSize: 30,
+                });
             } else {
                 const result = await hrmService.getTasks({ pageNumber: page, pageSize: 30, title: filters.search, status: filters.status });
                 setItems(Array.isArray(result) ? result : result?.items || []);
@@ -89,15 +97,36 @@ export default function Tasks() {
         load();
     }, [canRead, load, redirectLogin, state.isAuthenticated]);
 
+    useEffect(() => {
+        if (!state.isAuthenticated || !canManage || mine) return;
+        hrmService
+            .getEmployeeDirectory({ pageSize: 100 })
+            .then((directory) => {
+                setEmployees(directory?.allItems || directory?.items || []);
+            })
+            .catch(() => {});
+    }, [canManage, mine, state.isAuthenticated]);
+
     const submit = async (event) => {
         event.preventDefault();
         if (!form.title.trim()) {
             toast.error(t('toasts.titleRequired'));
             return;
         }
+        if (!form.employeeId) {
+            toast.error(t('toasts.employeeRequired'));
+            return;
+        }
         setBusy(true);
         try {
-            await hrmService.createTask(form);
+            const employeeIdValue = Number(form.employeeId);
+            await hrmService.createTask({
+                title: form.title.trim(),
+                description: form.description.trim(),
+                employeeId: Number.isNaN(employeeIdValue) ? form.employeeId : employeeIdValue,
+                priority: Number(form.priority),
+                dueDate: form.dueDate,
+            });
             toast.success(t('toasts.created'));
             setModalOpen(false);
             setForm(emptyForm);
@@ -131,7 +160,11 @@ export default function Tasks() {
     };
 
     if (!canRead) {
-        return <PermissionGate permissions={['TASK_VIEW', 'TASK_MANAGE']}><div /></PermissionGate>;
+        return (
+            <PermissionGate permissions={['TASK_VIEW', 'TASK_MANAGE']}>
+                <div />
+            </PermissionGate>
+        );
     }
 
     const title = t(mine ? 'title.mine' : 'title.all');
@@ -142,24 +175,50 @@ export default function Tasks() {
                 eyebrow={t('eyebrow')}
                 title={title}
                 description={t(mine ? 'description.mine' : 'description.all')}
-                actions={canManage && !mine ? (
-                    <button type="button" className={cx('btnPrimary')} onClick={() => setModalOpen(true)}><i className="fas fa-plus" />{t('actions.new')}</button>
-                ) : null}
+                actions={
+                    canManage && !mine ? (
+                        <button type="button" className={cx('btnPrimary')} onClick={() => setModalOpen(true)}>
+                            <i className="fas fa-plus" />
+                            {t('actions.new')}
+                        </button>
+                    ) : null
+                }
             />
             <section className={cx('section')}>
                 {!mine && (
                     <div className={cx('toolbar')}>
-                        <SearchField value={filters.search} onChange={(value) => { setFilters((c) => ({ ...c, search: value })); setPage(1); }} placeholder={t('toolbar.searchPlaceholder')} />
+                        <div style={{ alignSelf: 'end' }}>
+                            <SearchField                                
+                                value={filters.search}
+                                onChange={(value) => {
+                                    setFilters((c) => ({ ...c, search: value }));
+                                    setPage(1);
+                                }}
+                                placeholder={t('toolbar.searchPlaceholder')}
+                            />
+                        </div>
                         <label className={cx('selectField')}>
                             <span>{t('toolbar.status')}</span>
-                            <LibrarySelect value={filters.status} onChange={(e) => { setFilters((c) => ({ ...c, status: e.target.value })); setPage(1); }}>
+                            <LibrarySelect
+                                value={filters.status}
+                                onChange={(e) => {
+                                    setFilters((c) => ({ ...c, status: e.target.value }));
+                                    setPage(1);
+                                }}
+                            >
                                 <option value="">{t('toolbar.allStatuses')}</option>
-                                {STATUS_VALUES.map((status) => <option key={status} value={status}>{statusLabel(status)}</option>)}
+                                {STATUS_VALUES.map((status) => (
+                                    <option key={status} value={status}>
+                                        {statusLabel(status)}
+                                    </option>
+                                ))}
                             </LibrarySelect>
                         </label>
                     </div>
                 )}
-                {loading ? <LoadingState rows={6} /> : error ? (
+                {loading ? (
+                    <LoadingState rows={6} />
+                ) : error ? (
                     <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} />
                 ) : items.length === 0 ? (
                     <EmptyState title={t('states.emptyTitle')} description={t('states.emptyDescription')} icon="fas fa-list-check" />
@@ -167,21 +226,52 @@ export default function Tasks() {
                     <>
                         <div className={cx('dataTableWrap', 'desktopOnly')}>
                             <table className={cx('dataTable')}>
-                                <thead><tr><th>{t('columns.title')}</th><th>{t('columns.assignee')}</th><th>{t('columns.dueDate')}</th><th>{t('columns.priority')}</th><th>{t('columns.status')}</th><th>{t('columns.actions')}</th></tr></thead>
+                                <thead>
+                                    <tr>
+                                        <th>{t('columns.title')}</th>
+                                        <th>{t('columns.assignee')}</th>
+                                        <th>{t('columns.dueDate')}</th>
+                                        <th>{t('columns.priority')}</th>
+                                        <th>{t('columns.status')}</th>
+                                        <th>{t('columns.actions')}</th>
+                                    </tr>
+                                </thead>
                                 <tbody>
                                     {items.map((task) => (
                                         <tr key={task.id}>
-                                            <td><strong>{task.title}</strong><span className={cx('formHint', 'blockHint')}>{task.description}</span></td>
+                                            <td>
+                                                <strong>{task.title}</strong>
+                                                <span className={cx('formHint', 'blockHint')}>{task.description}</span>
+                                            </td>
                                             <td>{task.assignee || task.employeeName || '—'}</td>
                                             <td>{task.dueDate || '—'}</td>
                                             <td>{task.priority ? priorityLabel(task.priority) : '—'}</td>
-                                            <td><StatusBadge status={task.status} /></td>
+                                            <td>
+                                                <StatusBadge status={task.status} />
+                                            </td>
                                             <td>
                                                 <div className={cx('tableActions')}>
-                                                    {canManage && allowedTransitions('task', task.status).map((status) => (
-                                                        <button type="button" className={cx('btnSecondary')} key={status} onClick={() => updateStatus(task, status)}>{statusLabel(status)}</button>
-                                                    ))}
-                                                    {canManage && <button type="button" className={cx('btnDanger')} aria-label={t('tasks.delete', { name: task.title })} onClick={() => remove(task)}><i className="fas fa-trash" aria-hidden="true" /></button>}
+                                                    {canManage &&
+                                                        allowedTransitions('task', task.status).map((status) => (
+                                                            <button
+                                                                type="button"
+                                                                className={cx('btnSecondary')}
+                                                                key={status}
+                                                                onClick={() => updateStatus(task, status)}
+                                                            >
+                                                                {statusLabel(status)}
+                                                            </button>
+                                                        ))}
+                                                    {canManage && (
+                                                        <button
+                                                            type="button"
+                                                            className={cx('btnDanger')}
+                                                            aria-label={t('tasks.delete', { name: task.title })}
+                                                            onClick={() => remove(task)}
+                                                        >
+                                                            <i className="fas fa-trash" aria-hidden="true" />
+                                                        </button>
+                                                    )}
                                                 </div>
                                             </td>
                                         </tr>
@@ -189,21 +279,65 @@ export default function Tasks() {
                                 </tbody>
                             </table>
                         </div>
-                        {!mine && <PaginationBar page={pagination.page} totalPages={pagination.totalPages} total={pagination.total} from={pagination.from} to={pagination.to} pageSize={pagination.pageSize} onPageChange={setPage} onPageSizeChange={() => setPage(1)} />}
+                        {!mine && (
+                            <PaginationBar
+                                page={pagination.page}
+                                totalPages={pagination.totalPages}
+                                total={pagination.total}
+                                from={pagination.from}
+                                to={pagination.to}
+                                pageSize={pagination.pageSize}
+                                onPageChange={setPage}
+                                onPageSizeChange={() => setPage(1)}
+                            />
+                        )}
                     </>
                 )}
             </section>
 
             <Modal open={modalOpen} title={t('modal.title')} onClose={() => setModalOpen(false)}>
                 <form onSubmit={submit} className={cx('formGrid')}>
-                    <label className={cx('formField', 'formFieldFull')}><span>{t('form.title')}</span><input value={form.title} onChange={(e) => setForm((c) => ({ ...c, title: e.target.value }))} /></label>
-                    <label className={cx('formField', 'formFieldFull')}><span>{t('form.description')}</span><textarea rows={3} value={form.description} onChange={(e) => setForm((c) => ({ ...c, description: e.target.value }))} /></label>
-                    <label className={cx('formField')}><span>{t('form.assignee')}</span><input value={form.assignee} onChange={(e) => setForm((c) => ({ ...c, assignee: e.target.value }))} /></label>
-                    <label className={cx('formField')}><span>{t('form.dueDate')}</span><input type="date" value={form.dueDate} onChange={(e) => setForm((c) => ({ ...c, dueDate: e.target.value }))} /></label>
-                    <label className={cx('formField')}><span>{t('form.priority')}</span><LibrarySelect value={form.priority} onChange={(e) => setForm((c) => ({ ...c, priority: e.target.value }))}>{PRIORITY_VALUES.map((priority) => <option key={priority} value={priority}>{priorityLabel(priority)}</option>)}</LibrarySelect></label>
+                    <label className={cx('formField', 'formFieldFull')}>
+                        <span>{t('form.title')}</span>
+                        <input value={form.title} onChange={(e) => setForm((c) => ({ ...c, title: e.target.value }))} />
+                    </label>
+                    <label className={cx('formField', 'formFieldFull')}>
+                        <span>{t('form.description')}</span>
+                        <textarea rows={3} value={form.description} onChange={(e) => setForm((c) => ({ ...c, description: e.target.value }))} />
+                    </label>
+                    <label className={cx('formField')}>
+                        <span>{t('form.employee')}</span>
+                        <LibrarySelect value={form.employeeId} onChange={(e) => setForm((c) => ({ ...c, employeeId: e.target.value }))}>
+                            <option value="">{t('form.selectEmployee')}</option>
+                            {employees.map((employee) => (
+                                <option key={employee.id} value={employee.id}>
+                                    {employee.name || employee.fullName || employee.employeeName || employee.id}
+                                </option>
+                            ))}
+                        </LibrarySelect>
+                    </label>
+                    <label className={cx('formField')}>
+                        <span>{t('form.dueDate')}</span>
+                        <input type="date" value={form.dueDate} onChange={(e) => setForm((c) => ({ ...c, dueDate: e.target.value }))} />
+                    </label>
+                    <label className={cx('formField')}>
+                        <span>{t('form.priority')}</span>
+                        <LibrarySelect value={form.priority} onChange={(e) => setForm((c) => ({ ...c, priority: e.target.value }))}>
+                            {PRIORITY_VALUES.map((priority) => (
+                                <option key={priority} value={priority}>
+                                    {priorityLabel(priority)}
+                                </option>
+                            ))}
+                        </LibrarySelect>
+                    </label>
                     <div className={cx('formActions')}>
-                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>{t('actions.cancel')}</button>
-                        <button type="submit" className={cx('btnPrimary')} disabled={busy}>{busy && <i className="fas fa-spinner fa-spin" />}{t('actions.save')}</button>
+                        <button type="button" className={cx('btnSecondary')} onClick={() => setModalOpen(false)}>
+                            {t('actions.cancel')}
+                        </button>
+                        <button type="submit" className={cx('btnPrimary')} disabled={busy}>
+                            {busy && <i className="fas fa-spinner fa-spin" />}
+                            {t('actions.save')}
+                        </button>
                     </div>
                 </form>
             </Modal>

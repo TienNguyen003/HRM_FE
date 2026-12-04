@@ -138,6 +138,10 @@
         "Access & permissions": "Quyền truy cập",
         "New": "Thêm Mới"
     },
+    "actions": {
+        "cancel": "Hủy",
+        "save": "Lưu"
+    },
     "nav": {
         "Overview": "Tổng quan",
         "Dashboard": "Bảng điều khiển",
@@ -179,8 +183,12 @@
         "Holiday calendar": "Lịch nghỉ lễ",
         "Leave categories": "Danh mục ngày nghỉ",
         "Recruitment": "Tuyển dụng",
+        "Positions": "Vị trí tuyển dụng",
+        "Candidates": "Ứng viên",
+        "Interviews": "Lịch phỏng vấn",
         "Performance": "Hiệu suất",
         "CV screening": "Sàng lọc CV",
+        "Screening records": "Hồ sơ sàng lọc",
         "Candidate list": "Danh sách ứng viên",
         "Candidate scoring": "Chấm điểm ứng viên",
         "Filter CV": "Lọc CV",
