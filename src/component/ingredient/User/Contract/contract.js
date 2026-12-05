@@ -216,15 +216,15 @@ function Contract() {
                                     {records.map((item, index) => (
                                         <tr key={item.id || index}>
                                             <td>{(Number(pageInfo.currentPage || page) - 1) * perPage + index + 1}</td>
-                                            <td><strong>{item.employee?.name || '—'}</strong></td>
-                                            <td>{item.hire_date || '—'}</td>
-                                            <td>{item.dismissal_date || '—'}</td>
+                                            <td><strong>{item.employee?.name || ''}</strong></td>
+                                            <td>{item.hire_date || ''}</td>
+                                            <td>{item.dismissal_date || ''}</td>
                                             <td>
                                                 {item.linkFile ? (
                                                     <a href={item.linkFile} target="_blank" rel="noreferrer">
                                                         {item.urlFile || t('columns.attachment')} <i className="fas fa-arrow-up-right-from-square" aria-hidden="true" />
                                                     </a>
-                                                ) : '—'}
+                                                ) : ''}
                                             </td>
                                             {canEdit && <td>{statusCell(item)}</td>}
                                             {(canEdit || canDelete) && (
@@ -254,7 +254,7 @@ function Contract() {
                                 <article className={cx('entityCard')} key={item.id || index}>
                                     <div className={cx('entityCardTop')}>
                                         <div className={cx('entityCardText')}>
-                                            <strong>{item.employee?.name || '—'}</strong>
+                                            <strong>{item.employee?.name || 'ï¿½'}</strong>
                                             <span>{item.hire_date}{item.dismissal_date ? ` ? ${item.dismissal_date}` : ''}</span>
                                         </div>
                                         {canEdit && statusCell(item)}

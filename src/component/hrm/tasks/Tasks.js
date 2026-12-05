@@ -309,9 +309,10 @@ export default function Tasks() {
                         <span>{t('form.employee')}</span>
                         <LibrarySelect value={form.employeeId} onChange={(e) => setForm((c) => ({ ...c, employeeId: e.target.value }))}>
                             <option value="">{t('form.selectEmployee')}</option>
+                            {console.log(employees)}
                             {employees.map((employee) => (
-                                <option key={employee.id} value={employee.id}>
-                                    {employee.name || employee.fullName || employee.employeeName || employee.id}
+                                <option key={employee.employeeDbId} value={employee.employeeDbId}>
+                                    {employee.name || employee.fullName || employee.employeeName || employee.employeeDbId}
                                 </option>
                             ))}
                         </LibrarySelect>

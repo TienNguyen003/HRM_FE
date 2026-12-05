@@ -5,7 +5,7 @@ import { toast } from 'react-toastify';
 
 import styles from '../../hrm/hrm-pages.module.scss';
 import { apiFetch, apiUrl } from '../../../services/apiClient';
-import { getAllUser, getUser } from '../ingredient';
+import { hrmService } from '../../../services/hrmService';
 import { useAuth } from '../../../untils/AuthContext';
 import { PageHeader } from '../../hrm/common/ui';
 import LibrarySelect from '../../hrm/common/LibrarySelect.js';
@@ -19,8 +19,6 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
     const { state, redirectLogin, checkRole, isSelfScoped } = useAuth();
     const { t } = useTranslation(['checkIn', 'translation']);
 
-    // Modal callers pass an explicit mode/id; standalone routes still derive
-    // them from the URL so existing /checks/create and /checks/edit/:id links work.
     const path = window.location.pathname.replace('/checks/edit/', '');
     const isEdit = mode ? mode === 'edit' : !String(path).includes('/checks/create');
     const recordId = itemId != null ? String(itemId) : path;
@@ -32,7 +30,6 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
     const [saving, setSaving] = useState(false);
     const [loadError, setLoadError] = useState('');
 
-    const roleName = state.account?.role?.name ?? '';
     const permissions = state.account?.role?.permissions ?? [];
 
     useEffect(() => {
@@ -45,9 +42,10 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
             setLoading(true);
             setLoadError('');
             try {
-                const list = roleName && isSelfScoped()
-                    ? [await getUser(state.user, state.account.id)].filter(Boolean)
-                    : (await getAllUser(state.user)) || [];
+                const directory = isSelfScoped()
+                    ? { items: state.account?.employee ? [state.account.employee] : [] }
+                    : await hrmService.getEmployeeDirectory({ pageSize: 100 });
+                const list = directory?.allItems || directory?.items || [];
                 setUsers(list);
 
                 if (isEdit) {
@@ -125,8 +123,8 @@ function Create({ itemId, mode, inModal = false, onDone } = {}) {
                 >
                     <option value="">{t('form.selectEmployee')}</option>
                     {users.map((item) => (
-                        <option key={item.id} value={item.employee?.id}>
-                            {item.employee?.name}
+                        <option key={item.id} value={item.id}>
+                            {item.name}
                         </option>
                     ))}
                 </LibrarySelect>

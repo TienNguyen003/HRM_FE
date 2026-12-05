@@ -211,8 +211,8 @@ function Checks() {
                                     {records.map((item, index) => (
                                         <tr key={item.id || index}>
                                             <td>{(Number(pageInfo.currentPage || page) - 1) * perPage + index + 1}</td>
-                                            <td><strong>{item.employee?.name || '�'}</strong></td>
-                                            <td>{item.employee?.department?.name ? `${item.employee.department.name} - ${item.employee.department.officeI?.name || ''}` : '�'}</td>
+                                            <td><strong>{item.employee?.name || ''}</strong></td>
+                                            <td>{item.employee?.department?.name ? `${item.employee.department.name} - ${item.employee.department.officeI?.name || ''}` : ''}</td>
                                             <td>{item.date}</td>
                                             <td>{item.time}</td>
                                             <td>
@@ -220,7 +220,7 @@ function Checks() {
                                                     {Number(item.type) === 1 ? t('types.checkOut') : t('types.checkIn')}
                                                 </StatusBadge>
                                             </td>
-                                            <td>{item.reason || '�'}</td>
+                                            <td>{item.reason || ''}</td>
                                             {(canEdit || canDelete) && (
                                                 <td>
                                                     <div className={cx('tableActions')}>
@@ -248,16 +248,16 @@ function Checks() {
                                 <article className={cx('entityCard')} key={item.id || index}>
                                     <div className={cx('entityCardTop')}>
                                         <div className={cx('entityCardText')}>
-                                            <strong>{item.employee?.name || '�'}</strong>
-                                            <span>{item.date} � {item.time}</span>
+                                            <strong>{item.employee?.name || ''}</strong>
+                                            <span>{item.date} - {item.time}</span>
                                         </div>
                                         <StatusBadge status={Number(item.type) === 1 ? 'On Leave' : 'Present'}>
                                             {Number(item.type) === 1 ? t('types.checkOut') : t('types.checkIn')}
                                         </StatusBadge>
                                     </div>
                                     <dl className={cx('entityCardMeta')}>
-                                        <div><dt>{t('columns.department')}</dt><dd>{item.employee?.department?.name || '�'}</dd></div>
-                                        <div><dt>{t('columns.note')}</dt><dd>{item.reason || '�'}</dd></div>
+                                        <div><dt>{t('columns.department')}</dt><dd>{item.employee?.department?.name || ''}</dd></div>
+                                        <div><dt>{t('columns.note')}</dt><dd>{item.reason || ''}</dd></div>
                                     </dl>
                                     {(canEdit || canDelete) && (
                                         <div className={cx('entityCardActions')}>

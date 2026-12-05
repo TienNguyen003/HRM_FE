@@ -1,11 +1,3 @@
-/**
- * Sign-in page � split-screen enterprise auth.
- *
- * The previous version opened with `margin: -64px 0 0 -268px` to escape the
- * sidebar/header offsets. The shell no longer applies those offsets to this
- * route, so the negative-margin hack is gone � the page is full-bleed.
- */
-
 .login-box {
     display: grid;
     grid-template-columns: minmax(0, 1.05fr) minmax(420px, 0.95fr);

@@ -403,7 +403,7 @@ export default function PayrollTableWorkspace({ employees = [] }) {
                 )}
             </div>
 
-            <p className={cx('formHint')}>{t('payrollTable.formula')}</p>
+            {/* <p className={cx('formHint')}>{t('payrollTable.formula')}</p> */}
 
             {loading ? <LoadingState rows={6} /> : error ? <ErrorState title={t('states.errorTitle')} description={error} onRetry={load} /> : (
                 <>
